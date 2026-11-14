@@ -1,0 +1,205 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:serv5_hub/core/di/service_locator.dart';
+import 'package:serv5_hub/core/navigation/app_extra_codec.dart';
+import 'package:serv5_hub/core/navigation/app_routes.dart';
+import 'package:serv5_hub/core/network/auth_session_manager.dart';
+import 'package:serv5_hub/features/home/presentation/view/homescreen.dart';
+
+/// Tracks active [Route]s on the root [Navigator] so widgets outside the
+/// navigator context can be notified of declarative [GoRouter] transitions and
+/// imperative [Navigator] pushes/pops.
+class AppRouteObserver extends NavigatorObserver {
+  final ValueNotifier<int> changeNotifier = ValueNotifier<int>(0);
+  final List<Route<dynamic>> _routes = <Route<dynamic>>[];
+
+  Route<dynamic>? get topPageRoute {
+    _routes.removeWhere((Route<dynamic> r) => r.navigator == null);
+    for (int i = _routes.length - 1; i >= 0; i--) {
+      if (_routes[i] is PageRoute<dynamic>) {
+        return _routes[i];
+      }
+    }
+    return _routes.isNotEmpty ? _routes.last : null;
+  }
+
+  void reset() {
+    _routes.clear();
+  }
+
+  void _notify() {
+    changeNotifier.value++;
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _routes.add(route);
+    _notify();
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _routes.remove(route);
+    _notify();
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _routes.remove(route);
+    _notify();
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    final int index = oldRoute != null ? _routes.indexOf(oldRoute) : -1;
+    if (index >= 0 && newRoute != null) {
+      _routes[index] = newRoute;
+    } else {
+      if (oldRoute != null) {
+        _routes.remove(oldRoute);
+      }
+      if (newRoute != null) {
+        _routes.add(newRoute);
+      }
+    }
+    _notify();
+  }
+}
+
+/// Centralized router configuration utilizing [GoRouter].
+abstract class AppRouter {
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>(debugLabel: 'rootNavigator');
+
+  static final AppRouteObserver routeObserver = AppRouteObserver();
+
+  static final GoRouter router = createRouter();
+
+  static String? evaluateRedirect({
+    required String matchedLocation,
+    AuthSessionManager? sessionManager,
+    Widget? initialWidget,
+  }) {
+    if (initialWidget != null && matchedLocation == AppRoutes.initialRoute) {
+      return null;
+    }
+
+    final AuthSessionManager? manager =
+        sessionManager ??
+        (getIt.isRegistered<AuthSessionManager>()
+            ? getIt<AuthSessionManager>()
+            : null);
+
+    if (manager == null) {
+      return null;
+    }
+
+    if (manager.isRefreshing) {
+      return null;
+    }
+
+    return null;
+  }
+
+  static const Duration routeTransitionDuration = Duration(milliseconds: 260);
+  static const Duration routeReverseTransitionDuration = Duration(
+    milliseconds: 220,
+  );
+
+  static const AnimationStyle bottomSheetAnimationStyle = AnimationStyle(
+    duration: routeTransitionDuration,
+    reverseDuration: routeReverseTransitionDuration,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
+  );
+
+  static CustomTransitionPage<T> buildSmoothTransitionPage<T>({
+    required GoRouterState state,
+    required Widget child,
+  }) {
+    return CustomTransitionPage<T>(
+      key: state.pageKey,
+      name: state.name ?? state.matchedLocation,
+      arguments: state.extra,
+      transitionDuration: routeTransitionDuration,
+      reverseTransitionDuration: routeReverseTransitionDuration,
+      child: child,
+      transitionsBuilder:
+          (
+            BuildContext context,
+            Animation<double> animation,
+            Animation<double> secondaryAnimation,
+            Widget child,
+          ) {
+            final Animation<double> fadeAnimation = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+              reverseCurve: Curves.easeInCubic,
+            );
+            final Animation<Offset> slideAnimation = Tween<Offset>(
+              begin: const Offset(0.03, 0.015),
+              end: Offset.zero,
+            ).animate(fadeAnimation);
+            return FadeTransition(
+              opacity: fadeAnimation,
+              child: SlideTransition(position: slideAnimation, child: child),
+            );
+          },
+    );
+  }
+
+  static NoTransitionPage<T> buildNoTransitionPage<T>({
+    required GoRouterState state,
+    required Widget child,
+  }) {
+    return NoTransitionPage<T>(
+      key: state.pageKey,
+      name: state.name ?? state.matchedLocation,
+      arguments: state.extra,
+      child: child,
+    );
+  }
+
+  static GoRouter createRouter({
+    Widget? initialWidget,
+    AuthSessionManager? sessionManager,
+  }) {
+    final AuthSessionManager? resolvedSessionManager =
+        sessionManager ??
+        (getIt.isRegistered<AuthSessionManager>()
+            ? getIt<AuthSessionManager>()
+            : null);
+
+    return GoRouter(
+      navigatorKey: initialWidget == null
+          ? navigatorKey
+          : GlobalKey<NavigatorState>(),
+      initialLocation: AppRoutes.initialRoute,
+      debugLogDiagnostics: kDebugMode,
+      observers: <NavigatorObserver>[routeObserver],
+      refreshListenable: resolvedSessionManager,
+      extraCodec: const AppExtraCodec(),
+      redirect: (BuildContext context, GoRouterState state) => evaluateRedirect(
+        matchedLocation: state.matchedLocation,
+        sessionManager: resolvedSessionManager,
+        initialWidget: initialWidget,
+      ),
+      routes: <RouteBase>[
+        GoRoute(
+          path: AppRoutes.initialRoute,
+          builder: (BuildContext context, GoRouterState state) =>
+              const HomeScreen(),
+        ),
+      ],
+      errorBuilder: (BuildContext context, GoRouterState state) => Scaffold(
+        appBar: AppBar(title: const Text('Not Found')),
+        body: Center(
+          child: Text(
+            state.error?.toString() ?? 'Page not found: ${state.uri}',
+          ),
+        ),
+      ),
+    );
+  }
+}
