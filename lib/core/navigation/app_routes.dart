@@ -5,6 +5,9 @@ abstract class AppRoutes {
   static const String sessionCheck = '/session-check';
   static const String login = '/login';
   static const String home = '/home';
+  static const String homeName = 'home';
+  static const String attendanceDetailsName = 'attendanceDetails';
+  static const String attendanceDetails = '/attendance-details';
   static const String forgotPassword = '/forgot-password';
   static const String resetPassword = '/reset-password';
   static const String profile = '/profile';

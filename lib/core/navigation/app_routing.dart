@@ -12,7 +12,9 @@ import 'package:serv5_hub/features/auth/presentation/view/login_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/reset_password_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/session_check_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/splash_view.dart';
-import 'package:serv5_hub/features/home/presentation/view/homescreen.dart';
+import 'package:serv5_hub/features/home/presentation/manager/home_cubit.dart';
+import 'package:serv5_hub/features/home/presentation/view/attendance_details_view.dart';
+import 'package:serv5_hub/features/home/presentation/view/home_view.dart';
 import 'package:serv5_hub/features/notifications/presentation/view/notifications_view.dart';
 import 'package:serv5_hub/features/profile/presentation/view/employment_details_view.dart';
 import 'package:serv5_hub/features/profile/presentation/view/legal_detail_view.dart';
@@ -240,8 +242,27 @@ abstract class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.home,
+          name: AppRoutes.homeName,
           builder: (BuildContext context, GoRouterState state) =>
-              const HomeScreen(),
+              BlocProvider<HomeCubit>(
+                create: (_) => getIt<HomeCubit>(),
+                child: const HomeView(),
+              ),
+        ),
+        GoRoute(
+          path: AppRoutes.attendanceDetails,
+          name: AppRoutes.attendanceDetailsName,
+          builder: (BuildContext context, GoRouterState state) {
+            final Map<String, String> query = state.uri.queryParameters;
+            return AttendanceDetailsView(
+              isCheckedIn: query['checkedIn'] == 'true',
+              checkInTime: _dateTimeFromQuery(query['checkIn']),
+              checkOutTime: _dateTimeFromQuery(query['checkOut']),
+              workingDuration: Duration(
+                seconds: int.tryParse(query['duration'] ?? '') ?? 0,
+              ),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.forgotPassword,
@@ -313,5 +334,12 @@ abstract class AppRouter {
         ),
       ),
     );
+  }
+
+  static DateTime? _dateTimeFromQuery(String? value) {
+    final int? timestamp = value == null ? null : int.tryParse(value);
+    return timestamp == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(timestamp);
   }
 }

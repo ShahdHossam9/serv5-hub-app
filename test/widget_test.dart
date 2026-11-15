@@ -6,7 +6,6 @@ import 'package:serv5_hub/core/di/service_locator.dart';
 import 'package:serv5_hub/core/navigation/app_routing.dart';
 import 'package:serv5_hub/features/auth/presentation/view/forgot_password_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/login_view.dart';
-import 'package:serv5_hub/features/home/presentation/view/homescreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -19,6 +18,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await EasyLocalization.ensureInitialized();
     registerAuthDependencies();
+    ensureHomeDependencies();
 
     await tester.pumpWidget(
       EasyLocalization(
