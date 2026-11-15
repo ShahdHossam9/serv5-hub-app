@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 
 import '../../features/auth/data/datasource/auth_local_data_source.dart';
+import '../../features/auth/data/datasource/auth_remote_data_source.dart';
 import '../../features/auth/data/repo/auth_repo_impl.dart';
 import '../../features/auth/domain/repo/auth_repo.dart';
 import '../../features/auth/domain/usecases/request_password_reset_usecase.dart';
@@ -11,6 +12,11 @@ import '../../features/auth/presentation/manager/auth_cubit.dart';
 final getIt = GetIt.instance;
 
 void registerAuthDependencies() {
+  if (!getIt.isRegistered<AuthRemoteDataSource>()) {
+    getIt.registerLazySingleton<AuthRemoteDataSource>(
+      () => AuthRemoteDataSourceImpl(getIt(), getIt()),
+    );
+  }
   if (!getIt.isRegistered<AuthLocalDataSource>()) {
     getIt.registerLazySingleton<AuthLocalDataSource>(
       AuthLocalDataSourceImpl.new,
@@ -18,7 +24,10 @@ void registerAuthDependencies() {
   }
   if (!getIt.isRegistered<AuthRepo>()) {
     getIt.registerLazySingleton<AuthRepo>(
-      () => AuthRepoImpl(getIt<AuthLocalDataSource>()),
+      () => AuthRepoImpl(
+        getIt<AuthLocalDataSource>(),
+        getIt<AuthRemoteDataSource>(),
+      ),
     );
   }
   if (!getIt.isRegistered<SignInUseCase>()) {

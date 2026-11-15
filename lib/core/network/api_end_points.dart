@@ -1,6 +1,20 @@
 class ApisEndpoints {
-  static const String baseUrl = String.fromEnvironment('BASE_URL');
-  static const String refresh = 'v1/auth/refresh';
+  static const String baseUrl = String.fromEnvironment(
+    'BASE_URL',
+    defaultValue: 'https://hub.serv5group.com/api/v1/',
+  );
+  static const String login = 'auth/login';
+  static const String refresh = 'auth/refresh';
+  static const String me = 'auth/me';
+  static const String logout = 'auth/logout';
+  static const String bindDevice = 'attendance/bind-device';
+  static const String checkIn = 'attendance/check-in';
+  static const String checkOut = 'attendance/check-out';
+  static const String leaveBalances = 'leaves/balances';
+  static const String leaves = 'leaves';
+  static const String tasks = 'tasks';
+  static const String taskStatus = 'tasks/:task/status';
+  static const String attendanceSummary = 'reports/my-attendance-summary';
 }
 
 abstract class AuthApiKey {
