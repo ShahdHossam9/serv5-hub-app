@@ -58,7 +58,6 @@ class CustomButton extends StatelessWidget {
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                         fontSize: 16.sp,
-                        fontFamily: 'Cairo',
                       ),
                 ),
               ),

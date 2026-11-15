@@ -1,14 +1,32 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'core/di/service_locator.dart';
+import 'core/network/auth_session_manager.dart';
+import 'core/network/tocken_storage_service.dart';
 import 'core/services/screen_orientation_service.dart';
+import 'core/utils/shared_prefrences_helper.dart';
 export 'app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ScreenOrientationService.instance.lockPortrait();
   await EasyLocalization.ensureInitialized();
+  final SharedPreferences preferences = await SharedPreferences.getInstance();
+  final SharedPrefsHelper prefsHelper = SharedPrefsHelper(
+    sharedPreferences: preferences,
+  );
+  if (!getIt.isRegistered<AuthSessionManager>()) {
+    getIt.registerSingleton<AuthSessionManager>(
+      AuthSessionManager(
+        tokenStorage: TokenStorageService(),
+        prefsHelper: prefsHelper,
+      ),
+    );
+  }
+  registerAuthDependencies();
 
   runApp(
     EasyLocalization(
@@ -19,7 +37,7 @@ Future<void> main() async {
       ],
       path: 'assets/translations',
       fallbackLocale: const Locale('en'),
-      startLocale: const Locale('ar'),
+      startLocale: const Locale('en'),
       child: const Serv5HubApp(),
     ),
   );

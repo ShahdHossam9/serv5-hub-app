@@ -1,265 +1,129 @@
-# Discover Islam (islamicapp) — Project Rules
+# Serv5 Hub Project Instructions
 
-<!--
-Golden Test:
-"Would removing this rule cause the agent to make mistakes?"
-If not, cut it.
-Only encode project-specific decisions and rules that override defaults.
--->
+These are mandatory project-wide instructions for every new implementation,
+refactoring, bug fix, and feature modification. Inspect the applicable
+workflow before changing code and preserve existing behavior unless the task
+explicitly requires a behavior change.
 
----
+## Workflow Protocol
 
-## Project Overview
+Before writing or modifying code:
 
-This is the **Discover Islam** Flutter app (`islamicapp`).
+1. Inspect the relevant workflow in `.agents/workflows/`.
+2. Follow its execution order and required impact analysis.
+3. Check existing feature, core, state-management, and dependency-injection
+   patterns before introducing an abstraction.
+4. Keep the change limited to the requested scope.
 
----
+Use these workflows:
 
-## Workflows Protocol (SOPs)
-Before writing or modifying any code, the agent MUST inspect the relevant workflow in `.agents/workflows/` and adhere strictly to its execution order:
-- Creating a new feature → Read & follow `.agents/rules/create-feature.md` (also available as `/create-feature`)
-- Connecting mock to real API → Read & follow `.agents/workflows/connect-api.md`
-- Modifying existing screen/logic → Read & follow `.agents/workflows/modify-feature.md`
-- Fixing bugs or unexpected behavior → Read & follow `.agents/workflows/debug-issue.md`
-- Ingesting an API collection → Read & follow `.agents/workflows/api-collection.md`
+- New feature: `.agents/rules/create-feature.md`
+- Existing feature or screen: `.agents/workflows/modify-feature.md`
+- API integration: `.agents/workflows/connect-api.md`
+- API collection ingestion: `.agents/workflows/api-collection.md`
+- Bug or unexpected behavior: `.agents/workflows/debug-issue.md`
 
-The corresponding on-demand Agent Skills are available as `/create-feature`,
-`/connect-api`, `/modify-feature`, `/debug-issue`, and `/api-collection`.
+## Mandatory Feature-First Clean Architecture
 
-Any response violating these workflows will be rejected.
-
-# Section A — General Engineering Rules
-
-## 1) Architecture
-
-* Follow **Clean Architecture** with feature-based organization:
-  `presentation → domain → data`.
-* Never bypass layers or mix responsibilities.
-* **Presentation:** UI, user interaction, and state observation only (`presentation/manager/` for Cubits, `presentation/view/` for Views and Widgets) — no business logic.
-* **Domain:** business rules, entities, repository contracts, and use cases.
-* **Data:** APIs, models, data sources, serialization, repository implementations, and external services.
-* Read existing code and follow established project patterns before introducing new abstractions.
-
-## 2) Shared Code
-
-* Check `lib/core/` before creating shared code.
-* Only place code in `core/` when it is genuinely reusable across features.
-* The core folder structure is:
-  - `core/di/`: Service locator setup with `getIt`.
-  - `core/failure/`: Project failures (`Failure`, `ServerFailure`).
-  - `core/navigation/`: GoRouter setup (`AppRouter`, `AppRoutes`).
-  - `core/network/`: API services and endpoints (`ApiService`, `ApisEndpoints`).
-  - `core/services/`: App-level external services (e.g. notifications, WhatsApp).
-  - `core/theming/`: Design system tokens (`AppColors`, `AppColorsExtension`, `AppTextStyles`, `FontStyles`, `AppTheme`).
-  - `core/utils/`: Constants, shared preferences, language cubit, and context extensions.
-  - `core/widgets/`: Shared UI components (`AppButton`, `CustomText`, feedback, loading, buttons, animation).
-
-## 3) Error Handling
-
-* Keep error handling within the established architecture.
-* Map errors to `Failure` subtypes under `lib/core/failure/` (e.g. `ServerFailure`).
-* Never expose raw exceptions to Presentation.
-* Handle loading, empty, success, and error states across UI components using project feedback widgets.
-
-## 4) Change Discipline
-
-* Make the smallest change that solves the problem.
-* Fix root causes rather than symptoms.
-* Preserve existing behavior, APIs, flows, and UX unless explicitly asked to change them.
-* Do not refactor unrelated code.
-* Avoid unnecessary file or architecture changes.
-
-## 5) Dependencies
-
-* Do not add a package when Flutter/Dart or an existing dependency already solves the problem.
-* Add dependencies only when there is a clear project need.
-* Prefer stable and well-maintained packages.
-
-## 6) Security
-
-* Never hardcode secrets, credentials, tokens, or API keys.
-* Tokens must be managed via `TokenStorageService`.
-* Never log sensitive user credentials.
-* Validate input before transmission.
-
-## 7) Testing
-
-* Add focused unit tests for Cubit and Repository logic under `test/features/<feature>/`.
-* Widget tests should verify view rendering and flow transitions using `DiscoverIslamApp` wrapped with `EasyLocalization`.
-* Tests must be deterministic and behavior-focused.
-
----
-
-# Section B — Flutter & Dart Rules
-
-## 1) State Management
-
-* Use **flutter_bloc (Cubit)** for feature and application state.
-* Do not use Riverpod, Provider, GetX, ChangeNotifier, or ValueNotifier.
-* Use `setState` only for simple local UI state (e.g. animation toggles, local controller state).
-* Cubits depend on **Use Cases**, never directly on Repositories or Data Sources.
-* Place Cubits and States inside `lib/features/<feature>/presentation/manager/`.
-* Use `BlocBuilder`/`BlocSelector` at the smallest widget scope that needs the state.
-* State classes extend `Equatable` or custom state bases to ensure state equality.
-
-## 2) Domain Purity
-
-* Domain must have **zero Flutter imports** (`package:flutter/...`).
-* Domain must not depend on APIs, databases, storage, or external-service implementations.
-
-## 3) Dependency Injection
-
-* Use **GetIt** (`getIt`) as the only service locator.
-* Register dependencies in `lib/core/di/service_locator.dart`.
-* Group feature dependencies in modular helper functions (e.g. `ensure<Feature>Dependencies()`).
-* Check registration before registering: `if (!getIt.isRegistered<T>())`.
-* Prefer constructor injection.
-
-## 4) Routing
-
-* Use **GoRouter** defined in `lib/core/navigation/app_routing.dart`.
-* Route string constants belong in `lib/core/navigation/app_routes.dart` (`AppRoutes`).
-* Use `context.pushNamed` or `context.goNamed` from `lib/core/navigation/navigation_context_extension.dart`.
-
-## 5) Design System & UI
-
-* Use centralized theming and widgets from:
-  - `lib/core/theming/` (`context.colors`, `AppColors`, `FontStyles`, `AppTextStyles`)
-  - `lib/core/widgets/` (`AppButton`, `CustomText`, `BounceWidget`, `CustomShimmer`, `CustomErrorWidget`, `CustomEmptyWidget`)
-* Do not hardcode repeated colors, typography, or raw hex values.
-* Feature-specific widgets belong in `lib/features/<feature>/presentation/view/widgets/`.
-
-## 6) Widget & Build Discipline
-
-* Prefer `const` constructors wherever possible.
-* Never create `TextEditingController`, `AnimationController`, `FocusNode`, or other lifecycle-dependent objects inside `build()`.
-* Dispose controllers and focus nodes properly.
-* Keep widgets and functions small and focused.
-* Prefer composition over large, monolithic widgets.
-
-## 7) Responsiveness & Performance
-
-* Use `flutter_screenutil_plus` extensions strictly: `.w`, `.h`, `.r`, `.sp`.
-* For spacing, use `context.gapH(h)`, `context.gapW(w)`, or `SizedBox(height: h.h, width: w.w)`.
-* Use builder-based widgets (`ListView.builder`, `GridView.builder`) for large or dynamic collections.
-* Minimize rebuilds using `const`, `BlocSelector`, and appropriate widget boundaries.
-
-## 8) Serialization & Models
-
-* Models manually implement `fromJson`, `toJson`, and `toEntity()`.
-* Do not introduce `build_runner` or `json_serializable` unless explicitly instructed.
-
----
-
-# Section C — Data & External Services
-
-## 1) Backend Agnostic
-
-The architecture must not depend on a specific backend or external service.
-
-External-service-specific code belongs in the **Data layer** only.
-
-```text
-UI → Cubit → Use Case → Repository Contract → Repository Impl → Data Source → ApiService
-```
-
-Never access `ApiService` or external services directly from Views, Widgets, Cubits, or Domain.
-
-## 2) Network Layer
-
-* Use `ApiService` (`lib/core/network/api_service.dart`) for HTTP operations.
-* API endpoints are static constants in `ApisEndpoints` (`lib/core/network/api_end_points.dart`).
-* During prototype/mock phases, data sources return seed or concept data matching design specifications.
-
----
-
-# Section D — Project Structure & Conventions
-
-## 1) Folder Structure
+Every feature under `lib/features/<feature_name>/` must follow this structure:
 
 ```text
 lib/
-├── core/
-│   ├── di/
-│   ├── failure/
-│   ├── navigation/
-│   ├── network/
-│   ├── services/
-│   ├── theming/
-│   ├── utils/
-│   └── widgets/
-│
-├── features/
-│   └── <feature_name>/
-│       ├── data/
-│       │   ├── datasource/
-│       │   ├── models/
-│       │   └── repo/
-│       ├── domain/
-│       │   ├── entities/
-│       │   ├── repo/
-│       │   └── usecases/
-│       └── presentation/
-│           ├── manager/
-│           └── view/
-│               └── widgets/
-│
-├── app.dart
-└── main.dart
+└── features/
+    └── feature_name/
+        ├── data/
+        │   ├── datasource/
+        │   ├── models/
+        │   └── repo/
+        ├── domain/
+        │   ├── entities/
+        │   ├── repo/
+        │   └── usecases/
+        └── presentation/
+            ├── manager/
+            └── view/
+                ├── feature_view.dart
+                └── widgets/
 ```
 
-* Follow this structure for new and modified features.
-* Screens are named `<feature>_view.dart` and placed under `presentation/view/`.
+The Home feature is the reference for keeping a feature self-contained under
+`lib/features/<feature_name>/` and placing its UI under
+`presentation/view/`. New code must use the explicit names above:
+`datasource`, `repo`, and `usecases`. Existing names may be preserved
+temporarily when changing unrelated code, but new files must not introduce
+alternate spellings such as `data_sources`, `repos`, or `use_case`.
 
-## 2) Naming
+### Layer boundaries
 
-* Files: `snake_case.dart`
-* Screens/Views: `PascalCaseView` (e.g. `CaravansListView`)
-* Cubits: `PascalCaseCubit`
-* States: `PascalCaseState`
-* Entities: `PascalCaseEntity`
-* Models: `PascalCaseModel`
-* Constants: `camelCase`
+- **Data** contains data sources, API/storage integration, models,
+  serialization, and repository implementations.
+- **Domain** contains pure Dart entities, repository contracts, and use cases.
+  It must not import Flutter, APIs, storage, or external-service
+  implementations.
+- **Presentation** contains Cubits/states in `manager/` and views/widgets in
+  `view/`. UI observes state and delegates business operations to use cases;
+  business logic must not live in widgets.
+- The intended dependency direction is:
+  `View → Cubit → Use Case → Repository Contract → Repository Implementation
+  → Data Source`.
+- Put code in `lib/core/` only when it is genuinely shared across features.
 
-## 3) Code Quality
+## Screen and Widget Organization
 
-* Follow Effective Dart and `flutter_lints`.
-* Use `final` for immutable fields.
-* Prefer `const` where possible.
-* Reuse existing code before creating new utilities.
+- Every independent screen has its own clearly named file.
+- Use one `<screen_name>_view.dart` file for each independent screen. Keep the
+  screen's UI implementation directly in that View file.
+- Do not create separate `<screen_name>_body.dart` files or split a screen into
+  View and Body files unnecessarily.
+- Put feature-specific widgets in `presentation/view/widgets/`.
+- Extract widgets into separate files only when they are reusable,
+  sufficiently complex, or have a clear independent responsibility. Keep
+  small, closely related widgets together.
+- Do not combine multiple independent screens in one file.
+- Use meaningful, consistent `snake_case` file names and matching
+  `PascalCase` types (`LoginView`, `RegisterView`, and so on).
 
----
+## Code Quality and Project Standards
 
-# Section E — Accessibility & Localization
+- Follow SOLID principles, Effective Dart, and strict Clean Architecture
+  boundaries.
+- Keep responsibilities separated between Data, Domain, and Presentation.
+- Avoid large files, duplicated code, deeply nested widget trees, and
+  unnecessary abstractions or over-engineering.
+- Prefer composition and reusable components only where they provide genuine
+  value.
+- Remove dead code, unused imports, and redundant implementations in touched
+  files.
+- Use `flutter_bloc`/Cubit for feature and app state. Cubits depend on use
+  cases, never directly on repositories or data sources.
+- Use `getIt` and the existing dependency-injection registration pattern.
+- Use GoRouter and the existing routing files and extensions.
+- Use existing core theming, spacing, responsive sizing, feedback widgets,
+  localization, and error/failure mapping patterns.
+- Do not hardcode user-facing strings; add localization keys to Arabic,
+  English, and French translation files.
+- Prefer `const`, dispose lifecycle-dependent controllers, and minimize
+  rebuilds.
+- Do not add dependencies or alternate state-management, routing, or DI
+  systems without explicit approval.
 
-## 1) Accessibility
+## Scope and Preservation
 
-* Use `Semantics` when necessary, especially for icon-only controls.
-* Maintain sufficient color contrast using `context.colors`.
-* Support larger text sizes without clipping or overflow.
+- Preserve application behavior, UI design, API contracts, and backend
+  integrations unless explicitly asked to change them.
+- Do not refactor application code while only updating instructions.
+- Do not delete existing functionality or make unrelated changes.
+- Keep existing naming where changing it would be unrelated, while applying
+  the mandatory structure to all new features and planned refactors.
 
-## 2) Localization
+## Completion Checklist
 
-* Never hardcode user-facing strings.
-* Use `easy_localization` syntax: `'key'.tr()`.
-* Add every new localization key to **all three supported languages**:
-  - `assets/translations/ar.json` (Arabic — default)
-  - `assets/translations/en.json` (English)
-  - `assets/translations/fr.json` (French)
-* Support RTL layout dynamically via `Directionality` and `AppTextStyles.isArabic(context)`.
+Before completing a code task, verify that:
 
----
-
-# Section F — Final Checklist
-
-Before completing a task, verify:
-
-* Requested functionality works and existing behavior is preserved.
-* Clean Architecture boundaries are respected (`domain` has zero Flutter dependencies).
-* Cubits reside in `manager/` and Views in `view/`.
-* `getIt` registration is updated in `lib/core/di/service_locator.dart` if new dependencies exist.
-* Loading, empty, and error states are handled.
-* No hardcoded user-facing strings; all keys exist in `ar.json`, `en.json`, and `fr.json`.
-* Responsiveness uses `flutter_screenutil_plus` (`.w`, `.h`, `.r`, `.sp`).
-* Design system uses `context.colors`, `FontStyles`, and `AppColors`.
-* No unnecessary dependencies or unrelated file modifications.
+- The relevant workflow was followed.
+- New or refactored feature files follow the required structure.
+- Screen boundaries and widget extraction rules are respected.
+- Domain code remains pure Dart.
+- State, DI, routing, localization, and failure handling use project patterns.
+- Existing behavior is preserved and focused tests, analysis, or formatting
+  checks pass as appropriate.

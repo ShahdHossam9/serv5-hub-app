@@ -1,16 +1,23 @@
 ---
 trigger: always_on
-description: "Discover Islam (islamicapp) project-wide architecture, Flutter/Dart, Clean Architecture, localization, and workflow protocol rules."
+description: "Entry point for the mandatory Serv5 Hub project rules and workflows."
 ---
 
-@[Discover Islam Project Instructions](../../.github/copilot-instructions.md)
+Read and follow `.github/copilot-instructions.md` before every code change.
+That file is the canonical source for architecture, coding standards,
+screen/file organization, and scope-preservation rules.
 
-## Supplemental Rule & Workflow References
+Additional focused rules:
 
-- **Design System & UI Rules:** `.agents/rules/design-system-and-ui.md` (`always_on`)
-- **Network & API Integration Rules:** `.agents/rules/network-and-api.md` (`always_on`)
-- **Create Feature Workflow:** `.agents/rules/create-feature.md` (`model_decision` rule and `/create-feature` skill)
-- **Connect API Workflow:** `.agents/workflows/connect-api.md` (`/connect-api` skill)
-- **API Collection Workflow:** `.agents/workflows/api-collection.md` (`/api-collection` skill)
-- **Modify Feature Workflow:** `.agents/workflows/modify-feature.md` (`/modify-feature` skill)
-- **Debug Issue Workflow:** `.agents/workflows/debug-issue.md` (`/debug-issue` skill)
+- Architecture and structure: `.agents/rules/01-architecture.md`
+- Design system and UI: `.agents/rules/design-system-and-ui.md`
+- Network and API boundaries: `.agents/rules/network-and-api.md`
+- New feature workflow: `.agents/rules/create-feature.md`
+- Existing feature changes: `.agents/workflows/modify-feature.md`
+- API connection: `.agents/workflows/connect-api.md`
+- API collection ingestion: `.agents/workflows/api-collection.md`
+- Debugging: `.agents/workflows/debug-issue.md`
+
+If another instruction conflicts with the canonical project instructions, use
+the canonical project instructions and preserve the applicable specialized
+rules that do not conflict.

@@ -6,17 +6,26 @@ import 'app_text_theme.dart';
 abstract class AppTheme {
   AppTheme._();
 
-  static ThemeData get light => _buildTheme(
+  static ThemeData get light => lightForLocale(const Locale('en'));
+
+  static ThemeData lightForLocale(Locale locale) => _buildTheme(
     brightness: Brightness.light,
     colors: AppColorsExtension.light,
+    locale: locale,
   );
 
-  static ThemeData get dark =>
-      _buildTheme(brightness: Brightness.dark, colors: AppColorsExtension.dark);
+  static ThemeData get dark => darkForLocale(const Locale('en'));
+
+  static ThemeData darkForLocale(Locale locale) => _buildTheme(
+    brightness: Brightness.dark,
+    colors: AppColorsExtension.dark,
+    locale: locale,
+  );
 
   static ThemeData _buildTheme({
     required Brightness brightness,
     required AppColorsExtension colors,
+    required Locale locale,
   }) {
     return ThemeData(
       useMaterial3: true,
@@ -57,6 +66,7 @@ abstract class AppTheme {
           color: colors.brandNavy,
           fontSize: 20,
           fontWeight: FontWeight.w700,
+          fontFamily: AppFonts.forLocale(locale),
         ),
       ),
 
@@ -104,8 +114,14 @@ abstract class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colors.surface,
-        hintStyle: TextStyle(color: colors.textSecondary),
-        labelStyle: TextStyle(color: colors.textSecondary),
+        hintStyle: TextStyle(
+          color: colors.textSecondary,
+          fontFamily: AppFonts.forLocale(locale),
+        ),
+        labelStyle: TextStyle(
+          color: colors.textSecondary,
+          fontFamily: AppFonts.forLocale(locale),
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: colors.border),
@@ -132,6 +148,18 @@ abstract class AppTheme {
         backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        titleTextStyle: TextStyle(
+          color: colors.textPrimary,
+          fontFamily: AppFonts.forLocale(locale),
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+        ),
+        contentTextStyle: TextStyle(
+          color: colors.textPrimary,
+          fontFamily: AppFonts.forLocale(locale),
+          fontSize: 14,
+          height: 1.5,
+        ),
       ),
 
       bottomSheetTheme: BottomSheetThemeData(
@@ -145,7 +173,10 @@ abstract class AppTheme {
 
       snackBarTheme: SnackBarThemeData(
         backgroundColor: colors.brandNavy,
-        contentTextStyle: TextStyle(color: colors.surface),
+        contentTextStyle: TextStyle(
+          color: colors.surface,
+          fontFamily: AppFonts.forLocale(locale),
+        ),
         behavior: SnackBarBehavior.floating,
       ),
 
@@ -172,7 +203,7 @@ abstract class AppTheme {
         ),
       ),
 
-      textTheme: buildAppTextTheme(colors),
+      textTheme: buildAppTextTheme(colors, locale),
 
       splashColor: colors.primary.withValues(alpha: 0.08),
       highlightColor: colors.primary.withValues(alpha: 0.04),

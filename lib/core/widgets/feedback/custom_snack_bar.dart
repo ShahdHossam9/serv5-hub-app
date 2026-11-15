@@ -24,7 +24,6 @@ class CustomSnackBar {
                   message,
                   style: context.textTheme.bodyMedium?.copyWith(
                     color: Colors.white,
-                    fontFamily: 'Cairo',
                     fontWeight: FontWeight.w600,
                   ),
                 ),

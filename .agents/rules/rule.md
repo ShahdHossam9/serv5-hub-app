@@ -1,31 +1,33 @@
 ---
 trigger: always_on
+description: "Rule registry for the Serv5 Hub project."
 ---
 
----
-trigger: always_on
----
+# Serv5 Hub Agent Rule Registry
 
-# Flutter AI Rules - Registry
+The canonical project-wide architecture, screen organization, coding
+standards, and scope rules are in
+`.github/copilot-instructions.md`.
 
-This project uses a modular rules system. Please refer to the following specialized rule files for detailed guidelines:
+Use the focused rules and workflows below when their triggers apply:
 
-1.  **[project_structure.md](file:///home/crizma/StudioProjects/Serv5Base/.agents/rules/project_structure.md)**: Folder layout and general goals.
-2.  **[coding_standards.md](file:///home/crizma/StudioProjects/Serv5Base/.agents/rules/coding_standards.md)**: Typing, naming, and code style.
-3.  **[state_management.md](file:///home/crizma/StudioProjects/Serv5Base/.agents/rules/state_management.md)**: Cubit patterns and scaling.
-4.  **[dependency_injection.md](file:///home/crizma/StudioProjects/Serv5Base/.agents/rules/dependency_injection.md)**: get_it strategy.
-5.  **[networking_and_api.md](file:///home/crizma/StudioProjects/Serv5Base/.agents/rules/networking_and_api.md)**: ApiService and error handling.
-6.  **[routing_and_navigation.md](file:///home/crizma/StudioProjects/Serv5Base/.agents/rules/routing_and_navigation.md)**: Navigation patterns.
-7.  **[theming_and_localization.md](file:///home/crizma/StudioProjects/Serv5Base/.agents/rules/theming_and_localization.md)**: UI styling and translations.
-8.  **[storage_and_services.md](file:///home/crizma/StudioProjects/Serv5Base/.agents/rules/storage_and_services.md)**: Local storage and push notifications.
-9.  **[presentation_boilerplate.md](file:///home/crizma/StudioProjects/Serv5Base/.agents/rules/presentation_boilerplate.md)**: Mandatory screen templates.
+1. Architecture and feature structure:
+   `.agents/rules/01-architecture.md`
+2. Feature creation:
+   `.agents/rules/create-feature.md`
+3. Design system and UI:
+   `.agents/rules/design-system-and-ui.md`
+4. Network and API integration:
+   `.agents/rules/network-and-api.md`
+5. Existing feature modification:
+   `.agents/workflows/modify-feature.md`
+6. API connection:
+   `.agents/workflows/connect-api.md`
+7. API collection ingestion:
+   `.agents/workflows/api-collection.md`
+8. Debugging:
+   `.agents/workflows/debug-issue.md`
 
-## 22. Packages Reference
-| Purpose | Package |
-|---|---|
-| State management | `flutter_bloc` |
-| DI | `get_it` |
-| HTTP | `dio` |
-| Storage | `get_storage`, `flutter_secure_storage` |
-| Localization | `easy_localization` |
-| UI | `flutter_screenutil` |
+Do not use missing or external rule files. If a focused rule conflicts with
+the canonical project instructions, follow the canonical instructions and
+retain only the non-conflicting specialized guidance.
