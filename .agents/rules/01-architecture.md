@@ -26,6 +26,21 @@ lib/features/<feature_name>/
         └── widgets/
 ```
 
+## Automatic Refactoring
+
+For every feature modification, implementation, or extension, inspect the
+affected code and apply necessary structural refactoring automatically. Keep
+the feature self-contained, preserve its behavior, and limit changes to the
+affected feature and directly related dependencies. Reuse existing
+implementations rather than duplicating widgets, classes, or logic.
+
+Every independent screen must remain in its own descriptive
+`*_view.dart` file. Keep its implementation there; do not create
+`*_body.dart` files. Extract only reusable or sufficiently complex widgets
+into `presentation/view/widgets/`, keeping files focused and responsibilities
+separated. Update imports and dependencies after changes, then run
+`flutter analyze` and relevant focused tests.
+
 ## Mandatory boundaries
 
 - Data owns external integrations, data sources, models, serialization, and

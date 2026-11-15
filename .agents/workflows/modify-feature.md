@@ -17,6 +17,10 @@ implementation.
 
 ## Step 2 — Minimal implementation
 
+- Inspect the affected feature for necessary structural refactoring before
+  editing. Apply the automatic refactoring standards in
+  `.github/copilot-instructions.md` without waiting for a separate refactoring
+  request.
 - Preserve the Data/Domain/Presentation boundaries.
 - Keep each independent screen in its own descriptive
   `presentation/view/<screen_name>_view.dart` file.
@@ -32,6 +36,7 @@ implementation.
 
 ## Step 3 — Verification
 
-Run the smallest relevant formatter, analyzer, and focused tests. Confirm that
-the modified feature still handles its required loading, success, empty, and
-error states.
+Update affected imports and dependencies. Run `flutter analyze` and the
+relevant focused tests, along with the smallest relevant formatter check.
+Confirm that the modified feature still handles its required loading, success,
+empty, and error states.
