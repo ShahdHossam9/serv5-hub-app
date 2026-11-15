@@ -12,6 +12,8 @@ import 'package:serv5_hub/features/auth/presentation/view/login_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/reset_password_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/session_check_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/splash_view.dart';
+import 'package:serv5_hub/features/home/presentation/manager/attendance_details_cubit.dart';
+import 'package:serv5_hub/features/home/presentation/manager/attendance_details_state.dart';
 import 'package:serv5_hub/features/home/presentation/manager/home_cubit.dart';
 import 'package:serv5_hub/features/home/presentation/view/attendance_details_view.dart';
 import 'package:serv5_hub/features/home/presentation/view/home_view.dart';
@@ -254,13 +256,19 @@ abstract class AppRouter {
           name: AppRoutes.attendanceDetailsName,
           builder: (BuildContext context, GoRouterState state) {
             final Map<String, String> query = state.uri.queryParameters;
-            return AttendanceDetailsView(
+            final AttendanceDetailsState initialState = AttendanceDetailsState(
               isCheckedIn: query['checkedIn'] == 'true',
               checkInTime: _dateTimeFromQuery(query['checkIn']),
               checkOutTime: _dateTimeFromQuery(query['checkOut']),
               workingDuration: Duration(
                 seconds: int.tryParse(query['duration'] ?? '') ?? 0,
               ),
+            );
+
+            return BlocProvider<AttendanceDetailsCubit>(
+              create: (_) =>
+                  getIt<AttendanceDetailsCubit>(param1: initialState),
+              child: const AttendanceDetailsView(),
             );
           },
         ),

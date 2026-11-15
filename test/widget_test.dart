@@ -74,5 +74,20 @@ void main() {
     await tester.tap(attendanceAction);
     await tester.pump();
     expect(find.text('Not checked in'), findsOneWidget);
+
+    final Finder attendanceDetailsEntry = find.byKey(
+      const ValueKey<String>('attendance-details-entry'),
+    );
+    await tester.ensureVisible(attendanceDetailsEntry);
+    await tester.tap(attendanceDetailsEntry);
+    await tester.pumpAndSettle();
+    expect(find.text('Details'), findsOneWidget);
+    expect(find.text('Verified'), findsOneWidget);
+    expect(find.text('Checked in'), findsOneWidget);
+    expect(find.text('Checked out'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('attendance-back')));
+    await tester.pumpAndSettle();
+    expect(find.text('Good morning,\nOmar'), findsOneWidget);
   });
 }
