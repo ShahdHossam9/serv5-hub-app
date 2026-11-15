@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:serv5_hub/core/navigation/app_routes.dart';
+import 'package:serv5_hub/core/theming/font_styles.dart';
+
+class AuthBackBar extends StatelessWidget {
+  const AuthBackBar({required this.title, this.action, super.key});
+
+  final String title;
+  final String? action;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        TextButton.icon(
+          onPressed: () => context.go(AppRoutes.login),
+          icon: Icon(Icons.chevron_left, size: 22.r),
+          label: Text(title),
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.primary,
+            padding: EdgeInsets.zero,
+            textStyle: FontStyles.sansBold(
+              context,
+              fontSize: 12.sp,
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+        const Spacer(),
+        if (action != null)
+          Text(
+            action!,
+            style: FontStyles.sansBold(
+              context,
+              fontSize: 12.sp,
+              color: AppColors.textSecondary,
+            ),
+          ),
+      ],
+    );
+  }
+}

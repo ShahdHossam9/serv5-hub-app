@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:serv5_hub/core/theming/app_colors_extension.dart';
-import 'package:serv5_hub/core/theming/font_styles.dart';
+import 'package:serv5_hub/core/utils/extensions/context_extension.dart';
 
 /// Localized dialog displayed when a guest attempts an operation requiring authentication.
 class LoginRequiredDialog {
@@ -51,10 +51,8 @@ class LoginRequiredDialog {
                 Expanded(
                   child: Text(
                     title ?? 'loginRequiredTitle'.tr(),
-                    style: TextStyle(
-                      fontFamily: FontStyles.kufi,
+                    style: context.textTheme.titleLarge?.copyWith(
                       fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
                       color: context.colors.lapis,
                     ),
                   ),
@@ -63,8 +61,7 @@ class LoginRequiredDialog {
             ),
             content: Text(
               message ?? 'loginRequiredMessage'.tr(),
-              style: TextStyle(
-                fontFamily: FontStyles.kufi,
+              style: context.textTheme.bodyLarge?.copyWith(
                 fontSize: 15.sp,
                 height: 1.5,
                 color: context.colors.textPrimary,
@@ -82,8 +79,7 @@ class LoginRequiredDialog {
                 },
                 child: Text(
                   'cancel'.tr(),
-                  style: TextStyle(
-                    fontFamily: FontStyles.kufi,
+                  style: context.textTheme.labelLarge?.copyWith(
                     color: context.colors.textSecondary,
                     fontSize: 14.sp,
                   ),
@@ -110,10 +106,8 @@ class LoginRequiredDialog {
                 },
                 child: Text(
                   'loginTitle'.tr(),
-                  style: TextStyle(
-                    fontFamily: FontStyles.kufi,
+                  style: context.textTheme.labelLarge?.copyWith(
                     fontSize: 14.sp,
-                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),

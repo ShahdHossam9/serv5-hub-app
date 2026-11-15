@@ -1,3 +1,16 @@
 {
-  "appTitle": "Serv5 Hub"
+  "appTitle": "Serv5 Hub",
+  "login": {
+    "welcome": "Welcome back",
+    "subtitle": "Sign in with your company account to access your\nworkday.",
+    "emailLabel": "Email address or employee ID",
+    "emailHint": "name@company.com / SV-1048",
+    "passwordLabel": "Password",
+    "passwordHint": "Enter your password",
+    "show": "Show",
+    "remember": "Remember me",
+    "forgot": "Forgot password?",
+    "signIn": "Sign in",
+    "footer": "Only employees with an active company account can sign in."
+  }
 }

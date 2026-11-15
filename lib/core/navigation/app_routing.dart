@@ -1,10 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serv5_hub/core/di/service_locator.dart';
 import 'package:serv5_hub/core/navigation/app_extra_codec.dart';
 import 'package:serv5_hub/core/navigation/app_routes.dart';
 import 'package:serv5_hub/core/network/auth_session_manager.dart';
+import 'package:serv5_hub/features/auth/presentation/manager/auth_cubit.dart';
+import 'package:serv5_hub/features/auth/presentation/view/forgot_password_view.dart';
+import 'package:serv5_hub/features/auth/presentation/view/login_view.dart';
+import 'package:serv5_hub/features/auth/presentation/view/reset_password_view.dart';
+import 'package:serv5_hub/features/auth/presentation/view/session_check_view.dart';
+import 'package:serv5_hub/features/auth/presentation/view/splash_view.dart';
 import 'package:serv5_hub/features/home/presentation/view/homescreen.dart';
 
 /// Tracks active [Route]s on the root [Navigator] so widgets outside the
@@ -187,9 +194,50 @@ abstract class AppRouter {
       ),
       routes: <RouteBase>[
         GoRoute(
-          path: AppRoutes.initialRoute,
+          path: AppRoutes.splash,
+          builder: (BuildContext context, GoRouterState state) =>
+              const SplashView(),
+        ),
+        GoRoute(
+          path: AppRoutes.sessionCheck,
+          builder: (BuildContext context, GoRouterState state) =>
+              const SessionCheckView(),
+        ),
+        GoRoute(
+          path: AppRoutes.login,
+          builder: (BuildContext context, GoRouterState state) {
+            final Map<Object?, Object?>? extra = state.extra is Map
+                ? (state.extra! as Map).cast<Object?, Object?>()
+                : null;
+            return BlocProvider<AuthCubit>(
+              create: (_) => getIt<AuthCubit>(),
+              child: LoginView(
+                showResetSuccess: extra?['resetSuccess'] == true,
+                showSessionExpired: extra?['sessionExpired'] == true,
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.home,
           builder: (BuildContext context, GoRouterState state) =>
               const HomeScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.forgotPassword,
+          builder: (BuildContext context, GoRouterState state) =>
+              BlocProvider<AuthCubit>(
+                create: (_) => getIt<AuthCubit>(),
+                child: const ForgotPasswordView(),
+              ),
+        ),
+        GoRoute(
+          path: AppRoutes.resetPassword,
+          builder: (BuildContext context, GoRouterState state) =>
+              BlocProvider<AuthCubit>(
+                create: (_) => getIt<AuthCubit>(),
+                child: const ResetPasswordView(),
+              ),
         ),
       ],
       errorBuilder: (BuildContext context, GoRouterState state) => Scaffold(

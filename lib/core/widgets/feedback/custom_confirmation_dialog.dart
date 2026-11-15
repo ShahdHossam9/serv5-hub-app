@@ -58,7 +58,6 @@ class CustomConfirmationDialog extends StatelessWidget {
               style: context.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: context.customColors.textPrimary,
-                fontFamily: 'Cairo',
               ),
               textAlign: TextAlign.center,
             ),
@@ -67,7 +66,6 @@ class CustomConfirmationDialog extends StatelessWidget {
               subtitle,
               style: context.textTheme.bodyMedium?.copyWith(
                 color: context.customColors.textSecondary,
-                fontFamily: 'Cairo',
                 height: 1.5,
               ),
               textAlign: TextAlign.center,
@@ -82,7 +80,6 @@ class CustomConfirmationDialog extends StatelessWidget {
                     textStyle: context.textTheme.titleMedium?.copyWith(
                       color: context.customColors.textSecondary,
                       fontWeight: FontWeight.bold,
-                      fontFamily: 'Cairo',
                     ),
                     onPressed: () {
                       Navigator.pop(context);
