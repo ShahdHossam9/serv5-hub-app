@@ -3,14 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serv5_hub/app.dart';
 import 'package:serv5_hub/core/di/service_locator.dart';
+import 'package:serv5_hub/core/navigation/app_routing.dart';
 import 'package:serv5_hub/features/auth/presentation/view/forgot_password_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/login_view.dart';
+import 'package:serv5_hub/features/home/presentation/view/homescreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Serv5 Hub starts on the login screen', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('App login and home flows work', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await EasyLocalization.ensureInitialized();
     registerAuthDependencies();
@@ -46,5 +51,28 @@ void main() {
     await tester.tap(find.text('Forgot password?'));
     await tester.pumpAndSettle();
     expect(find.byType(ForgotPasswordView), findsOneWidget);
+
+    AppRouter.router.go('/home');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Good morning,\nOmar'), findsOneWidget);
+    expect(find.text('Not checked in'), findsOneWidget);
+
+    final Finder attendanceAction = find.byKey(
+      const ValueKey<String>('attendance-action'),
+    );
+    await tester.ensureVisible(attendanceAction);
+    await tester.tap(attendanceAction);
+    await tester.pump();
+
+    expect(find.text('Working now'), findsOneWidget);
+    expect(
+      find.descendant(of: attendanceAction, matching: find.text('Check Out')),
+      findsOneWidget,
+    );
+
+    await tester.tap(attendanceAction);
+    await tester.pump();
+    expect(find.text('Not checked in'), findsOneWidget);
   });
 }
