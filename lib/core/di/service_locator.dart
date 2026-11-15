@@ -7,6 +7,8 @@ import '../../features/auth/domain/usecases/request_password_reset_usecase.dart'
 import '../../features/auth/domain/usecases/reset_password_usecase.dart';
 import '../../features/auth/domain/usecases/sign_in_usecase.dart';
 import '../../features/auth/presentation/manager/auth_cubit.dart';
+import '../../features/home/presentation/manager/attendance_details_cubit.dart';
+import '../../features/home/presentation/manager/attendance_details_state.dart';
 import '../../features/home/presentation/manager/home_cubit.dart';
 
 final getIt = GetIt.instance;
@@ -51,5 +53,15 @@ void registerAuthDependencies() {
 void ensureHomeDependencies() {
   if (!getIt.isRegistered<HomeCubit>()) {
     getIt.registerFactory<HomeCubit>(() => HomeCubit());
+  }
+  if (!getIt.isRegistered<AttendanceDetailsCubit>()) {
+    getIt.registerFactoryParam<
+      AttendanceDetailsCubit,
+      AttendanceDetailsState,
+      void
+    >(
+      (AttendanceDetailsState initialState, _) =>
+          AttendanceDetailsCubit(initialState: initialState),
+    );
   }
 }

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serv5_hub/app.dart';
+import 'package:serv5_hub/core/di/service_locator.dart';
 import 'package:serv5_hub/core/navigation/app_routing.dart';
 import 'package:serv5_hub/core/navigation/app_routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +17,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await EasyLocalization.ensureInitialized();
+    ensureHomeDependencies();
     AppRouter.router.go(AppRoutes.attendanceDetails);
 
     await tester.pumpWidget(

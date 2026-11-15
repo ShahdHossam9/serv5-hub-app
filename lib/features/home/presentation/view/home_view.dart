@@ -46,6 +46,8 @@ class HomeView extends StatelessWidget {
                   SizedBox(height: 16.h),
                   AttendanceDetailsSection(
                     isCheckedIn: state.isCheckedIn,
+                    checkInTime: state.checkInTime,
+                    checkOutTime: state.checkOutTime,
                     onTap: () => context.pushNamed(
                       AppRoutes.attendanceDetailsName,
                       queryParameters: <String, dynamic>{

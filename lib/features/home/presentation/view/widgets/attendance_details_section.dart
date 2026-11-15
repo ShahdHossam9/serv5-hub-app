@@ -4,26 +4,37 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../../../core/theming/app_colors_extension.dart';
 import '../../../../../core/theming/font_styles.dart';
+import 'attendance_formatters.dart';
 import 'home_section_heading.dart';
 
 class AttendanceDetailsSection extends StatelessWidget {
   const AttendanceDetailsSection({
     required this.isCheckedIn,
+    required this.checkInTime,
+    required this.checkOutTime,
     required this.onTap,
     super.key,
   });
 
   final bool isCheckedIn;
+  final DateTime? checkInTime;
+  final DateTime? checkOutTime;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppColorsExtension colors = context.colors;
-    final List<(String, String)> rows = isCheckedIn
+    final bool hasAttendance = checkInTime != null;
+    final List<(String, String)> rows = hasAttendance
         ? <(String, String)>[
             ('home.schedule'.tr(), 'home.flexibleHours'.tr()),
-            ('home.actualCheckIn'.tr(), '09:07 AM'),
-            ('home.actualCheckOut'.tr(), 'home.afterCheckOut'.tr()),
+            ('home.actualCheckIn'.tr(), formatAttendanceTime(checkInTime!)),
+            (
+              'home.actualCheckOut'.tr(),
+              checkOutTime == null
+                  ? 'home.afterCheckOut'.tr()
+                  : formatAttendanceTime(checkOutTime!),
+            ),
           ]
         : <(String, String)>[
             ('home.schedule'.tr(), 'home.flexibleHours'.tr()),
@@ -55,17 +66,20 @@ class AttendanceDetailsSection extends StatelessWidget {
               ),
               child: Column(
                 children: <Widget>[
-                  for (int index = 0; index < rows.length; index++)
-                    ...<Widget>[
-                      _DetailRow(label: rows[index].$1, value: rows[index].$2),
-                      if (index < rows.length - 1)
-                        Divider(height: 1.h, color: colors.border),
-                    ],
-                  if (isCheckedIn) ...<Widget>[
+                  for (int index = 0; index < rows.length; index++) ...<Widget>[
+                    _DetailRow(label: rows[index].$1, value: rows[index].$2),
+                    if (index < rows.length - 1)
+                      Divider(height: 1.h, color: colors.border),
+                  ],
+                  if (hasAttendance) ...<Widget>[
                     Divider(height: 1.h, color: colors.border),
                     _DetailRow(
                       label: 'home.attendanceStatus'.tr(),
-                      value: 'home.inProgress'.tr(),
+                      value:
+                          (isCheckedIn
+                                  ? 'attendance.inProgress'
+                                  : 'attendance.present')
+                              .tr(),
                       badge: true,
                     ),
                   ],
