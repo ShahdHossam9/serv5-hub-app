@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'dart:async';
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
-import '../../../../core/di/service_locator.dart';
 import '../../../../core/theming/app_colors_extension.dart';
 import '../../../../core/theming/font_styles.dart';
-import '../../../auth/presentation/manager/auth_cubit.dart';
-import '../../../profile/presentation/view/profile_view.dart';
 
+class HomeScreen extends StatefulWidget {
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -64,44 +64,37 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         bottom: false,
-        child: _selectedNavigationIndex == 3
-            ? BlocProvider<AuthCubit>(
-                create: (_) => getIt<AuthCubit>()..fetchCurrentUser(),
-                child: const ProfileView(embedded: true),
-              )
-            : _buildHomeContent(context),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 20.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _buildHeader(context),
+              SizedBox(height: 28.h),
+              _buildProgress(context),
+              SizedBox(height: 12.h),
+              _buildAttendanceCard(context),
+              SizedBox(height: 12.h),
+              _buildNextStep(context),
+              SizedBox(height: 16.h),
+              _buildSectionHeading(
+                context,
+                title: 'home.attendanceDetails'.tr(),
+                trailing: 'home.today'.tr(),
+              ),
+              SizedBox(height: 8.h),
+              _buildAttendanceDetails(context),
+              SizedBox(height: 16.h),
+              _buildSectionHeading(context, title: 'home.priorities'.tr()),
+              SizedBox(height: 8.h),
+              _buildPriorities(context),
+            ],
+          ),
+        ),
       ),
       bottomNavigationBar: _buildBottomNavigation(context, colors),
     );
   }
-
-  Widget _buildHomeContent(BuildContext context) => SingleChildScrollView(
-    padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 20.h),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        _buildHeader(context),
-        SizedBox(height: 28.h),
-        _buildProgress(context),
-        SizedBox(height: 12.h),
-        _buildAttendanceCard(context),
-        SizedBox(height: 12.h),
-        _buildNextStep(context),
-        SizedBox(height: 16.h),
-        _buildSectionHeading(
-          context,
-          title: 'home.attendanceDetails'.tr(),
-          trailing: 'home.today'.tr(),
-        ),
-        SizedBox(height: 8.h),
-        _buildAttendanceDetails(context),
-        SizedBox(height: 16.h),
-        _buildSectionHeading(context, title: 'home.priorities'.tr()),
-        SizedBox(height: 8.h),
-        _buildPriorities(context),
-      ],
-    ),
-  );
 
   Widget _buildHeader(BuildContext context) {
     final AppColorsExtension colors = context.colors;
@@ -134,26 +127,22 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-        Row(
-          children: <Widget>[
-            Container(
-              width: 56.r,
-              height: 56.r,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: colors.brandNavy,
-                borderRadius: BorderRadius.circular(20.r),
-              ),
-              child: Text(
-                'OA',
-                style: FontStyles.sansBold(
-                  context,
-                  fontSize: 17.sp,
-                  color: colors.surface,
-                ),
-              ),
+        Container(
+          width: 56.r,
+          height: 56.r,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: colors.brandNavy,
+            borderRadius: BorderRadius.circular(20.r),
+          ),
+          child: Text(
+            'OA',
+            style: FontStyles.sansBold(
+              context,
+              fontSize: 17.sp,
+              color: colors.surface,
             ),
-          ],
+          ),
         ),
       ],
     );
@@ -550,9 +539,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       message: items[index].$3,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(16.r),
-                        onTap: () {
-                          setState(() => _selectedNavigationIndex = index);
-                        },
+                        onTap: () => setState(() {
+                          _selectedNavigationIndex = index;
+                        }),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: <Widget>[
@@ -753,6 +742,69 @@ class _PriorityRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppColorsExtension colors = context.colors;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 12.h),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: FontStyles.sansRegular(
+                    context,
+                    fontSize: 12.sp,
+                    color: colors.textSecondary,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  summary,
+                  style: FontStyles.sansBold(
+                    context,
+                    fontSize: 13.sp,
+                    color: colors.brandNavy,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Flexible(
+            child: Text(
+              action,
+              textAlign: TextAlign.end,
+              style: FontStyles.sansBold(
+                context,
+                fontSize: 12.sp,
+                color: colors.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DecorativeRing extends StatelessWidget {
+  const _DecorativeRing({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      border: Border.all(color: color, width: 24.r),
+    ),
+  );
     final AppColorsExtension colors = context.colors;
 
     return Padding(
