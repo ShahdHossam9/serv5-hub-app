@@ -24,7 +24,7 @@ class Serv5HubApp extends StatelessWidget {
         builder: (BuildContext context, Widget? child) => MaterialApp.router(
           title: 'appTitle'.trExists() ? 'appTitle'.tr() : 'Serv5 Hub',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light,
+          theme: AppTheme.lightForLocale(context.locale),
           locale: context.locale,
           supportedLocales: context.supportedLocales,
           localizationsDelegates: context.localizationDelegates,

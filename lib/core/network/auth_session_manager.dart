@@ -36,7 +36,12 @@ class AuthSessionManager extends ChangeNotifier {
   /// that started before a logout occurred.
   int _sessionEpoch = 0;
 
-  AuthSessionManager({required this._tokenStorage, required this._prefsHelper});
+  AuthSessionManager._(this._tokenStorage, this._prefsHelper);
+
+  factory AuthSessionManager({
+    required TokenStorageService tokenStorage,
+    required SharedPrefsHelper prefsHelper,
+  }) => AuthSessionManager._(tokenStorage, prefsHelper);
 
   bool get isInitialized => _isInitialized;
   bool get isAuthenticated => _isAuthenticated;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors_extension.dart';
 import 'app_text_styles.dart';
+import 'app_text_theme.dart';
 
 export 'app_colors.dart';
 export 'app_text_styles.dart';
@@ -9,9 +10,12 @@ export 'app_text_styles.dart';
 abstract class FontStyles {
   FontStyles._();
 
-  static const String kufi = 'NotoKufiArabic';
-  static const String naskh = 'NotoNaskhArabic';
-  static const String sans = 'NotoSans';
+  static const String kufi = AppFonts.arabic;
+  static const String naskh = AppFonts.arabic;
+  static const String sans = AppFonts.english;
+
+  static String _font(BuildContext context) =>
+      AppFonts.forLocale(Localizations.localeOf(context));
 
   static TextStyle brandTitle(BuildContext context, {Color? color}) =>
       AppTextStyles.heading24Bold(
@@ -108,7 +112,7 @@ abstract class FontStyles {
     Color? color,
     double? fontSize,
   }) => TextStyle(
-    fontFamily: kufi,
+    fontFamily: _font(context),
     fontSize: fontSize ?? 16.5,
     fontWeight: FontWeight.w700,
     color: color ?? context.colors.brandNavy,
@@ -120,7 +124,7 @@ abstract class FontStyles {
     Color? color,
     double? fontSize,
   }) => TextStyle(
-    fontFamily: sans,
+    fontFamily: _font(context),
     fontSize: fontSize ?? 11.5,
     fontWeight: FontWeight.w400,
     color: color ?? context.colors.textSecondary,
@@ -134,7 +138,7 @@ abstract class FontStyles {
     double? height,
     double? letterSpacing,
   }) => TextStyle(
-    fontFamily: kufi,
+    fontFamily: _font(context),
     fontSize: fontSize,
     fontWeight: fontWeight ?? FontWeight.w700,
     color: color ?? context.colors.textPrimary,
@@ -150,7 +154,7 @@ abstract class FontStyles {
     double? height,
     double? letterSpacing,
   }) => TextStyle(
-    fontFamily: kufi,
+    fontFamily: _font(context),
     fontSize: fontSize,
     fontWeight: fontWeight ?? FontWeight.w600,
     color: color ?? context.colors.textPrimary,
@@ -166,7 +170,7 @@ abstract class FontStyles {
     double? height,
     double? letterSpacing,
   }) => TextStyle(
-    fontFamily: kufi,
+    fontFamily: _font(context),
     fontSize: fontSize,
     fontWeight: fontWeight ?? FontWeight.w500,
     color: color ?? context.colors.textPrimary,
@@ -182,7 +186,7 @@ abstract class FontStyles {
     double? height,
     double? letterSpacing,
   }) => TextStyle(
-    fontFamily: sans,
+    fontFamily: _font(context),
     fontSize: fontSize,
     fontWeight: fontWeight ?? FontWeight.w400,
     color: color ?? context.colors.textSecondary,
@@ -198,7 +202,7 @@ abstract class FontStyles {
     double? height,
     double? letterSpacing,
   }) => TextStyle(
-    fontFamily: sans,
+    fontFamily: _font(context),
     fontSize: fontSize,
     fontWeight: fontWeight ?? FontWeight.w500,
     color: color ?? context.colors.textSecondary,
@@ -214,7 +218,7 @@ abstract class FontStyles {
     double? height,
     double? letterSpacing,
   }) => TextStyle(
-    fontFamily: sans,
+    fontFamily: _font(context),
     fontSize: fontSize,
     fontWeight: fontWeight ?? FontWeight.w600,
     color: color ?? context.colors.textPrimary,
@@ -230,7 +234,7 @@ abstract class FontStyles {
     double? height,
     double? letterSpacing,
   }) => TextStyle(
-    fontFamily: sans,
+    fontFamily: _font(context),
     fontSize: fontSize,
     fontWeight: fontWeight ?? FontWeight.w700,
     color: color ?? context.colors.textPrimary,
@@ -246,7 +250,7 @@ abstract class FontStyles {
     double? height,
     double? letterSpacing,
   }) => TextStyle(
-    fontFamily: naskh,
+    fontFamily: _font(context),
     fontSize: fontSize,
     fontWeight: fontWeight ?? FontWeight.w500,
     color: color ?? context.colors.textPrimary,
@@ -262,7 +266,7 @@ abstract class FontStyles {
     double? height,
     double? letterSpacing,
   }) => TextStyle(
-    fontFamily: naskh,
+    fontFamily: _font(context),
     fontSize: fontSize,
     fontWeight: fontWeight ?? FontWeight.w400,
     color: color ?? context.colors.textPrimary,

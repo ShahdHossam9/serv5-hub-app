@@ -1,6 +1,6 @@
 ---
 trigger: always_on
-description: "Design system widget usage, ScreenUtil responsiveness, spacing, colors, and typography rules for Discover Islam UI."
+description: "Design system widget usage, ScreenUtil responsiveness, spacing, colors, and typography rules for Serv5 Hub UI."
 ---
 
 # Design System & UI Implementation Rules

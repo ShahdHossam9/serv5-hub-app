@@ -1,28 +1,37 @@
 ---
 trigger: model_decision
-description: "Inside-out Clean Architecture workflow for creating a new Flutter feature under lib/features/<feature_name>/."
+description: "Mandatory inside-out workflow for creating a Feature-First Clean Architecture feature."
 ---
 
-# /create-feature Workflow
+# Create Feature Workflow
 
-## Trigger
-Use this workflow when creating a new feature under `lib/features/<feature_name>/`.
+Read `.github/copilot-instructions.md` and
+`.agents/rules/01-architecture.md` first. Do not create application code until
+the feature boundary, screens, and affected shared services are understood.
 
-## Execution Order (Inside-Out)
-1. **Domain Layer:**
-   - Define `domain/entities/<feature_name>_entity.dart` (extends `Equatable`).
-   - Define `domain/repo/<feature_name>_repo.dart` (abstract interface).
-   - Implement `domain/usecases/get_<feature_name>_usecase.dart`.
-2. **Data Layer:**
-   - Define `data/models/<feature_name>_model.dart` (`fromJson`, `toJson`, `toEntity()`).
-   - Implement `data/datasource/<feature_name>_remote_data_source.dart` (injects `ApiService` or provides prototype seed data).
-   - Implement `data/repo/<feature_name>_repo_impl.dart` (calls DataSource, maps/propagates `Failure`).
-3. **Presentation Layer:**
-   - Define `presentation/manager/<feature_name>_state.dart` (extends `Equatable` or custom state base; e.g. `Initial`, `Loading`, `Loaded`, `Error`).
-   - Implement `presentation/manager/<feature_name>_cubit.dart` (injects UseCase, emits states).
-   - Build `presentation/view/<feature_name>_view.dart` and `presentation/view/widgets/`.
-4. **Wiring & Registration:**
-   - In `lib/core/di/service_locator.dart`: Create helper function `ensure<Feature>Dependencies()` checking `!getIt.isRegistered<T>()`, register singletons/factories, and call inside `setupServiceLocator()`.
-   - In `lib/core/navigation/app_routes.dart`: Add route name/path constants.
-   - In `lib/core/navigation/app_routing.dart`: Add `GoRoute` to `AppRouter.createRouter()`.
-   - In `assets/translations/`: Add translation keys to `ar.json`, `en.json`, and `fr.json`.
+## Required execution order
+
+1. **Domain:** Create pure Dart entities under `domain/entities/`, repository
+   contracts under `domain/repo/`, and use cases under `domain/usecases/`.
+2. **Data:** Create models under `data/models/`, data sources under
+   `data/datasource/`, and repository implementations under `data/repo/`.
+3. **Presentation:** Create Cubits/states under `presentation/manager/`.
+   Create one `<screen_name>_view.dart` per independent screen and keep each
+   screen implementation directly in that file. Put only reusable, complex,
+   or independently responsible widgets under `presentation/view/widgets/`;
+   do not create separate screen body files.
+4. **Wiring:** Register dependencies through the existing `getIt` pattern,
+   add routes through the existing GoRouter files, and add localization keys
+   to `ar.json`, `en.json`, and `fr.json` when needed.
+5. **Verification:** Confirm the dependency direction, domain purity, screen
+   boundaries, loading/empty/error states, and focused tests or analysis.
+
+## Implementation rules
+
+- Keep business logic out of views and widgets.
+- Cubits depend on use cases, not repositories or data sources.
+- Models implement the project’s serialization and entity-mapping pattern.
+- Use existing core services and helpers before adding abstractions.
+- Do not change unrelated behavior, UI design, API contracts, or integrations.
+- Do not introduce alternate directory names such as `data_sources`, `repos`,
+  or `use_case`.

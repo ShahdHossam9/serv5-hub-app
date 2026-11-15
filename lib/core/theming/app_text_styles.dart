@@ -4,11 +4,12 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import 'app_colors.dart';
 import 'app_colors_extension.dart';
+import 'app_text_theme.dart';
 
 abstract class AppTextStyles {
-  static const String _arabicFont = 'NotoKufiArabic';
-  static const String _latinFont = 'NotoSans';
-  static const String _arabicBodyFont = 'NotoNaskhArabic';
+  static const String _arabicFont = AppFonts.arabic;
+  static const String _latinFont = AppFonts.english;
+  static const String _arabicBodyFont = AppFonts.arabic;
 
   static String _font(bool isArabic) => isArabic ? _arabicFont : _latinFont;
 
@@ -97,7 +98,7 @@ abstract class AppTextStyles {
 
   static TextStyle body13Regular({required bool isArabic, Color? color}) =>
       TextStyle(
-        fontFamily: _latinFont,
+        fontFamily: _font(isArabic),
         fontFamilyFallback: _fallback(isArabic),
         fontSize: 13.sp,
         fontWeight: FontWeight.w400,
@@ -110,7 +111,7 @@ abstract class AppTextStyles {
     Color? color,
     bool isSelected = false,
   }) => TextStyle(
-    fontFamily: _latinFont,
+    fontFamily: _font(isArabic),
     fontFamilyFallback: _fallback(isArabic),
     fontSize: 12.sp,
     fontWeight: FontWeight.w400,
@@ -144,7 +145,7 @@ abstract class AppTextStyles {
 
   static TextStyle caption11Medium({required bool isArabic, Color? color}) =>
       TextStyle(
-        fontFamily: _latinFont,
+        fontFamily: _font(isArabic),
         fontFamilyFallback: _fallback(isArabic),
         fontSize: 11.sp,
         fontWeight: FontWeight.w500,
@@ -181,7 +182,7 @@ abstract class AppTextStyles {
     BuildContext context, {
     bool isSelected = false,
   }) => TextStyle(
-    fontFamily: _latinFont,
+    fontFamily: _font(isArabic(context)),
     fontFamilyFallback: _fallback(isArabic(context)),
     fontSize: 10.sp,
     fontWeight: FontWeight.bold,
@@ -253,7 +254,7 @@ abstract class AppTextStyles {
   );
 
   static TextStyle bottomSheetItemSubtitle(BuildContext context) => TextStyle(
-    fontFamily: _latinFont,
+    fontFamily: _font(isArabic(context)),
     fontFamilyFallback: _fallback(isArabic(context)),
     fontSize: 11.sp,
     color: context.colors.textSecondary,

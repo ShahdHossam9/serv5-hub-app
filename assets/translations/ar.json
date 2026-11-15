@@ -1,3 +1,16 @@
 {
-  "appTitle": "Serv5 Hub"
+  "appTitle": "Serv5 Hub",
+  "login": {
+    "welcome": "مرحبًا بعودتك",
+    "subtitle": "سجل الدخول باستخدام حساب شركتك للوصول إلى يوم عملك.",
+    "emailLabel": "البريد الإلكتروني أو الرقم الوظيفي",
+    "emailHint": "name@company.com / SV-1048",
+    "passwordLabel": "كلمة المرور",
+    "passwordHint": "أدخل كلمة المرور",
+    "show": "إظهار",
+    "remember": "تذكرني",
+    "forgot": "هل نسيت كلمة المرور؟",
+    "signIn": "تسجيل الدخول",
+    "footer": "يمكن للموظفين الذين لديهم حساب شركة نشط تسجيل الدخول فقط."
+  }
 }

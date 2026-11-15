@@ -1,6 +1,6 @@
 ---
 trigger: always_on
-description: "Networking boundary (ApiService, ApisEndpoints) and error-to-Failure mapping rules for Discover Islam API integration."
+description: "Networking boundary (ApiService, ApisEndpoints) and error-to-Failure mapping rules for Serv5 Hub API integration."
 ---
 
 # Network & API Integration Rules
