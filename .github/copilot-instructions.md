@@ -23,6 +23,34 @@ Use these workflows:
 - API collection ingestion: `.agents/workflows/api-collection.md`
 - Bug or unexpected behavior: `.agents/workflows/debug-issue.md`
 
+## Automatic Refactoring Standards
+
+Whenever modifying, implementing, or extending a feature, first inspect the
+affected code and refactor it when necessary to preserve clean, maintainable,
+and consistent structure. Apply these rules automatically; do not wait for a
+separate refactoring request:
+
+1. Keep every feature self-contained under `lib/features/<feature_name>/`,
+   using the established Data, Domain, and Presentation Clean Architecture
+   layers.
+2. Give every independent screen its own descriptively named
+   `presentation/view/<screen_name>_view.dart` file.
+3. Keep screen implementation in its View file; never create separate
+   `<screen_name>_body.dart` files.
+4. Extract reusable or sufficiently complex widgets into appropriately named
+   files under the feature's `presentation/view/widgets/` directory.
+5. Keep files focused, responsibilities separated, and naming consistent.
+6. Reuse and improve existing implementations instead of duplicating widgets,
+   classes, or logic.
+7. Refactor touched code whenever structural improvement is necessary, without
+   waiting for an explicit refactoring request.
+8. Preserve existing business logic, API behavior, navigation, and UI
+   functionality unless the task explicitly requires a change.
+9. Limit refactoring to the affected feature and directly related
+   dependencies; avoid unrelated changes and unnecessary abstractions.
+10. After refactoring, update affected imports and dependencies, run
+    `flutter analyze`, and run the relevant focused tests.
+
 ## Mandatory Feature-First Clean Architecture
 
 Every feature under `lib/features/<feature_name>/` must follow this structure:
