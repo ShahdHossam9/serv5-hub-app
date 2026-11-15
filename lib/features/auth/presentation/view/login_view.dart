@@ -67,10 +67,17 @@ class _LoginViewState extends State<LoginView> {
       password: _passwordController.text,
       rememberMe: _rememberMe,
     );
-    if (!mounted || signedIn) return;
+    if (!mounted) return;
+    if (signedIn) {
+      context.go(AppRoutes.home);
+      return;
+    }
+    final AuthState state = context.read<AuthCubit>().state;
     CustomSnackBar.show(
       context: context,
-      message: 'Your email, employee ID, or password may be incorrect.',
+      message: state is AuthFailure
+          ? state.message
+          : 'Your email, employee ID, or password may be incorrect.',
       isError: true,
     );
   }

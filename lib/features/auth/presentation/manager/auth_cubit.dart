@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:serv5_hub/core/failure/failures.dart';
 
 import '../../domain/usecases/request_password_reset_usecase.dart';
 import '../../domain/usecases/reset_password_usecase.dart';
@@ -38,6 +39,9 @@ class AuthCubit extends Cubit<AuthState> {
       }
       emit(const AuthInitial());
       return true;
+    } on Failure catch (failure) {
+      emit(AuthSignInFailure(failure.errorMessage));
+      return false;
     } catch (error) {
       emit(AuthSignInFailure(error.toString()));
       return false;
@@ -50,6 +54,9 @@ class AuthCubit extends Cubit<AuthState> {
       await _requestPasswordResetUseCase(identifier);
       emit(const AuthPasswordResetRequested());
       return true;
+    } on Failure catch (failure) {
+      emit(AuthFailure(failure.errorMessage));
+      return false;
     } catch (error) {
       emit(AuthFailure(error.toString()));
       return false;
@@ -68,6 +75,9 @@ class AuthCubit extends Cubit<AuthState> {
       );
       emit(const AuthPasswordReset());
       return true;
+    } on Failure catch (failure) {
+      emit(AuthFailure(failure.errorMessage));
+      return false;
     } catch (error) {
       emit(AuthFailure(error.toString()));
       return false;
