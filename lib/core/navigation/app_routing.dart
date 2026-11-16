@@ -13,6 +13,12 @@ import 'package:serv5_hub/features/auth/presentation/view/reset_password_view.da
 import 'package:serv5_hub/features/auth/presentation/view/session_check_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/splash_view.dart';
 import 'package:serv5_hub/features/home/presentation/view/homescreen.dart';
+import 'package:serv5_hub/features/notifications/presentation/view/notifications_view.dart';
+import 'package:serv5_hub/features/profile/presentation/view/employment_details_view.dart';
+import 'package:serv5_hub/features/profile/presentation/view/legal_detail_view.dart';
+import 'package:serv5_hub/features/profile/presentation/view/personal_information_view.dart';
+import 'package:serv5_hub/features/profile/presentation/view/profile_view.dart';
+import 'package:serv5_hub/features/profile/presentation/view/settings_view.dart';
 
 /// Tracks active [Route]s on the root [Navigator] so widgets outside the
 /// navigator context can be notified of declarative [GoRouter] transitions and
@@ -104,6 +110,20 @@ abstract class AppRouter {
 
     if (manager.isRefreshing) {
       return null;
+    }
+
+    const Set<String> protectedRoutes = <String>{
+      AppRoutes.home,
+      AppRoutes.profile,
+      AppRoutes.personalInformation,
+      AppRoutes.employmentDetails,
+      AppRoutes.settings,
+      AppRoutes.privacyPolicy,
+      AppRoutes.termsAndConditions,
+      AppRoutes.notifications,
+    };
+    if (!manager.isAuthenticated && protectedRoutes.contains(matchedLocation)) {
+      return AppRoutes.login;
     }
 
     return null;
@@ -238,6 +258,50 @@ abstract class AppRouter {
                 create: (_) => getIt<AuthCubit>(),
                 child: const ResetPasswordView(),
               ),
+        ),
+        GoRoute(
+          path: AppRoutes.profile,
+          builder: (BuildContext context, GoRouterState state) =>
+              BlocProvider<AuthCubit>(
+                create: (_) => getIt<AuthCubit>()..fetchCurrentUser(),
+                child: const ProfileView(),
+              ),
+        ),
+        GoRoute(
+          path: AppRoutes.personalInformation,
+          builder: (BuildContext context, GoRouterState state) =>
+              BlocProvider<AuthCubit>(
+                create: (_) => getIt<AuthCubit>()..fetchCurrentUser(),
+                child: const PersonalInformationView(),
+              ),
+        ),
+        GoRoute(
+          path: AppRoutes.employmentDetails,
+          builder: (BuildContext context, GoRouterState state) =>
+              BlocProvider<AuthCubit>(
+                create: (_) => getIt<AuthCubit>()..fetchCurrentUser(),
+                child: const EmploymentDetailsView(),
+              ),
+        ),
+        GoRoute(
+          path: AppRoutes.settings,
+          builder: (BuildContext context, GoRouterState state) =>
+              const SettingsView(),
+        ),
+        GoRoute(
+          path: AppRoutes.privacyPolicy,
+          builder: (BuildContext context, GoRouterState state) =>
+              const LegalDetailView(type: LegalDetailType.privacy),
+        ),
+        GoRoute(
+          path: AppRoutes.termsAndConditions,
+          builder: (BuildContext context, GoRouterState state) =>
+              const LegalDetailView(type: LegalDetailType.terms),
+        ),
+        GoRoute(
+          path: AppRoutes.notifications,
+          builder: (BuildContext context, GoRouterState state) =>
+              const NotificationsView(),
         ),
       ],
       errorBuilder: (BuildContext context, GoRouterState state) => Scaffold(

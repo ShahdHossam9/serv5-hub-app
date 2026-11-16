@@ -1,3 +1,5 @@
+import '../../domain/entities/current_user.dart';
+
 sealed class AuthState {
   const AuthState();
 }
@@ -10,6 +12,16 @@ final class AuthSubmitting extends AuthState {
   const AuthSubmitting();
 }
 
+final class AuthUserLoading extends AuthState {
+  const AuthUserLoading();
+}
+
+final class AuthUserLoaded extends AuthState {
+  const AuthUserLoaded(this.user);
+
+  final CurrentUser user;
+}
+
 final class AuthFailure extends AuthState {
   const AuthFailure(this.message);
 
@@ -18,6 +30,22 @@ final class AuthFailure extends AuthState {
 
 final class AuthSignInFailure extends AuthFailure {
   const AuthSignInFailure(super.message);
+}
+
+final class AuthUserFailure extends AuthFailure {
+  const AuthUserFailure(super.message);
+}
+
+final class AuthLoggingOut extends AuthState {
+  const AuthLoggingOut();
+}
+
+final class AuthLoggedOut extends AuthState {
+  const AuthLoggedOut();
+}
+
+final class AuthLogoutFailure extends AuthFailure {
+  const AuthLogoutFailure(super.message);
 }
 
 final class AuthPasswordResetRequested extends AuthState {

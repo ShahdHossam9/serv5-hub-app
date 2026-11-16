@@ -7,4 +7,11 @@ abstract class AppRoutes {
   static const String home = '/home';
   static const String forgotPassword = '/forgot-password';
   static const String resetPassword = '/reset-password';
+  static const String profile = '/profile';
+  static const String personalInformation = '/profile/personal-information';
+  static const String employmentDetails = '/profile/employment-details';
+  static const String settings = '/profile/settings';
+  static const String privacyPolicy = '/profile/privacy-policy';
+  static const String termsAndConditions = '/profile/terms-and-conditions';
+  static const String notifications = '/notifications';
 }
