@@ -3,7 +3,6 @@ import 'package:serv5_hub/core/failure/failures.dart';
 import 'package:serv5_hub/core/network/api_end_points.dart';
 import 'package:serv5_hub/core/network/api_service.dart';
 import 'package:serv5_hub/core/network/auth_session_manager.dart';
-import 'package:serv5_hub/core/network/tocken_storage_service.dart';
 
 import '../../domain/entities/auth_result.dart';
 
@@ -54,12 +53,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
       await _sessionManager.persistAuthenticatedSession(
         accessToken: authResult.accessToken!,
-        refreshToken: authResult.refreshToken,
-        accessExpiresAt: TokenStorageService.resolveUtcExpiryIso(
-          expiresAt: authResult.accessExpiresAt,
-          expiresInSeconds: authResult.expiresInSeconds,
-        ),
-        refreshExpiresAt: authResult.refreshExpiresAt,
         userRole: authResult.employee?['role']?.toString(),
         userJson: authResult.employee,
       );

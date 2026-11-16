@@ -25,7 +25,6 @@ abstract class AuthApiKey {
   static const String token = 'token';
   static const String accessToken = 'access_token';
   static const String refreshToken = 'refresh_token';
-  static const String expiresIn = 'expires_in';
   static const String expiresInSeconds = 'expires_in_seconds';
   static const String refreshExpiresInSeconds = 'refresh_expires_in_seconds';
   static const String expiresAt = 'expires_at';
