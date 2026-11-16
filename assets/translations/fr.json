@@ -71,6 +71,7 @@
     "navRequests": "Demandes",
     "navProfile": "Profil"
   },
+<<<<<<< HEAD
   "requests": {
     "selfService": "Libre-service",
     "title": "Demandes",
@@ -160,5 +161,84 @@
     "am": "AM",
     "pm": "PM",
     "duration": "{hours} h {minutes} min"
+=======
+  "profile": {
+    "title": "Profil",
+    "myAccount": "Mon compte",
+    "preferences": "Préférences",
+    "supportInformation": "Support et informations",
+    "account": "Compte",
+    "personalInformation": "Informations personnelles",
+    "employmentDetails": "Détails de l'emploi",
+    "language": "Langue",
+    "notificationPreferences": "Préférences de notification",
+    "aboutApp": "À propos",
+    "privacyPolicy": "Politique de confidentialité",
+    "terms": "Conditions générales",
+    "logout": "Déconnexion",
+    "logoutTitle": "Se déconnecter de Serv5 Hub ?",
+    "logoutMessage": "Vous serez déconnecté de cet appareil.",
+    "confirm": "Confirmer",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "save": "Enregistrer",
+    "pictureUnavailable": "La sélection depuis la galerie n'est pas disponible dans cette version.",
+    "identitySummary": "SV-1048 · Opérations · Agence de Riyad",
+    "jobTitle": "Poste",
+    "jobTitleValue": "Coordinateur des opérations",
+    "employeeId": "Identifiant employé",
+    "department": "Département",
+    "departmentValue": "Opérations",
+    "branch": "Agence",
+    "branchValue": "Agence de Riyad",
+    "manager": "Chef d'équipe / Responsable",
+    "managerValue": "Khalid Al-Salem",
+    "status": "Statut d'emploi",
+    "statusValue": "Actif",
+    "joiningDate": "Date d'arrivée",
+    "fullName": "Nom complet",
+    "email": "Adresse e-mail",
+    "phone": "Numéro de téléphone",
+    "company": "Entreprise",
+    "address": "Adresse",
+    "settings": "Paramètres"
+  },
+  "settings": {
+    "english": "Anglais",
+    "arabic": "Arabe",
+    "attendance": "Notifications de présence",
+    "tasks": "Notifications de tâches",
+    "requests": "Notifications de demandes",
+    "announcements": "Annonces générales",
+    "appName": "Nom de l'application",
+    "version": "Version",
+    "build": "Informations de build"
+  },
+  "legal": {
+    "privacyPlaceholder": "La politique officielle sera disponible ici lorsqu'elle sera publiée par Serv5. Ce texte ne constitue pas un contenu juridique officiel.",
+    "termsPlaceholder": "Les conditions officielles seront disponibles ici lorsqu'elles seront publiées par Serv5. Ce texte ne constitue pas un contenu juridique officiel."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Tout marquer comme lu",
+    "unreadCount": "{} non lues",
+    "all": "Toutes",
+    "unread": "Non lues",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "earlier": "Plus tôt",
+    "noUnread": "Vous n'avez aucune notification non lue.",
+    "empty": "Vous n'avez pas encore de notifications.",
+    "attendanceTitle": "Présence enregistrée",
+    "attendanceDescription": "Votre arrivée a été enregistrée à l'agence de Riyad.",
+    "taskTitle": "Tâche due aujourd'hui",
+    "taskDescription": "Consultez la liste des opérations avant 17 h.",
+    "requestTitle": "Mise à jour d'une demande",
+    "requestDescription": "Votre demande de congé attend l'examen du responsable.",
+    "generalTitle": "Annonce de l'entreprise",
+    "generalDescription": "Le guide de travail mis à jour est disponible.",
+    "attendanceReminderTitle": "Rappel de présence",
+    "attendanceReminderDescription": "Pensez à enregistrer votre arrivée à l'agence."
+>>>>>>> origin/main
   }
 }

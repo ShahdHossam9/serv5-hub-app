@@ -1,6 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:serv5_hub/core/failure/failures.dart';
+import 'package:serv5_hub/core/network/auth_session_manager.dart';
 
+import '../../domain/entities/current_user.dart';
+import '../../domain/usecases/get_current_user_usecase.dart';
+import '../../domain/usecases/logout_usecase.dart';
 import '../../domain/usecases/request_password_reset_usecase.dart';
 import '../../domain/usecases/reset_password_usecase.dart';
 import '../../domain/usecases/sign_in_usecase.dart';
@@ -9,11 +13,20 @@ import 'auth_state.dart';
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit({
     required this._signInUseCase,
+    required this._getCurrentUserUseCase,
+    required this._logoutUseCase,
+    required AuthSessionManager sessionManager,
     required this._requestPasswordResetUseCase,
     required this._resetPasswordUseCase,
-  }) : super(const AuthInitial());
+  }) : super(const AuthInitial()) {
+    _sessionManager = sessionManager;
+  }
 
   final SignInUseCase _signInUseCase;
+  final GetCurrentUserUseCase _getCurrentUserUseCase;
+  final LogoutUseCase _logoutUseCase;
+  late final AuthSessionManager _sessionManager;
+  bool _isLoggingOut = false;
   final RequestPasswordResetUseCase _requestPasswordResetUseCase;
   final ResetPasswordUseCase _resetPasswordUseCase;
 
@@ -46,6 +59,45 @@ class AuthCubit extends Cubit<AuthState> {
       emit(AuthSignInFailure(error.toString()));
       return false;
     }
+  }
+
+  Future<CurrentUser?> fetchCurrentUser() async {
+    emit(const AuthUserLoading());
+    try {
+      final CurrentUser user = await _getCurrentUserUseCase();
+      emit(AuthUserLoaded(user));
+      return user;
+    } on Failure catch (failure) {
+      emit(AuthUserFailure(failure.errorMessage));
+      return null;
+    } catch (error) {
+      emit(AuthUserFailure(error.toString()));
+      return null;
+    }
+  }
+
+  Future<bool> logout() async {
+    if (_isLoggingOut) return false;
+    _isLoggingOut = true;
+    emit(const AuthLoggingOut());
+    try {
+      await _logoutUseCase();
+      await _clearSession();
+      emit(const AuthLoggedOut());
+      return true;
+    } on Failure catch (failure) {
+      emit(AuthLogoutFailure(failure.errorMessage));
+      return false;
+    } catch (error) {
+      emit(AuthLogoutFailure(error.toString()));
+      return false;
+    } finally {
+      _isLoggingOut = false;
+    }
+  }
+
+  Future<void> _clearSession() async {
+    await _sessionManager.clearSession();
   }
 
   Future<bool> requestPasswordReset(String identifier) async {

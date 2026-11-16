@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:serv5_hub/core/network/auth_session_manager.dart';
 
 import '../../features/auth/data/datasource/auth_local_data_source.dart';
 import '../../features/auth/data/datasource/auth_remote_data_source.dart';
@@ -7,6 +8,8 @@ import '../../features/auth/domain/repo/auth_repo.dart';
 import '../../features/auth/domain/usecases/request_password_reset_usecase.dart';
 import '../../features/auth/domain/usecases/reset_password_usecase.dart';
 import '../../features/auth/domain/usecases/sign_in_usecase.dart';
+import '../../features/auth/domain/usecases/get_current_user_usecase.dart';
+import '../../features/auth/domain/usecases/logout_usecase.dart';
 import '../../features/auth/presentation/manager/auth_cubit.dart';
 import '../../features/home/data/datasource/check_in_remote_data_source.dart';
 import '../../features/home/data/datasource/attendance_device_service.dart';
@@ -46,6 +49,16 @@ void registerAuthDependencies() {
       () => SignInUseCase(getIt<AuthRepo>()),
     );
   }
+  if (!getIt.isRegistered<GetCurrentUserUseCase>()) {
+    getIt.registerLazySingleton<GetCurrentUserUseCase>(
+      () => GetCurrentUserUseCase(getIt<AuthRepo>()),
+    );
+  }
+  if (!getIt.isRegistered<LogoutUseCase>()) {
+    getIt.registerLazySingleton<LogoutUseCase>(
+      () => LogoutUseCase(getIt<AuthRepo>()),
+    );
+  }
   if (!getIt.isRegistered<RequestPasswordResetUseCase>()) {
     getIt.registerLazySingleton<RequestPasswordResetUseCase>(
       () => RequestPasswordResetUseCase(getIt<AuthRepo>()),
@@ -60,6 +73,9 @@ void registerAuthDependencies() {
     getIt.registerFactory<AuthCubit>(
       () => AuthCubit(
         signInUseCase: getIt<SignInUseCase>(),
+        getCurrentUserUseCase: getIt<GetCurrentUserUseCase>(),
+        logoutUseCase: getIt<LogoutUseCase>(),
+        sessionManager: getIt<AuthSessionManager>(),
         requestPasswordResetUseCase: getIt<RequestPasswordResetUseCase>(),
         resetPasswordUseCase: getIt<ResetPasswordUseCase>(),
       ),

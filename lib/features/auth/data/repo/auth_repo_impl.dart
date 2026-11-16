@@ -1,6 +1,7 @@
 import 'package:serv5_hub/core/failure/failures.dart';
 
 import '../../domain/entities/auth_result.dart';
+import '../../domain/entities/current_user.dart';
 import '../../domain/repo/auth_repo.dart';
 import '../datasource/auth_local_data_source.dart';
 import '../datasource/auth_remote_data_source.dart';
@@ -22,6 +23,28 @@ class AuthRepoImpl implements AuthRepo {
         identifier: identifier,
         password: password,
       );
+    } on Failure {
+      rethrow;
+    } catch (error) {
+      throw ServerFailure(error.toString());
+    }
+  }
+
+  @override
+  Future<CurrentUser> getCurrentUser() async {
+    try {
+      return await _remoteDataSource.getCurrentUser();
+    } on Failure {
+      rethrow;
+    } catch (error) {
+      throw ServerFailure(error.toString());
+    }
+  }
+
+  @override
+  Future<void> logout() async {
+    try {
+      await _remoteDataSource.logout();
     } on Failure {
       rethrow;
     } catch (error) {
