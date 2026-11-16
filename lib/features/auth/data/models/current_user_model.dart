@@ -1,0 +1,94 @@
+import '../../domain/entities/current_user.dart';
+
+class CurrentUserModel extends CurrentUser {
+  const CurrentUserModel({
+    required super.id,
+    required super.employeeId,
+    required super.email,
+    required super.name,
+    required super.role,
+    required super.isActive,
+    required super.profile,
+  });
+
+  factory CurrentUserModel.fromJson(Map<String, dynamic> json) {
+    final Map<String, dynamic> data = _map(json['data']) ?? json;
+    final Map<String, dynamic> user = _map(data['user']) ?? const {};
+    final Map<String, dynamic> profile = _map(data['profile']) ?? const {};
+    final Map<String, dynamic>? company = _map(profile['company']);
+    final Map<String, dynamic>? branch = _map(profile['branch']);
+
+    return CurrentUserModel(
+      id: user['id']?.toString() ?? '',
+      employeeId: user['employee_id']?.toString() ?? '',
+      email: user['email']?.toString() ?? '',
+      name: user['name']?.toString() ?? '',
+      role: user['role']?.toString() ?? '',
+      isActive: _bool(user['is_active']),
+      profile: CurrentUserProfile(
+        phone: _nullableString(profile['phone']),
+        company: company == null
+            ? null
+            : Company(
+                id: _int(company['id']),
+                name: company['name']?.toString() ?? '',
+                code: _nullableString(company['code']),
+              ),
+        branch: branch == null
+            ? null
+            : Branch(
+                id: _int(branch['id']),
+                name: branch['name']?.toString() ?? '',
+              ),
+        isDeviceBound: _bool(profile['is_device_bound']),
+      ),
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'user': <String, dynamic>{
+      'id': id,
+      'employee_id': employeeId,
+      'email': email,
+      'name': name,
+      'role': role,
+      'is_active': isActive,
+    },
+    'profile': <String, dynamic>{
+      'phone': profile.phone,
+      'company': profile.company == null
+          ? null
+          : <String, dynamic>{
+              'id': profile.company!.id,
+              'name': profile.company!.name,
+              'code': profile.company!.code,
+            },
+      'branch': profile.branch == null
+          ? null
+          : <String, dynamic>{
+              'id': profile.branch!.id,
+              'name': profile.branch!.name,
+            },
+      'is_device_bound': profile.isDeviceBound,
+    },
+  };
+
+  static Map<String, dynamic>? _map(dynamic value) {
+    return value is Map ? Map<String, dynamic>.from(value) : null;
+  }
+
+  static String? _nullableString(dynamic value) {
+    final String? stringValue = value?.toString().trim();
+    return stringValue == null || stringValue.isEmpty ? null : stringValue;
+  }
+
+  static int _int(dynamic value) {
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  static bool _bool(dynamic value) {
+    if (value is bool) return value;
+    return value?.toString().toLowerCase() == 'true';
+  }
+}
