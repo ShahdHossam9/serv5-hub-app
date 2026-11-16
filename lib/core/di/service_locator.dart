@@ -8,6 +8,14 @@ import '../../features/auth/domain/usecases/request_password_reset_usecase.dart'
 import '../../features/auth/domain/usecases/reset_password_usecase.dart';
 import '../../features/auth/domain/usecases/sign_in_usecase.dart';
 import '../../features/auth/presentation/manager/auth_cubit.dart';
+import '../../features/home/data/datasource/check_in_remote_data_source.dart';
+import '../../features/home/data/datasource/attendance_device_service.dart';
+import '../../features/home/data/repo/check_in_repository_impl.dart';
+import '../../features/home/domain/repo/check_in_repository.dart';
+import '../../features/home/domain/usecases/check_in_usecase.dart';
+import '../../features/home/domain/usecases/check_out_usecase.dart';
+import '../../features/home/domain/usecases/get_today_attendance_usecase.dart';
+import '../../features/home/presentation/manager/check_in_cubit.dart';
 import '../../features/home/presentation/manager/attendance_details_cubit.dart';
 import '../../features/home/presentation/manager/attendance_details_state.dart';
 import '../../features/home/presentation/manager/home_cubit.dart';
@@ -60,6 +68,45 @@ void registerAuthDependencies() {
 }
 
 void ensureHomeDependencies() {
+  if (!getIt.isRegistered<AttendanceDeviceService>()) {
+    getIt.registerLazySingleton<AttendanceDeviceService>(
+      AttendanceDeviceServiceImpl.new,
+    );
+  }
+  if (!getIt.isRegistered<CheckInRemoteDataSource>()) {
+    getIt.registerLazySingleton<CheckInRemoteDataSource>(
+      () => CheckInRemoteDataSourceImpl(getIt(), getIt()),
+    );
+  }
+  if (!getIt.isRegistered<CheckInRepository>()) {
+    getIt.registerLazySingleton<CheckInRepository>(
+      () => CheckInRepositoryImpl(getIt<CheckInRemoteDataSource>()),
+    );
+  }
+  if (!getIt.isRegistered<CheckInUseCase>()) {
+    getIt.registerLazySingleton<CheckInUseCase>(
+      () => CheckInUseCase(getIt<CheckInRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<CheckOutUseCase>()) {
+    getIt.registerLazySingleton<CheckOutUseCase>(
+      () => CheckOutUseCase(getIt<CheckInRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<GetTodayAttendanceUseCase>()) {
+    getIt.registerLazySingleton<GetTodayAttendanceUseCase>(
+      () => GetTodayAttendanceUseCase(getIt<CheckInRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<CheckInCubit>()) {
+    getIt.registerFactory<CheckInCubit>(
+      () => CheckInCubit(
+        getIt<CheckInUseCase>(),
+        getIt<CheckOutUseCase>(),
+        getIt<GetTodayAttendanceUseCase>(),
+      ),
+    );
+  }
   if (!getIt.isRegistered<HomeCubit>()) {
     getIt.registerFactory<HomeCubit>(() => HomeCubit());
   }

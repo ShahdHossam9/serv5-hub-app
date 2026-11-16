@@ -24,20 +24,7 @@ class AttendanceDetailsCubit extends Cubit<AttendanceDetailsState> {
   Timer? _durationTimer;
 
   void selectHistory(bool showHistory) {
-    emit(
-      state.copyWith(showHistory: showHistory, clearExpandedHistoryIndex: true),
-    );
-  }
-
-  void toggleHistoryRecord(int index) {
-    emit(
-      state.copyWith(
-        expandedHistoryIndex: state.expandedHistoryIndex == index
-            ? null
-            : index,
-        clearExpandedHistoryIndex: state.expandedHistoryIndex == index,
-      ),
-    );
+    emit(state.copyWith(showHistory: showHistory));
   }
 
   void selectNavigationItem(int index) {

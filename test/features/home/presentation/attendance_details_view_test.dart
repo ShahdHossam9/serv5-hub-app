@@ -8,7 +8,7 @@ import 'package:serv5_hub/core/navigation/app_routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('attendance details switches tabs and expands history records', (
+  testWidgets('attendance details switches to an empty history state', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -43,14 +43,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Past attendance'), findsOneWidget);
-
-    final Finder firstRecord = find.byKey(
-      const ValueKey<String>('history-attendance.historyDate1'),
-    );
-    await tester.ensureVisible(firstRecord);
-    await tester.tap(firstRecord);
-    await tester.pumpAndSettle();
-    expect(find.text('Checked in · 8:54 AM'), findsOneWidget);
-    expect(find.text('Checked out · 5:02 PM'), findsOneWidget);
+    expect(find.text('No attendance history is available.'), findsOneWidget);
   });
 }

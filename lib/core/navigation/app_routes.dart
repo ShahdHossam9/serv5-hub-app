@@ -10,4 +10,6 @@ abstract class AppRoutes {
   static const String attendanceDetails = '/attendance-details';
   static const String forgotPassword = '/forgot-password';
   static const String resetPassword = '/reset-password';
+  static const String requests = '/requests';
+  static const String requestsName = 'requests';
 }
