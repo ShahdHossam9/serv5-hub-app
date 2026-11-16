@@ -56,9 +56,10 @@ abstract class AppTheme {
       extensions: <ThemeExtension<dynamic>>[colors],
 
       appBarTheme: AppBarTheme(
-        backgroundColor: colors.surface,
+        backgroundColor: Colors.transparent,
         foregroundColor: colors.brandNavy,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
         surfaceTintColor: Colors.transparent,
         iconTheme: IconThemeData(color: colors.brandNavy),
