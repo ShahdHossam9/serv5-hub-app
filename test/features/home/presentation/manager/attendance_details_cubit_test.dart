@@ -4,35 +4,15 @@ import 'package:serv5_hub/features/home/presentation/manager/attendance_details_
 
 void main() {
   group('AttendanceDetailsCubit', () {
-    test('switches tabs and clears the expanded history record', () async {
+    test('switches between today and history tabs', () async {
       final AttendanceDetailsCubit cubit = AttendanceDetailsCubit(
-        initialState: const AttendanceDetailsState(
-          showHistory: true,
-          expandedHistoryIndex: 1,
-        ),
+        initialState: const AttendanceDetailsState(showHistory: true),
       );
       addTearDown(cubit.close);
 
       cubit.selectHistory(false);
 
       expect(cubit.state.showHistory, isFalse);
-      expect(cubit.state.expandedHistoryIndex, isNull);
-    });
-
-    test('toggles one expanded history record at a time', () async {
-      final AttendanceDetailsCubit cubit = AttendanceDetailsCubit(
-        initialState: const AttendanceDetailsState(showHistory: true),
-      );
-      addTearDown(cubit.close);
-
-      cubit.toggleHistoryRecord(0);
-      expect(cubit.state.expandedHistoryIndex, 0);
-
-      cubit.toggleHistoryRecord(1);
-      expect(cubit.state.expandedHistoryIndex, 1);
-
-      cubit.toggleHistoryRecord(1);
-      expect(cubit.state.expandedHistoryIndex, isNull);
     });
 
     test('updates elapsed duration while checked in', () async {

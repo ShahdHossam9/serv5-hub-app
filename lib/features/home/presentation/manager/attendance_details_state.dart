@@ -6,7 +6,6 @@ class AttendanceDetailsState {
     this.workingDuration = Duration.zero,
     this.selectedNavigationIndex = 0,
     this.showHistory = false,
-    this.expandedHistoryIndex,
   });
 
   final bool isCheckedIn;
@@ -15,14 +14,11 @@ class AttendanceDetailsState {
   final Duration workingDuration;
   final int selectedNavigationIndex;
   final bool showHistory;
-  final int? expandedHistoryIndex;
 
   AttendanceDetailsState copyWith({
     Duration? workingDuration,
     int? selectedNavigationIndex,
     bool? showHistory,
-    int? expandedHistoryIndex,
-    bool clearExpandedHistoryIndex = false,
   }) {
     return AttendanceDetailsState(
       isCheckedIn: isCheckedIn,
@@ -32,9 +28,6 @@ class AttendanceDetailsState {
       selectedNavigationIndex:
           selectedNavigationIndex ?? this.selectedNavigationIndex,
       showHistory: showHistory ?? this.showHistory,
-      expandedHistoryIndex: clearExpandedHistoryIndex
-          ? null
-          : expandedHistoryIndex ?? this.expandedHistoryIndex,
     );
   }
 
@@ -47,8 +40,7 @@ class AttendanceDetailsState {
           checkOutTime == other.checkOutTime &&
           workingDuration == other.workingDuration &&
           selectedNavigationIndex == other.selectedNavigationIndex &&
-          showHistory == other.showHistory &&
-          expandedHistoryIndex == other.expandedHistoryIndex;
+          showHistory == other.showHistory;
 
   @override
   int get hashCode => Object.hash(
@@ -58,6 +50,5 @@ class AttendanceDetailsState {
     workingDuration,
     selectedNavigationIndex,
     showHistory,
-    expandedHistoryIndex,
   );
 }

@@ -17,17 +17,26 @@
     "date": "الثلاثاء، 14 مايو 2024",
     "greeting": "صباح الخير،\nعمر",
     "checkIn": "تسجيل الحضور",
+    "checkingIn": "جارٍ تسجيل الحضور...",
+    "checkInSuccess": "تم تسجيل الحضور بنجاح.",
+    "checkingOut": "جارٍ تسجيل الانصراف...",
+    "checkOutSuccess": "تم تسجيل الانصراف بنجاح.",
+    "loadingAttendance": "جارٍ تحميل حضور اليوم...",
+    "retryAttendance": "إعادة تحميل الحضور",
+    "checkedOut": "تم تسجيل الانصراف",
+    "checkedOutAt": "تم تسجيل الانصراف في {time}",
     "work": "العمل",
     "checkOut": "تسجيل الانصراف",
     "notCheckedIn": "لم يتم تسجيل الحضور",
     "scheduledStartMessage": "موعد بدء دوامك هو 09:00 صباحًا",
     "scheduleStart": "بداية الدوام",
     "workingNow": "تعمل الآن",
-    "checkedInAt": "تم تسجيل الحضور في الفرع 01 · الرياض",
+    "checkedInAt": "تم تسجيل الحضور في {time}",
     "liveWorkingHours": "ساعات العمل الحالية",
     "nextStep": "الخطوة التالية",
     "nextStepNotCheckedIn": "اضغط على تسجيل الحضور للتحقق من موقعك وبدء يوم العمل.",
-    "nextStepCheckedIn": "اضغط على تسجيل الانصراف عند مغادرة الفرع. ثم اختر عرض تفاصيل الحضور لمراجعة يومك.",
+    "nextStepCheckedIn": "تم تسجيل حضورك. افتح تفاصيل الحضور لمراجعة سجل اليوم.",
+    "nextStepCheckedOut": "اكتمل حضور اليوم. يمكنك مراجعة تفاصيل وقتي الحضور والانصراف.",
     "attendanceDetails": "تفاصيل الحضور",
     "today": "اليوم",
     "schedule": "الجدول",
@@ -40,6 +49,15 @@
     "actualCheckOut": "وقت الانصراف الفعلي",
     "afterCheckOut": "بعد تسجيل الانصراف",
     "attendanceStatus": "حالة الحضور",
+    "branch": "الفرع",
+    "delay": "التأخير",
+    "delayMinutes": "{minutes} دقيقة",
+    "distanceFromBranch": "المسافة من الفرع",
+    "checkOutDistanceFromBranch": "مسافة الانصراف من الفرع",
+    "branchRadius": "نطاق الحضور للفرع",
+    "branchCoordinates": "إحداثيات الفرع",
+    "branchCoordinatesMissing": "إحداثيات الفرع غير متوفرة على الخادم. يرجى مطالبة فريق Backend بمراجعة إعدادات موقع الفرع.",
+    "distanceMeters": "{distance} م",
     "inProgress": "قيد التنفيذ",
     "priorities": "أولويات اليوم",
     "tasks": "المهام",
@@ -53,11 +71,64 @@
     "navRequests": "الطلبات",
     "navProfile": "الملف الشخصي"
   },
+  "requests": {
+    "selfService": "الخدمة الذاتية",
+    "title": "الطلبات",
+    "leaveBalance": "رصيد الإجازات",
+    "annualLeave": "إجازة سنوية",
+    "daysAvailable": "يومًا متبقيًا",
+    "leaveUsage": "تم استخدام {used} من أصل {total} يومًا",
+    "leave": "إجازة",
+    "permission": "إذن",
+    "all": "الكل",
+    "pending": "قيد الانتظار",
+    "approved": "موافق عليها",
+    "rejected": "مرفوضة",
+    "myRequests": "طلباتي",
+    "filter": "تصفية",
+    "noRequests": "لا توجد طلبات.",
+    "submitted": "تاريخ التقديم: {date}",
+    "samples": {
+      "annualLeave": {
+        "title": "إجازة سنوية",
+        "date": "٢٠–٢٢ مايو",
+        "duration": "٣ أيام",
+        "submittedDate": "١٢ مايو"
+      },
+      "permission": {
+        "title": "إذن",
+        "date": "٨ مايو",
+        "duration": "ساعتان",
+        "submittedDate": "٧ مايو"
+      },
+      "sickLeave": {
+        "title": "إجازة مرضية",
+        "date": "٣٠ أبريل",
+        "duration": "يوم واحد",
+        "submittedDate": "٢٩ أبريل"
+      }
+    }
+  },
+  "navigation": {
+    "home": "الرئيسية",
+    "tasks": "المهام",
+    "requests": "الطلبات",
+    "profile": "الملف الشخصي"
+  },
   "attendance": {
     "eyebrow": "الحضور",
     "title": "التفاصيل",
+    "errors": {
+      "locationPermissionDenied": "يلزم السماح بالوصول إلى الموقع لتسجيل الحضور.",
+      "locationPermissionPermanentlyDenied": "فعّل صلاحية الموقع لتطبيق Serv5 Hub من إعدادات الجهاز.",
+      "locationServiceDisabled": "فعّل GPS أو خدمات الموقع ثم أعد المحاولة.",
+      "locationUnavailable": "تعذر تحديد الموقع الحالي. أعد المحاولة في مكان تتوفر فيه إشارة GPS.",
+      "inaccurateLocation": "دقة الموقع غير كافية. انتقل إلى مكان مفتوح ثم أعد المحاولة.",
+      "deviceIdUnavailable": "معرّف الجهاز غير متاح، لذلك تعذر تسجيل الحضور."
+    },
     "today": "اليوم",
     "history": "السجل",
+    "noHistory": "لا يتوفر سجل حضور سابق.",
     "present": "حاضر",
     "verified": "تم التحقق",
     "inProgress": "قيد التنفيذ",
@@ -88,9 +159,6 @@
     "back": "رجوع",
     "am": "ص",
     "pm": "م",
-    "duration": "{hours} س {minutes} د",
-    "historyDate1": "الاثنين، ١٣ مايو ٢٠٢٤",
-    "historyDate2": "الأحد، ١٢ مايو ٢٠٢٤",
-    "historyDate3": "السبت، ١١ مايو ٢٠٢٤"
+    "duration": "{hours} س {minutes} د"
   }
 }

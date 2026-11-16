@@ -17,4 +17,6 @@ abstract class AppRoutes {
   static const String privacyPolicy = '/profile/privacy-policy';
   static const String termsAndConditions = '/profile/terms-and-conditions';
   static const String notifications = '/notifications';
+  static const String requests = '/requests';
+  static const String requestsName = 'requests';
 }

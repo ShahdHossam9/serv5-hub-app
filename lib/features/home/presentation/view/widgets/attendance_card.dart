@@ -4,23 +4,63 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../../../core/theming/app_colors_extension.dart';
 import '../../../../../core/theming/font_styles.dart';
+import 'attendance_formatters.dart';
 
 class AttendanceCard extends StatelessWidget {
   const AttendanceCard({
     required this.isCheckedIn,
+    required this.isCheckedOut,
+    required this.isLoading,
+    required this.loadingLabelKey,
+    required this.canTakeAction,
     required this.workingDuration,
     required this.onAttendancePressed,
+    this.checkInTime,
+    this.checkOutTime,
+    this.branchName,
     super.key,
   });
 
   final bool isCheckedIn;
+  final bool isCheckedOut;
+  final bool isLoading;
+  final String loadingLabelKey;
+  final bool canTakeAction;
   final Duration workingDuration;
   final VoidCallback onAttendancePressed;
+  final DateTime? checkInTime;
+  final DateTime? checkOutTime;
+  final String? branchName;
 
   @override
   Widget build(BuildContext context) {
     final AppColorsExtension colors = context.colors;
     final String elapsed = _formatDuration(workingDuration);
+    final String checkedInSubtitle = <String>[
+      'home.checkedInAt'.tr(
+        namedArgs: <String, String>{
+          'time': checkInTime == null
+              ? '--'
+              : formatAttendanceTime(checkInTime!),
+        },
+      ),
+      if (branchName != null && branchName!.trim().isNotEmpty) branchName!,
+    ].join(' · ');
+    final String checkedOutSubtitle = <String>[
+      'home.checkedInAt'.tr(
+        namedArgs: <String, String>{
+          'time': checkInTime == null
+              ? '--'
+              : formatAttendanceTime(checkInTime!),
+        },
+      ),
+      if (checkOutTime != null)
+        'home.checkedOutAt'.tr(
+          namedArgs: <String, String>{
+            'time': formatAttendanceTime(checkOutTime!),
+          },
+        ),
+    ].join(' · ');
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(22.r),
@@ -72,7 +112,11 @@ class AttendanceCard extends StatelessWidget {
                     ),
                     SizedBox(width: 8.w),
                     Text(
-                      (isCheckedIn ? 'home.workingNow' : 'home.notCheckedIn')
+                      (isCheckedIn
+                              ? 'home.workingNow'
+                              : isCheckedOut
+                              ? 'home.checkedOut'
+                              : 'home.notCheckedIn')
                           .tr(),
                       style: FontStyles.sansBold(
                         context,
@@ -84,10 +128,11 @@ class AttendanceCard extends StatelessWidget {
                 ),
                 SizedBox(height: 8.h),
                 Text(
-                  (isCheckedIn
-                          ? 'home.checkedInAt'
-                          : 'home.scheduledStartMessage')
-                      .tr(),
+                  isCheckedIn
+                      ? checkedInSubtitle
+                      : isCheckedOut
+                      ? checkedOutSubtitle
+                      : 'home.scheduledStartMessage'.tr(),
                   style: FontStyles.sansRegular(
                     context,
                     fontSize: 13.sp,
@@ -100,7 +145,7 @@ class AttendanceCard extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    isCheckedIn ? elapsed : '09:00',
+                    isCheckedIn || isCheckedOut ? elapsed : '09:00',
                     key: const ValueKey<String>('attendance-clock'),
                     style: FontStyles.sansBold(
                       context,
@@ -113,7 +158,11 @@ class AttendanceCard extends StatelessWidget {
                 ),
                 SizedBox(height: 6.h),
                 Text(
-                  (isCheckedIn ? 'home.liveWorkingHours' : 'home.scheduleStart')
+                  (isCheckedIn
+                          ? 'home.liveWorkingHours'
+                          : isCheckedOut
+                          ? 'attendance.totalWorkingHours'
+                          : 'home.scheduleStart')
                       .tr(),
                   style: FontStyles.sansRegular(
                     context,
@@ -122,37 +171,58 @@ class AttendanceCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 18.h),
-                SizedBox(
-                  width: double.infinity,
-                  height: 52.h,
-                  child: ElevatedButton.icon(
-                    key: const ValueKey<String>('attendance-action'),
-                    onPressed: onAttendancePressed,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isCheckedIn
-                          ? colors.secondary
-                          : colors.primary,
-                      foregroundColor: colors.surface,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16.r),
+                if (!isCheckedOut)
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52.h,
+                    child: ElevatedButton.icon(
+                      key: const ValueKey<String>('attendance-action'),
+                      onPressed: !canTakeAction || isLoading
+                          ? null
+                          : onAttendancePressed,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: isCheckedIn
+                            ? colors.secondary
+                            : colors.primary,
+                        foregroundColor: colors.surface,
+                        disabledBackgroundColor: isCheckedIn
+                            ? colors.secondary
+                            : colors.primary,
+                        disabledForegroundColor: colors.surface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16.r),
+                        ),
                       ),
-                    ),
-                    icon: Icon(
-                      isCheckedIn
-                          ? Icons.logout_rounded
-                          : Icons.location_on_outlined,
-                      size: 18.r,
-                    ),
-                    label: Text(
-                      (isCheckedIn ? 'home.checkOut' : 'home.checkIn').tr(),
-                      style: FontStyles.sansSemiBold(
-                        context,
-                        fontSize: 15.sp,
-                        color: colors.surface,
+                      icon: isLoading
+                          ? SizedBox(
+                              width: 18.r,
+                              height: 18.r,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.r,
+                                color: colors.surface,
+                              ),
+                            )
+                          : Icon(
+                              isCheckedIn
+                                  ? Icons.logout_rounded
+                                  : Icons.location_on_outlined,
+                              size: 18.r,
+                            ),
+                      label: Text(
+                        (isLoading
+                                ? loadingLabelKey
+                                : isCheckedIn
+                                ? 'home.checkOut'
+                                : 'home.checkIn')
+                            .tr(),
+                        style: FontStyles.sansSemiBold(
+                          context,
+                          fontSize: 15.sp,
+                          color: colors.surface,
+                        ),
                       ),
                     ),
                   ),
-                ),
               ],
             ),
           ),

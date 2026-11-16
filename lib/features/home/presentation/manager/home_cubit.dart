@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/entities/attendance_entity.dart';
+import 'check_in_state.dart';
 import 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
@@ -12,37 +14,50 @@ class HomeCubit extends Cubit<HomeState> {
   final DateTime Function() _now;
   Timer? _timer;
 
-  void toggleAttendance() {
-    if (state.isCheckedIn) {
-      final DateTime checkOutTime = _now();
-      final DateTime? checkInTime = state.checkInTime;
-      _timer?.cancel();
-      _timer = null;
-      emit(
-        state.copyWith(
-          isCheckedIn: false,
-          checkOutTime: checkOutTime,
-          workingDuration: checkInTime == null
-              ? state.workingDuration
-              : checkOutTime.difference(checkInTime),
-        ),
-      );
-      return;
-    }
-
-    final DateTime checkInTime = _now();
+  void recordAttendance(
+    AttendanceEntity? attendance, {
+    AttendanceAction? completedAction,
+  }) {
+    final DateTime? checkInTime = attendance?.checkInTime;
+    final DateTime? checkOutTime = attendance?.checkOutTime;
+    final bool hasAttendance =
+        checkInTime != null || checkOutTime != null || completedAction != null;
+    final bool isCheckedIn = switch (completedAction) {
+      AttendanceAction.checkIn => true,
+      AttendanceAction.checkOut => false,
+      null => attendance?.isCheckedIn ?? false,
+    };
+    final DateTime? endedAt = checkOutTime ?? (isCheckedIn ? _now() : null);
+    final Duration elapsed = checkInTime == null || endedAt == null
+        ? Duration.zero
+        : endedAt.difference(checkInTime);
+    final Duration workingDuration = elapsed.isNegative
+        ? Duration.zero
+        : elapsed;
+    _timer?.cancel();
     emit(
       state.copyWith(
-        isCheckedIn: true,
+        hasAttendance: hasAttendance,
+        isCheckedIn: isCheckedIn,
         checkInTime: checkInTime,
-        clearCheckOutTime: true,
-        workingDuration: Duration.zero,
+        clearCheckInTime: checkInTime == null,
+        checkOutTime: checkOutTime,
+        clearCheckOutTime: checkOutTime == null,
+        attendanceRecord: attendance,
+        clearAttendanceRecord: attendance == null,
+        workingDuration: workingDuration,
       ),
     );
+    if (!isCheckedIn || checkInTime == null) return;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       final DateTime? startedAt = state.checkInTime;
       if (startedAt == null || isClosed) return;
-      emit(state.copyWith(workingDuration: _now().difference(startedAt)));
+      final Duration duration = _now().difference(startedAt);
+      emit(
+        state.copyWith(
+          workingDuration: duration.isNegative ? Duration.zero : duration,
+        ),
+      );
     });
   }
 

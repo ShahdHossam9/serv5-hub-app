@@ -6,9 +6,14 @@ import '../../../../../core/theming/app_colors_extension.dart';
 import '../../../../../core/theming/font_styles.dart';
 
 class NextStepCard extends StatelessWidget {
-  const NextStepCard({required this.isCheckedIn, super.key});
+  const NextStepCard({
+    required this.isCheckedIn,
+    required this.isCheckedOut,
+    super.key,
+  });
 
   final bool isCheckedIn;
+  final bool isCheckedOut;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +59,8 @@ class NextStepCard extends StatelessWidget {
                 Text(
                   (isCheckedIn
                           ? 'home.nextStepCheckedIn'
+                          : isCheckedOut
+                          ? 'home.nextStepCheckedOut'
                           : 'home.nextStepNotCheckedIn')
                       .tr(),
                   style: FontStyles.sansRegular(

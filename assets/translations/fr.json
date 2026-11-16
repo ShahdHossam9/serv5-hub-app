@@ -17,17 +17,26 @@
     "date": "Mardi 14 mai 2024",
     "greeting": "Bonjour,\nOmar",
     "checkIn": "Arrivée",
+    "checkingIn": "Enregistrement de l’arrivée...",
+    "checkInSuccess": "Arrivée enregistrée avec succès.",
+    "checkingOut": "Enregistrement du départ...",
+    "checkOutSuccess": "Départ enregistré avec succès.",
+    "loadingAttendance": "Chargement de la présence du jour...",
+    "retryAttendance": "Recharger la présence",
+    "checkedOut": "Départ enregistré",
+    "checkedOutAt": "Départ enregistré à {time}",
     "work": "Travail",
     "checkOut": "Départ",
     "notCheckedIn": "Arrivée non enregistrée",
     "scheduledStartMessage": "Votre heure de début prévue est 09:00",
     "scheduleStart": "Début prévu",
     "workingNow": "Au travail",
-    "checkedInAt": "Arrivée enregistrée à la succursale 01 · Riyad",
+    "checkedInAt": "Arrivée enregistrée à {time}",
     "liveWorkingHours": "Heures de travail en cours",
     "nextStep": "Étape suivante",
     "nextStepNotCheckedIn": "Appuyez sur Arrivée pour vérifier votre emplacement et commencer votre journée.",
-    "nextStepCheckedIn": "Appuyez sur Départ lorsque vous quittez la succursale. Consultez ensuite les détails de présence du jour.",
+    "nextStepCheckedIn": "Votre présence est enregistrée. Ouvrez les détails pour consulter le registre du jour.",
+    "nextStepCheckedOut": "La présence du jour est complète. Consultez les heures d’arrivée et de départ enregistrées.",
     "attendanceDetails": "Détails de présence",
     "today": "Aujourd’hui",
     "schedule": "Horaire",
@@ -40,6 +49,15 @@
     "actualCheckOut": "Heure de départ réelle",
     "afterCheckOut": "Après le départ",
     "attendanceStatus": "Statut de présence",
+    "branch": "Succursale",
+    "delay": "Retard",
+    "delayMinutes": "{minutes} minutes",
+    "distanceFromBranch": "Distance de la succursale",
+    "checkOutDistanceFromBranch": "Distance du départ à la succursale",
+    "branchRadius": "Rayon de présence de la succursale",
+    "branchCoordinates": "Coordonnées de la succursale",
+    "branchCoordinatesMissing": "Les coordonnées de la succursale sont absentes du serveur. Demandez à l’équipe backend de vérifier sa configuration.",
+    "distanceMeters": "{distance} m",
     "inProgress": "En cours",
     "priorities": "Priorités du jour",
     "tasks": "Tâches",
@@ -53,11 +71,64 @@
     "navRequests": "Demandes",
     "navProfile": "Profil"
   },
+  "requests": {
+    "selfService": "Libre-service",
+    "title": "Demandes",
+    "leaveBalance": "Solde de congés",
+    "annualLeave": "Congé annuel",
+    "daysAvailable": "jours disponibles",
+    "leaveUsage": "{used} jours utilisés sur {total}",
+    "leave": "Congé",
+    "permission": "Autorisation",
+    "all": "Tout",
+    "pending": "En attente",
+    "approved": "Approuvée",
+    "rejected": "Refusée",
+    "myRequests": "Mes demandes",
+    "filter": "Filtrer",
+    "noRequests": "Aucune demande.",
+    "submitted": "Soumise le {date}",
+    "samples": {
+      "annualLeave": {
+        "title": "Congé annuel",
+        "date": "20–22 mai",
+        "duration": "3 jours",
+        "submittedDate": "12 mai"
+      },
+      "permission": {
+        "title": "Autorisation",
+        "date": "08 mai",
+        "duration": "2 heures",
+        "submittedDate": "07 mai"
+      },
+      "sickLeave": {
+        "title": "Congé maladie",
+        "date": "30 avr.",
+        "duration": "1 jour",
+        "submittedDate": "29 avr."
+      }
+    }
+  },
+  "navigation": {
+    "home": "Accueil",
+    "tasks": "Tâches",
+    "requests": "Demandes",
+    "profile": "Profil"
+  },
   "attendance": {
     "eyebrow": "Présence",
     "title": "Détails",
+    "errors": {
+      "locationPermissionDenied": "L’autorisation de localisation est nécessaire pour enregistrer la présence.",
+      "locationPermissionPermanentlyDenied": "Activez l’autorisation de localisation de Serv5 Hub dans les paramètres de l’appareil.",
+      "locationServiceDisabled": "Activez le GPS ou les services de localisation puis réessayez.",
+      "locationUnavailable": "La position actuelle est introuvable. Réessayez dans une zone avec une réception GPS.",
+      "inaccurateLocation": "La position n’est pas assez précise. Placez-vous dans un espace dégagé puis réessayez.",
+      "deviceIdUnavailable": "L’identifiant de l’appareil est indisponible ; la présence n’a pas pu être enregistrée."
+    },
     "today": "Aujourd’hui",
     "history": "Historique",
+    "noHistory": "Aucun historique de présence n’est disponible.",
     "present": "Présent",
     "verified": "Vérifié",
     "inProgress": "En cours",
@@ -88,9 +159,6 @@
     "back": "Retour",
     "am": "AM",
     "pm": "PM",
-    "duration": "{hours} h {minutes} min",
-    "historyDate1": "Lundi 13 mai 2024",
-    "historyDate2": "Dimanche 12 mai 2024",
-    "historyDate3": "Samedi 11 mai 2024"
+    "duration": "{hours} h {minutes} min"
   }
 }

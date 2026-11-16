@@ -9,34 +9,11 @@ import '../../../../core/theming/app_colors_extension.dart';
 import '../manager/attendance_details_cubit.dart';
 import '../manager/attendance_details_state.dart';
 import 'widgets/attendance_details_components.dart';
-import 'widgets/attendance_history_card.dart';
 import 'widgets/attendance_today_widgets.dart';
 import 'widgets/home_bottom_navigation.dart';
 
 class AttendanceDetailsView extends StatelessWidget {
   const AttendanceDetailsView({super.key});
-
-  static const List<AttendanceHistoryRecord> _history =
-      <AttendanceHistoryRecord>[
-        AttendanceHistoryRecord(
-          dateKey: 'attendance.historyDate1',
-          checkIn: TimeOfDay(hour: 8, minute: 54),
-          checkOut: TimeOfDay(hour: 17, minute: 2),
-          duration: Duration(hours: 8, minutes: 8),
-        ),
-        AttendanceHistoryRecord(
-          dateKey: 'attendance.historyDate2',
-          checkIn: TimeOfDay(hour: 9, minute: 1),
-          checkOut: TimeOfDay(hour: 17, minute: 12),
-          duration: Duration(hours: 8, minutes: 11),
-        ),
-        AttendanceHistoryRecord(
-          dateKey: 'attendance.historyDate3',
-          checkIn: TimeOfDay(hour: 8, minute: 48),
-          checkOut: TimeOfDay(hour: 16, minute: 57),
-          duration: Duration(hours: 8, minutes: 9),
-        ),
-      ];
 
   @override
   Widget build(BuildContext context) {
@@ -129,16 +106,23 @@ class AttendanceDetailsView extends StatelessWidget {
       children: <Widget>[
         AttendanceSectionTitle(title: 'attendance.pastAttendance'.tr()),
         SizedBox(height: 8.h),
-        for (int index = 0; index < _history.length; index++) ...<Widget>[
-          AttendanceHistoryCard(
-            record: _history[index],
-            expanded: state.expandedHistoryIndex == index,
-            onTap: () => context
-                .read<AttendanceDetailsCubit>()
-                .toggleHistoryRecord(index),
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 28.h),
+          decoration: BoxDecoration(
+            color: context.colors.surface,
+            border: Border.all(color: context.colors.border, width: 1.2),
+            borderRadius: BorderRadius.circular(18.r),
           ),
-          if (index < _history.length - 1) SizedBox(height: 10.h),
-        ],
+          child: Text(
+            'attendance.noHistory'.tr(),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: context.colors.textSecondary,
+              fontSize: 13.sp,
+            ),
+          ),
+        ),
       ],
     );
   }

@@ -14,6 +14,7 @@ import 'package:serv5_hub/features/auth/presentation/view/session_check_view.dar
 import 'package:serv5_hub/features/auth/presentation/view/splash_view.dart';
 import 'package:serv5_hub/features/home/presentation/manager/attendance_details_cubit.dart';
 import 'package:serv5_hub/features/home/presentation/manager/attendance_details_state.dart';
+import 'package:serv5_hub/features/home/presentation/manager/check_in_cubit.dart';
 import 'package:serv5_hub/features/home/presentation/manager/home_cubit.dart';
 import 'package:serv5_hub/features/home/presentation/view/attendance_details_view.dart';
 import 'package:serv5_hub/features/home/presentation/view/home_view.dart';
@@ -23,6 +24,7 @@ import 'package:serv5_hub/features/profile/presentation/view/legal_detail_view.d
 import 'package:serv5_hub/features/profile/presentation/view/personal_information_view.dart';
 import 'package:serv5_hub/features/profile/presentation/view/profile_view.dart';
 import 'package:serv5_hub/features/profile/presentation/view/settings_view.dart';
+import 'package:serv5_hub/features/requests/presentation/view/requests_screen.dart';
 
 /// Tracks active [Route]s on the root [Navigator] so widgets outside the
 /// navigator context can be notified of declarative [GoRouter] transitions and
@@ -114,20 +116,6 @@ abstract class AppRouter {
 
     if (manager.isRefreshing) {
       return null;
-    }
-
-    const Set<String> protectedRoutes = <String>{
-      AppRoutes.home,
-      AppRoutes.profile,
-      AppRoutes.personalInformation,
-      AppRoutes.employmentDetails,
-      AppRoutes.settings,
-      AppRoutes.privacyPolicy,
-      AppRoutes.termsAndConditions,
-      AppRoutes.notifications,
-    };
-    if (!manager.isAuthenticated && protectedRoutes.contains(matchedLocation)) {
-      return AppRoutes.login;
     }
 
     return null;
@@ -246,8 +234,13 @@ abstract class AppRouter {
           path: AppRoutes.home,
           name: AppRoutes.homeName,
           builder: (BuildContext context, GoRouterState state) =>
-              BlocProvider<HomeCubit>(
-                create: (_) => getIt<HomeCubit>(),
+              MultiBlocProvider(
+                providers: <BlocProvider<dynamic>>[
+                  BlocProvider<HomeCubit>(create: (_) => getIt<HomeCubit>()),
+                  BlocProvider<CheckInCubit>(
+                    create: (_) => getIt<CheckInCubit>()..loadTodayAttendance(),
+                  ),
+                ],
                 child: const HomeView(),
               ),
         ),
@@ -331,6 +324,11 @@ abstract class AppRouter {
           path: AppRoutes.notifications,
           builder: (BuildContext context, GoRouterState state) =>
               const NotificationsView(),
+        ),
+        GoRoute(
+          path: AppRoutes.requests,
+          name: AppRoutes.requestsName,
+          builder: (context, state) => const RequestsScreen(),
         ),
       ],
       errorBuilder: (BuildContext context, GoRouterState state) => Scaffold(

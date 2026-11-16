@@ -17,17 +17,26 @@
     "date": "Tuesday, 14 May 2024",
     "greeting": "Good morning,\nOmar",
     "checkIn": "Check In",
+    "checkingIn": "Checking in...",
+    "checkInSuccess": "Check-in recorded successfully.",
+    "checkingOut": "Checking out...",
+    "checkOutSuccess": "Check-out recorded successfully.",
+    "loadingAttendance": "Loading today's attendance...",
+    "retryAttendance": "Retry loading attendance",
+    "checkedOut": "Checked out",
+    "checkedOutAt": "Checked out at {time}",
     "work": "Work",
     "checkOut": "Check Out",
     "notCheckedIn": "Not checked in",
     "scheduledStartMessage": "Your scheduled start time is 09:00 AM",
     "scheduleStart": "Schedule start",
     "workingNow": "Working now",
-    "checkedInAt": "Checked in at Branch 01 · Riyadh",
+    "checkedInAt": "Checked in at {time}",
     "liveWorkingHours": "Live working hours",
     "nextStep": "Next step",
     "nextStepNotCheckedIn": "Tap Check In to verify your location and start your workday.",
-    "nextStepCheckedIn": "Tap Check Out when you leave the branch. Then choose View attendance details to review today.",
+    "nextStepCheckedIn": "Your attendance is recorded. Open attendance details to review today's record.",
+    "nextStepCheckedOut": "Today's attendance is complete. Review the recorded check-in and check-out details.",
     "attendanceDetails": "Attendance details",
     "today": "Today",
     "schedule": "Schedule",
@@ -40,6 +49,15 @@
     "actualCheckOut": "Actual Check Out",
     "afterCheckOut": "After Check Out",
     "attendanceStatus": "Attendance status",
+    "branch": "Branch",
+    "delay": "Delay",
+    "delayMinutes": "{minutes} minutes",
+    "distanceFromBranch": "Distance from branch",
+    "checkOutDistanceFromBranch": "Check-out distance from branch",
+    "branchRadius": "Branch attendance radius",
+    "branchCoordinates": "Branch coordinates",
+    "branchCoordinatesMissing": "Branch coordinates are missing on the server. Please ask the backend team to review the branch location settings.",
+    "distanceMeters": "{distance} m",
     "inProgress": "In progress",
     "priorities": "Today’s priorities",
     "tasks": "Tasks",
@@ -53,11 +71,64 @@
     "navRequests": "Requests",
     "navProfile": "Profile"
   },
+  "requests": {
+    "selfService": "Self-service",
+    "title": "Requests",
+    "leaveBalance": "Leave balance",
+    "annualLeave": "Annual leave",
+    "daysAvailable": "days available",
+    "leaveUsage": "{used} of {total} days used",
+    "leave": "Leave",
+    "permission": "Permission",
+    "all": "All",
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "myRequests": "My requests",
+    "filter": "Filter",
+    "noRequests": "No requests found.",
+    "submitted": "Submitted {date}",
+    "samples": {
+      "annualLeave": {
+        "title": "Annual leave",
+        "date": "20–22 May",
+        "duration": "3 days",
+        "submittedDate": "12 May"
+      },
+      "permission": {
+        "title": "Permission",
+        "date": "08 May",
+        "duration": "2 hours",
+        "submittedDate": "07 May"
+      },
+      "sickLeave": {
+        "title": "Sick leave",
+        "date": "30 Apr",
+        "duration": "1 day",
+        "submittedDate": "29 Apr"
+      }
+    }
+  },
+  "navigation": {
+    "home": "Home",
+    "tasks": "Tasks",
+    "requests": "Requests",
+    "profile": "Profile"
+  },
   "attendance": {
     "eyebrow": "Attendance",
     "title": "Details",
+    "errors": {
+      "locationPermissionDenied": "Location permission is required to record attendance.",
+      "locationPermissionPermanentlyDenied": "Enable location permission for Serv5 Hub in your device settings.",
+      "locationServiceDisabled": "Turn on GPS/location services and try again.",
+      "locationUnavailable": "The current location could not be determined. Try again where GPS reception is available.",
+      "inaccurateLocation": "The location is not accurate enough. Move to an open area and try again.",
+      "deviceIdUnavailable": "A device identifier is unavailable, so attendance could not be recorded."
+    },
     "today": "Today",
     "history": "History",
+    "noHistory": "No attendance history is available.",
     "present": "Present",
     "verified": "Verified",
     "inProgress": "In progress",
@@ -88,9 +159,6 @@
     "back": "Back",
     "am": "AM",
     "pm": "PM",
-    "duration": "{hours}h {minutes}m",
-    "historyDate1": "Monday, 13 May 2024",
-    "historyDate2": "Sunday, 12 May 2024",
-    "historyDate3": "Saturday, 11 May 2024"
+    "duration": "{hours}h {minutes}m"
   }
 }

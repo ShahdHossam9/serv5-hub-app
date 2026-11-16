@@ -1,40 +1,95 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:serv5_hub/features/home/domain/entities/attendance_entity.dart';
+import 'package:serv5_hub/features/home/domain/entities/branch_entity.dart';
 import 'package:serv5_hub/features/home/presentation/manager/home_cubit.dart';
+import 'package:serv5_hub/features/home/presentation/manager/check_in_state.dart';
 
 void main() {
   group('HomeCubit', () {
-    test('keeps check-in and duration details after check out', () async {
-      DateTime currentTime = DateTime(2026, 11, 15, 9);
-      final DateTime checkInTime = currentTime;
+    test('restores active attendance and updates it after check-out', () async {
+      final DateTime checkInTime = DateTime(2026, 11, 15, 9);
+      DateTime currentTime = checkInTime.add(const Duration(minutes: 5));
+      final AttendanceEntity attendance = AttendanceEntity(
+        message: 'Checked in.',
+        uuid: 'attendance-uuid',
+        date: DateTime(2026, 11, 15),
+        checkInTime: checkInTime,
+        status: 'late',
+        statusLabel: 'Late',
+        delayMinutes: 5,
+        checkInDistanceMeters: 24.15,
+        branch: const BranchEntity(name: 'Main branch', code: 'CAI-01'),
+      );
       final HomeCubit cubit = HomeCubit(now: () => currentTime);
       addTearDown(cubit.close);
 
-      cubit.toggleAttendance();
+      cubit.recordAttendance(attendance);
 
       expect(cubit.state.isCheckedIn, isTrue);
       expect(cubit.state.checkInTime, checkInTime);
-      expect(cubit.state.workingDuration, Duration.zero);
+      expect(cubit.state.attendanceRecord, same(attendance));
+      expect(cubit.state.workingDuration, const Duration(minutes: 5));
 
-      cubit.selectNavigationItem(2);
-      expect(cubit.state.selectedNavigationIndex, 2);
-
-      currentTime = currentTime.add(const Duration(hours: 7, minutes: 56));
-      cubit.toggleAttendance();
+      currentTime = checkInTime.add(const Duration(hours: 8));
+      final AttendanceEntity checkedOut = AttendanceEntity(
+        message: 'Checked out.',
+        uuid: attendance.uuid,
+        date: attendance.date,
+        checkInTime: checkInTime,
+        checkOutTime: currentTime,
+        status: attendance.status,
+        statusLabel: attendance.statusLabel,
+        delayMinutes: attendance.delayMinutes,
+        checkInDistanceMeters: attendance.checkInDistanceMeters,
+        checkOutDistanceMeters: 31.7,
+        branch: attendance.branch,
+      );
+      cubit.recordAttendance(checkedOut);
 
       expect(cubit.state.isCheckedIn, isFalse);
-      expect(cubit.state.checkInTime, checkInTime);
       expect(cubit.state.checkOutTime, currentTime);
-      expect(
-        cubit.state.workingDuration,
-        const Duration(hours: 7, minutes: 56),
-      );
+      expect(cubit.state.attendanceRecord, same(checkedOut));
+      expect(cubit.state.workingDuration, const Duration(hours: 8));
+    });
 
-      currentTime = currentTime.add(const Duration(hours: 1));
-      cubit.toggleAttendance();
-      expect(cubit.state.isCheckedIn, isTrue);
-      expect(cubit.state.checkOutTime, isNull);
-      expect(cubit.state.checkInTime, currentTime);
+    test('clears attendance when today has no record', () async {
+      final HomeCubit cubit = HomeCubit();
+      addTearDown(cubit.close);
+
+      cubit.recordAttendance(
+        AttendanceEntity(
+          checkInTime: DateTime(2026, 11, 15, 9),
+          branch: const BranchEntity(name: 'Main branch'),
+        ),
+      );
+      cubit.recordAttendance(null);
+
+      expect(cubit.state.isCheckedIn, isFalse);
+      expect(cubit.state.checkInTime, isNull);
+      expect(cubit.state.attendanceRecord, isNull);
       expect(cubit.state.workingDuration, Duration.zero);
     });
+
+    test(
+      'tracks successful actions when optional server times are missing',
+      () {
+        final HomeCubit cubit = HomeCubit();
+        addTearDown(cubit.close);
+
+        cubit.recordAttendance(
+          const AttendanceEntity(),
+          completedAction: AttendanceAction.checkIn,
+        );
+        expect(cubit.state.hasAttendance, isTrue);
+        expect(cubit.state.isCheckedIn, isTrue);
+
+        cubit.recordAttendance(
+          const AttendanceEntity(),
+          completedAction: AttendanceAction.checkOut,
+        );
+        expect(cubit.state.isCheckedIn, isFalse);
+        expect(cubit.state.isCheckedOut, isTrue);
+      },
+    );
   });
 }
