@@ -31,6 +31,7 @@ void main() {
       sharedPreferences: preferences,
     );
     final _TestTokenStorageService tokenStorage = _TestTokenStorageService();
+    getIt.registerSingleton<TokenStorageService>(tokenStorage);
     final AuthSessionManager sessionManager = AuthSessionManager(
       tokenStorage: tokenStorage,
       prefsHelper: prefsHelper,
@@ -98,6 +99,7 @@ void main() {
     getIt.registerSingleton<AttendanceDeviceService>(deviceService);
     registerAuthDependencies();
     ensureHomeDependencies();
+    ensureRequestsDependencies();
 
     await tester.pumpWidget(
       EasyLocalization(
