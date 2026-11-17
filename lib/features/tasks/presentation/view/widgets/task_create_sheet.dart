@@ -1,0 +1,236 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+
+import '../../../../../core/theming/app_colors_extension.dart';
+import '../../../../../core/theming/font_styles.dart';
+import '../../../../../core/widgets/pickers/app_picker_sheets.dart';
+import '../../../domain/entities/task_entity.dart';
+
+typedef CreateTaskCallback = Future<TaskEntity?> Function({
+  required String title,
+  required String description,
+  required String team,
+  required DateTime dueAt,
+  required TaskPriority priority,
+});
+
+class TaskCreateSheet extends StatefulWidget {
+  const TaskCreateSheet({required this.onCreate, super.key});
+
+  final CreateTaskCallback onCreate;
+
+  @override
+  State<TaskCreateSheet> createState() => _TaskCreateSheetState();
+}
+
+class _TaskCreateSheetState extends State<TaskCreateSheet> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
+  final TextEditingController _teamController = TextEditingController();
+  late DateTime _dueAt;
+  TaskPriority _priority = TaskPriority.medium;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final DateTime now = DateTime.now();
+    _dueAt = DateTime(now.year, now.month, now.day, 16);
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    _teamController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColorsExtension colors = context.colors;
+
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          20.w,
+          12.h,
+          20.w,
+          MediaQuery.viewInsetsOf(context).bottom + 20.h,
+        ),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Center(
+                  child: Container(
+                    width: 38.w,
+                    height: 4.h,
+                    decoration: BoxDecoration(
+                      color: colors.border,
+                      borderRadius: BorderRadius.circular(5.r),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                Text(
+                  'tasks.newTask'.tr(),
+                  style: FontStyles.sansBold(
+                    context,
+                    fontSize: 20.sp,
+                    color: colors.brandNavy,
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                _field(
+                  label: 'tasks.taskTitle'.tr(),
+                  controller: _titleController,
+                  validator: (String? value) =>
+                      value == null || value.trim().isEmpty
+                      ? 'tasks.requiredField'.tr()
+                      : null,
+                ),
+                SizedBox(height: 12.h),
+                _field(
+                  label: 'tasks.description'.tr(),
+                  controller: _descriptionController,
+                  maxLines: 2,
+                  validator: (String? value) =>
+                      value == null || value.trim().isEmpty
+                      ? 'tasks.requiredField'.tr()
+                      : null,
+                ),
+                SizedBox(height: 12.h),
+                _field(
+                  label: 'tasks.team'.tr(),
+                  controller: _teamController,
+                  validator: (String? value) =>
+                      value == null || value.trim().isEmpty
+                      ? 'tasks.requiredField'.tr()
+                      : null,
+                ),
+                SizedBox(height: 12.h),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _pickDueDate,
+                        icon: const Icon(Icons.calendar_today_outlined),
+                        label: Text(
+                          'tasks.dueOn'.tr(
+                            namedArgs: <String, String>{
+                              'date': MaterialLocalizations.of(context)
+                                  .formatMediumDate(_dueAt),
+                            },
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    DropdownButton<TaskPriority>(
+                      value: _priority,
+                      underline: const SizedBox.shrink(),
+                      items: TaskPriority.values
+                          .map(
+                            (TaskPriority priority) =>
+                                DropdownMenuItem<TaskPriority>(
+                                  value: priority,
+                                  child: Text(
+                                    'tasks.priority.${priority.name}'.tr(),
+                                  ),
+                                ),
+                          )
+                          .toList(),
+                      onChanged: (TaskPriority? value) {
+                        if (value != null) setState(() => _priority = value);
+                      },
+                    ),
+                  ],
+                ),
+                SizedBox(height: 14.h),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48.h,
+                  child: ElevatedButton(
+                    onPressed: _isSaving ? null : _submit,
+                    child: _isSaving
+                        ? SizedBox(
+                            width: 20.r,
+                            height: 20.r,
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Text('tasks.createTask'.tr()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _field({
+    required String label,
+    required TextEditingController controller,
+    String? Function(String?)? validator,
+    int maxLines = 1,
+  }) {
+    return TextFormField(
+      controller: controller,
+      validator: validator,
+      maxLines: maxLines,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(labelText: label),
+    );
+  }
+
+  Future<void> _pickDueDate() async {
+    final DateTime now = DateTime.now();
+    final DateTime? picked = await AppPickerSheets.showDate(
+      context: context,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 5),
+      initialDate: _dueAt,
+    );
+    if (picked != null) {
+      setState(() {
+        _dueAt = DateTime(
+          picked.year,
+          picked.month,
+          picked.day,
+          _dueAt.hour,
+          _dueAt.minute,
+        );
+      });
+    }
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isSaving = true);
+    final TaskEntity? task = await widget.onCreate(
+      title: _titleController.text,
+      description: _descriptionController.text,
+      team: _teamController.text,
+      dueAt: _dueAt,
+      priority: _priority,
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (task != null) {
+      Navigator.of(context).pop(task);
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('tasks.createFailed'.tr())));
+    }
+  }
+}

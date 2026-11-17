@@ -27,6 +27,7 @@ import 'package:serv5_hub/features/home/presentation/view/attendance_details_vie
 import 'package:serv5_hub/features/home/presentation/view/home_view.dart';
 import 'package:serv5_hub/features/requests/presentation/view/requests_screen.dart';
 import 'package:serv5_hub/features/tasks/presentation/view/tasks_view.dart';
+import 'package:serv5_hub/features/tasks/presentation/view/task_details_view.dart';
 import 'package:serv5_hub/core/theming/app_colors_extension.dart';
 
 /// Tracks active [Route]s on the root [Navigator] so widgets outside the
@@ -133,7 +134,9 @@ abstract class AppRouter {
       AppRoutes.termsAndConditions,
       AppRoutes.notifications,
     };
-    if (!manager.isAuthenticated && protectedRoutes.contains(matchedLocation)) {
+    if (!manager.isAuthenticated &&
+        (protectedRoutes.contains(matchedLocation) ||
+            matchedLocation.startsWith('${AppRoutes.tasks}/'))) {
       return AppRoutes.login;
     }
 
@@ -318,6 +321,16 @@ abstract class AppRouter {
                   name: AppRoutes.tasksName,
                   builder: (BuildContext context, GoRouterState state) =>
                       const TasksView(),
+                  routes: <RouteBase>[
+                    GoRoute(
+                      path: ':taskId',
+                      name: AppRoutes.taskDetailsName,
+                      builder: (BuildContext context, GoRouterState state) =>
+                          TaskDetailsView(
+                            taskId: state.pathParameters['taskId']!,
+                          ),
+                    ),
+                  ],
                 ),
               ],
             ),

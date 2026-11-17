@@ -10,6 +10,8 @@ abstract class AppRoutes {
   static const String requestsName = 'requests';
   static const String tasks = '/tasks';
   static const String tasksName = 'tasks';
+  static const String taskDetails = '/tasks/:taskId';
+  static const String taskDetailsName = 'taskDetails';
   static const String profileName = 'profile';
   static const String attendanceDetailsName = 'attendanceDetails';
   static const String attendanceDetails = '/attendance-details';
