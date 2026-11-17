@@ -2,17 +2,17 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:serv5_hub/features/attendance/domain/entities/attendance_device_failure.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/check_in_cubit.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/check_in_state.dart';
+import 'package:serv5_hub/features/attendance/presentation/view/widgets/attendance_card.dart';
+import 'package:serv5_hub/features/attendance/presentation/view/widgets/attendance_details_section.dart';
 
 import '../../../../core/failure/failures.dart';
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/navigation/navigation_context_extension.dart';
-import '../../domain/entities/attendance_device_failure.dart';
-import '../manager/check_in_cubit.dart';
-import '../manager/check_in_state.dart';
 import '../manager/home_cubit.dart';
 import '../manager/home_state.dart';
-import 'widgets/attendance_card.dart';
-import 'widgets/attendance_details_section.dart';
 import 'widgets/home_header.dart';
 import 'widgets/next_step_card.dart';
 import 'widgets/priorities_section.dart';
@@ -70,7 +70,10 @@ class HomeView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      const HomeHeader(),
+                      HomeHeader(
+                        userName: state.userName,
+                        greetingPeriod: state.greetingPeriod,
+                      ),
                       SizedBox(height: 12.h),
                       AttendanceCard(
                         isCheckedIn: state.isCheckedIn,

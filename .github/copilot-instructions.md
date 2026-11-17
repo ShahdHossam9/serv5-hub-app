@@ -128,8 +128,8 @@ alternate spellings such as `data_sources`, `repos`, or `use_case`.
 - Use GoRouter and the existing routing files and extensions.
 - Use existing core theming, spacing, responsive sizing, feedback widgets,
   localization, and error/failure mapping patterns.
-- Do not hardcode user-facing strings; add localization keys to Arabic,
-  English, and French translation files.
+- Do not hardcode user-facing strings; add localization keys to Arabic and
+  English translation files.
 - Prefer `const`, dispose lifecycle-dependent controllers, and minimize
   rebuilds.
 - Do not add dependencies or alternate state-management, routing, or DI

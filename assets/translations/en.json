@@ -1,5 +1,6 @@
 {
   "appTitle": "Serv5 Hub",
+  "Retry": "Retry",
   "login": {
     "welcome": "Welcome back",
     "subtitle": "Sign in with your company account to access your\nworkday.",
@@ -15,7 +16,9 @@
   },
   "home": {
     "date": "Tuesday, 14 May 2024",
-    "greeting": "Good morning,\nOmar",
+    "greetingMorning": "Good morning,\n{name}",
+    "greetingAfternoon": "Good afternoon,\n{name}",
+    "greetingEvening": "Good evening,\n{name}",
     "checkIn": "Check In",
     "checkingIn": "Checking in...",
     "checkInSuccess": "Check-in recorded successfully.",
@@ -222,7 +225,29 @@
     "back": "Back",
     "am": "AM",
     "pm": "PM",
-    "duration": "{hours}h {minutes}m"
+    "duration": "{hours}h {minutes}m",
+    "all": "All",
+    "absent": "Absent",
+    "permission": "Permission",
+    "leave": "Leave",
+    "weekend": "Weekend",
+    "date": "Date",
+    "dateRange": "Date range",
+    "clearFilters": "Clear filters",
+    "loadingHistory": "Loading attendance history…",
+    "historyError": "Unable to load attendance history.",
+    "stats": {
+      "totalDays": "Total days",
+      "presentDays": "Present",
+      "lateDays": "Late",
+      "absentDays": "Absent",
+      "permissionDays": "Permission",
+      "leaveDays": "Leave",
+      "weekendDays": "Weekend",
+      "totalDelayMinutes": "Delay minutes",
+      "totalWorkMinutes": "Work minutes",
+      "totalWorkHours": "Work hours"
+    }
   },
   "profile": {
     "title": "Profile",
@@ -263,11 +288,17 @@
     "phone": "Phone Number",
     "company": "Company",
     "address": "Address",
-    "settings": "Settings"
+    "settings": "Settings",
+    "loading": "Loading...",
+    "refresh": "Refresh profile"
   },
   "settings": {
     "english": "English",
     "arabic": "Arabic",
+    "language": "Language",
+    "languageSubtitle": "Choose the language used in the app.",
+    "englishNative": "English",
+    "arabicNative": "العربية",
     "attendance": "Attendance Notifications",
     "tasks": "Task Notifications",
     "requests": "Request Notifications",

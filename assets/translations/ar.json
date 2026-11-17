@@ -1,5 +1,6 @@
 {
   "appTitle": "Serv5 Hub",
+  "Retry": "إعادة المحاولة",
   "login": {
     "welcome": "مرحبًا بعودتك",
     "subtitle": "سجل الدخول باستخدام حساب شركتك للوصول إلى يوم عملك.",
@@ -15,7 +16,9 @@
   },
   "home": {
     "date": "الثلاثاء، 14 مايو 2024",
-    "greeting": "صباح الخير،\nعمر",
+    "greetingMorning": "صباح الخير،\n{name}",
+    "greetingAfternoon": "طاب يومك،\n{name}",
+    "greetingEvening": "مساء الخير،\n{name}",
     "checkIn": "تسجيل الحضور",
     "checkingIn": "جارٍ تسجيل الحضور...",
     "checkInSuccess": "تم تسجيل الحضور بنجاح.",
@@ -222,7 +225,29 @@
     "back": "رجوع",
     "am": "ص",
     "pm": "م",
-    "duration": "{hours} س {minutes} د"
+    "duration": "{hours} س {minutes} د",
+    "all": "الكل",
+    "absent": "غائب",
+    "permission": "استئذان",
+    "leave": "إجازة",
+    "weekend": "عطلة",
+    "date": "التاريخ",
+    "dateRange": "مجال التواريخ",
+    "clearFilters": "مسح الفلاتر",
+    "loadingHistory": "جارٍ تحميل سجل الحضور…",
+    "historyError": "تعذر تحميل سجل الحضور.",
+    "stats": {
+      "totalDays": "إجمالي الأيام",
+      "presentDays": "أيام الحضور",
+      "lateDays": "أيام التأخير",
+      "absentDays": "أيام الغياب",
+      "permissionDays": "أيام الاستئذان",
+      "leaveDays": "أيام الإجازات",
+      "weekendDays": "أيام العطلات",
+      "totalDelayMinutes": "دقائق التأخير",
+      "totalWorkMinutes": "دقائق العمل",
+      "totalWorkHours": "ساعات العمل"
+    }
   },
   "profile": {
     "title": "الملف الشخصي",
@@ -263,11 +288,17 @@
     "phone": "رقم الهاتف",
     "company": "الشركة",
     "address": "العنوان",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "loading": "جارٍ التحميل...",
+    "refresh": "تحديث الملف الشخصي"
   },
   "settings": {
     "english": "الإنجليزية",
     "arabic": "العربية",
+    "language": "اللغة",
+    "languageSubtitle": "اختر اللغة المستخدمة في التطبيق.",
+    "englishNative": "English",
+    "arabicNative": "العربية",
     "attendance": "إشعارات الحضور",
     "tasks": "إشعارات المهام",
     "requests": "إشعارات الطلبات",

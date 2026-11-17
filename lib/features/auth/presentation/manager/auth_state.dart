@@ -33,7 +33,9 @@ final class AuthSignInFailure extends AuthFailure {
 }
 
 final class AuthUserFailure extends AuthFailure {
-  const AuthUserFailure(super.message);
+  const AuthUserFailure(super.message, {this.user});
+
+  final CurrentUser? user;
 }
 
 final class AuthLoggingOut extends AuthState {
@@ -55,3 +57,9 @@ final class AuthPasswordResetRequested extends AuthState {
 final class AuthPasswordReset extends AuthState {
   const AuthPasswordReset();
 }
+
+CurrentUser? userFromAuthState(AuthState state) => switch (state) {
+  AuthUserLoaded(:final CurrentUser user) => user,
+  AuthUserFailure(:final CurrentUser? user) => user,
+  _ => null,
+};

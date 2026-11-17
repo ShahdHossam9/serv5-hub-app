@@ -11,16 +11,33 @@ class CurrentUserModel extends CurrentUser {
     required super.profile,
   });
 
+  factory CurrentUserModel.fromEntity(CurrentUser user) => CurrentUserModel(
+    id: user.id,
+    employeeId: user.employeeId,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    isActive: user.isActive,
+    profile: user.profile,
+  );
+
   factory CurrentUserModel.fromJson(Map<String, dynamic> json) {
     final Map<String, dynamic> data = _map(json['data']) ?? json;
-    final Map<String, dynamic> user = _map(data['user']) ?? const {};
-    final Map<String, dynamic> profile = _map(data['profile']) ?? const {};
+    final Map<String, dynamic>? nestedUser = _map(data['user']);
+    final bool isFlatUser = nestedUser == null && _looksLikeUser(data);
+    final Map<String, dynamic> user =
+        nestedUser ?? (isFlatUser ? data : const {});
+    final Map<String, dynamic> profile =
+        _map(data['profile']) ?? (isFlatUser ? data : const {});
     final Map<String, dynamic>? company = _map(profile['company']);
     final Map<String, dynamic>? branch = _map(profile['branch']);
 
     return CurrentUserModel(
       id: user['id']?.toString() ?? '',
-      employeeId: user['employee_id']?.toString() ?? '',
+      employeeId:
+          user['employee_id']?.toString() ??
+          user['employeeId']?.toString() ??
+          '',
       email: user['email']?.toString() ?? '',
       name: user['name']?.toString() ?? '',
       role: user['role']?.toString() ?? '',
@@ -76,6 +93,12 @@ class CurrentUserModel extends CurrentUser {
   static Map<String, dynamic>? _map(dynamic value) {
     return value is Map ? Map<String, dynamic>.from(value) : null;
   }
+
+  static bool _looksLikeUser(Map<String, dynamic> json) =>
+      json.containsKey('id') ||
+      json.containsKey('email') ||
+      json.containsKey('name') ||
+      json.containsKey('employee_id');
 
   static String? _nullableString(dynamic value) {
     final String? stringValue = value?.toString().trim();

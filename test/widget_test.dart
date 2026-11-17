@@ -9,8 +9,8 @@ import 'package:serv5_hub/core/network/api_service.dart';
 import 'package:serv5_hub/core/network/auth_session_manager.dart';
 import 'package:serv5_hub/core/network/tocken_storage_service.dart';
 import 'package:serv5_hub/core/utils/shared_prefrences_helper.dart';
-import 'package:serv5_hub/features/home/data/datasource/attendance_device_service.dart';
-import 'package:serv5_hub/features/home/data/models/check_in_request_model.dart';
+import 'package:serv5_hub/features/attendance/data/datasource/attendance_device_service.dart';
+import 'package:serv5_hub/features/attendance/data/models/check_in_request_model.dart';
 import 'package:serv5_hub/features/auth/presentation/view/forgot_password_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/login_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,23 +47,23 @@ void main() {
       enableLogger: false,
     );
     final List<RequestOptions> requests = <RequestOptions>[];
+    bool hasCheckedIn = false;
     bool hasCheckedOut = false;
     apiService.dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (RequestOptions options, RequestInterceptorHandler handler) {
           requests.add(options);
           final Map<String, dynamic> responseData;
-          if (options.path.endsWith('reports/my-attendance-summary')) {
+          if (options.path.endsWith('attendance/today')) {
             responseData = <String, dynamic>{
               'success': true,
-              'message': 'Attendance summary.',
-              'data': <String, dynamic>{
-                'records': hasCheckedOut
-                    ? <Map<String, dynamic>>[_attendanceData(checkedOut: true)]
-                    : <Map<String, dynamic>>[],
-              },
+              'message': 'Attendance status.',
+              'data': hasCheckedIn
+                  ? _attendanceData(checkedOut: hasCheckedOut)
+                  : <String, dynamic>{},
             };
           } else if (options.path.endsWith('attendance/check-in')) {
+            hasCheckedIn = true;
             responseData = _attendanceResponse(
               message: 'Attendance recorded successfully.',
               checkedOut: false,
@@ -98,16 +98,13 @@ void main() {
         _FakeAttendanceDeviceService();
     getIt.registerSingleton<AttendanceDeviceService>(deviceService);
     registerAuthDependencies();
+    ensureAttendanceDependencies();
     ensureHomeDependencies();
     ensureRequestsDependencies();
 
     await tester.pumpWidget(
       EasyLocalization(
-        supportedLocales: const <Locale>[
-          Locale('ar'),
-          Locale('en'),
-          Locale('fr'),
-        ],
+        supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
         path: 'assets/translations',
         fallbackLocale: const Locale('en'),
         startLocale: const Locale('en'),
@@ -138,11 +135,12 @@ void main() {
     AppRouter.router.go('/home');
     await tester.pumpAndSettle();
 
-    expect(find.text('Good morning,\nOmar'), findsOneWidget);
+    expect(find.textContaining('\nServ5'), findsOneWidget);
     expect(find.text('Not checked in'), findsOneWidget);
     expect(requests, hasLength(1));
     expect(requests.single.method, 'GET');
-    expect(requests.single.path, 'reports/my-attendance-summary');
+    expect(requests.single.path, 'attendance/today');
+    expect(requests.single.queryParameters, isEmpty);
 
     final Finder attendanceAction = find.byKey(
       const ValueKey<String>('attendance-action'),
@@ -173,9 +171,12 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(requests, hasLength(2));
+    expect(requests, hasLength(3));
     expect(requests[1].method, 'POST');
     expect(requests[1].path, 'attendance/check-in');
+    expect(requests[2].method, 'GET');
+    expect(requests[2].path, 'attendance/today');
+    expect(requests[2].queryParameters, isEmpty);
     expect(requests[1].headers['Authorization'], 'Bearer test-access-token');
     expect(requests[1].data, <String, dynamic>{
       'device_id': 'test-device-id',
@@ -188,15 +189,18 @@ void main() {
     await tester.tap(attendanceAction);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(requests, hasLength(3));
-    expect(requests[2].path, 'attendance/check-out');
-    expect(requests[2].data, <String, dynamic>{
+    expect(requests, hasLength(5));
+    expect(requests[3].path, 'attendance/check-out');
+    expect(requests[3].data, <String, dynamic>{
       'device_id': 'test-device-id',
       'latitude': 31.04442,
       'longitude': 32.235712,
       'wifi_ssid': 'Serv5_HQ_Office',
       'wifi_bssid': '00:14:22:01:23:45',
     });
+    expect(requests[4].method, 'GET');
+    expect(requests[4].path, 'attendance/today');
+    expect(requests[4].queryParameters, isEmpty);
     expect(
       find.byKey(const ValueKey<String>('attendance-action')),
       findsNothing,
@@ -217,7 +221,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('attendance-back')));
     await tester.pumpAndSettle();
-    expect(find.text('Good morning,\nOmar'), findsOneWidget);
+    expect(find.textContaining('\nServ5'), findsOneWidget);
 
     AppRouter.router.go('/login');
     await tester.pumpAndSettle();
@@ -230,10 +234,9 @@ void main() {
     expect(find.text('Checked out'), findsOneWidget);
     expect(
       requests.where(
-        (RequestOptions request) =>
-            request.path == 'reports/my-attendance-summary',
+        (RequestOptions request) => request.path == 'attendance/today',
       ),
-      hasLength(2),
+      hasLength(4),
     );
   });
 }

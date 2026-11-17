@@ -82,11 +82,7 @@ class RequestsList extends StatelessWidget {
             '',
           );
           final String? submittedDate =
-              (isArabic
-                  ? request.submittedDateAr
-                  : context.locale.languageCode == 'fr'
-                  ? request.submittedDateFr
-                  : request.submittedDateEn) ??
+              (isArabic ? request.submittedDateAr : request.submittedDateEn) ??
               request.submittedDate;
           final String submitted = _localized(
             request.submittedLabel,

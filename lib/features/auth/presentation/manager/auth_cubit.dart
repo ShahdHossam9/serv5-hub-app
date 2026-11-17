@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:serv5_hub/core/failure/failures.dart';
 import 'package:serv5_hub/core/network/auth_session_manager.dart';
 
+import '../../data/models/current_user_model.dart';
 import '../../domain/entities/current_user.dart';
 import '../../domain/usecases/get_current_user_usecase.dart';
 import '../../domain/usecases/logout_usecase.dart';
@@ -61,17 +62,77 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<CurrentUser?> fetchCurrentUser() async {
-    emit(const AuthUserLoading());
+  Future<CurrentUser?> loadCurrentUser({bool forceRefresh = false}) async {
+    final CurrentUser? cached = _readCachedUser();
+    if (cached != null && !forceRefresh) {
+      emit(AuthUserLoaded(cached));
+      return cached;
+    }
+    if (cached != null) {
+      emit(AuthUserLoaded(cached));
+    } else {
+      emit(const AuthUserLoading());
+    }
+
     try {
       final CurrentUser user = await _getCurrentUserUseCase();
-      emit(AuthUserLoaded(user));
+      await updateCachedUser(user);
       return user;
     } on Failure catch (failure) {
-      emit(AuthUserFailure(failure.errorMessage));
-      return null;
+      emit(AuthUserFailure(failure.errorMessage, user: cached));
+      return cached;
     } catch (error) {
-      emit(AuthUserFailure(error.toString()));
+      emit(AuthUserFailure(error.toString(), user: cached));
+      return cached;
+    }
+  }
+
+  Future<CurrentUser?> fetchCurrentUser() =>
+      loadCurrentUser(forceRefresh: true);
+
+  Future<CurrentUser?> refreshCurrentUser() =>
+      loadCurrentUser(forceRefresh: true);
+
+  Future<void> updateCachedUser(CurrentUser user) async {
+    await _sessionManager.updateCachedUser(
+      userJson: CurrentUserModel.fromEntity(user).toJson(),
+      userRole: user.role,
+    );
+    emit(AuthUserLoaded(user));
+  }
+
+  Future<void> updateCachedPhone(String phone) async {
+    final CurrentUser? current = userFromAuthState(state);
+    if (current == null) return;
+    final String trimmedPhone = phone.trim();
+    await updateCachedUser(
+      CurrentUserModel(
+        id: current.id,
+        employeeId: current.employeeId,
+        email: current.email,
+        name: current.name,
+        role: current.role,
+        isActive: current.isActive,
+        profile: CurrentUserProfile(
+          phone: trimmedPhone.isEmpty ? null : trimmedPhone,
+          company: current.profile.company,
+          branch: current.profile.branch,
+          isDeviceBound: current.profile.isDeviceBound,
+        ),
+      ),
+    );
+  }
+
+  CurrentUser? _readCachedUser() {
+    final Map<String, dynamic>? cachedJson = _sessionManager.cachedUserJson;
+    if (cachedJson == null) return null;
+    try {
+      final CurrentUser cached = CurrentUserModel.fromJson(cachedJson);
+      if (cached.id.trim().isEmpty || cached.email.trim().isEmpty) {
+        return null;
+      }
+      return cached;
+    } catch (_) {
       return null;
     }
   }

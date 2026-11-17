@@ -22,7 +22,7 @@ the feature boundary, screens, and affected shared services are understood.
    do not create separate screen body files.
 4. **Wiring:** Register dependencies through the existing `getIt` pattern,
    add routes through the existing GoRouter files, and add localization keys
-   to `ar.json`, `en.json`, and `fr.json` when needed.
+   to `ar.json` and `en.json` when needed.
 5. **Verification:** Confirm the dependency direction, domain purity, screen
    boundaries, loading/empty/error states, and focused tests or analysis.
 

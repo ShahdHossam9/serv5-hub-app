@@ -21,9 +21,7 @@ class EmploymentDetailsView extends StatelessWidget {
         children: <Widget>[
           BlocBuilder<AuthCubit, AuthState>(
             builder: (BuildContext context, AuthState state) {
-              final CurrentUser? user = state is AuthUserLoaded
-                  ? state.user
-                  : null;
+              final CurrentUser? user = userFromAuthState(state);
               final List<(String, String)> details = <(String, String)>[
                 ('profile.employeeId', user?.employeeId ?? '-'),
                 ('profile.jobTitle', user?.role ?? '-'),

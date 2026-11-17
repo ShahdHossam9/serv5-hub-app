@@ -39,11 +39,13 @@ class _PersonalInformationViewState extends State<PersonalInformationView> {
     setState(() => _isEditing = false);
   }
 
-  void _save() {
+  Future<void> _save() async {
+    final String phone = _phoneController.text.trim();
     setState(() {
-      _phone = _phoneController.text;
+      _phone = phone;
       _isEditing = false;
     });
+    await context.read<AuthCubit>().updateCachedPhone(phone);
   }
 
   @override
@@ -65,9 +67,7 @@ class _PersonalInformationViewState extends State<PersonalInformationView> {
         children: <Widget>[
           BlocBuilder<AuthCubit, AuthState>(
             builder: (BuildContext context, AuthState state) {
-              final CurrentUser? user = state is AuthUserLoaded
-                  ? state.user
-                  : null;
+              final CurrentUser? user = userFromAuthState(state);
               final String phone = user?.profile.phone ?? _phone;
               return Column(
                 children: <Widget>[

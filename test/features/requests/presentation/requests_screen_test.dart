@@ -67,16 +67,6 @@ void main() {
         'تاريخ التقديم: ١٢ مايو',
       ],
     );
-    await _expectLocalizedScreen(
-      tester,
-      locale: const Locale('fr'),
-      expectedTexts: <String>[
-        'Libre-service',
-        'Solde de congés',
-        'Mes demandes',
-        'Soumise le 12 mai',
-      ],
-    );
     await tester
         .element(find.byType(RequestsScreen))
         .setLocale(const Locale('en'));
@@ -240,11 +230,7 @@ class _NavigationTestApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EasyLocalization(
-      supportedLocales: const <Locale>[
-        Locale('ar'),
-        Locale('en'),
-        Locale('fr'),
-      ],
+      supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
       path: 'assets/translations',
       fallbackLocale: const Locale('en'),
       startLocale: const Locale('en'),
@@ -387,7 +373,6 @@ const Map<String, dynamic> _requestsResponse = <String, dynamic>{
       'submitted_date': '12 May',
       'submitted_date_ar': '١٢ مايو',
       'submitted_date_en': '12 May',
-      'submitted_date_fr': '12 mai',
       'status': 'pending',
       'status_label_ar': 'قيد الانتظار',
       'status_label_en': 'Pending',
