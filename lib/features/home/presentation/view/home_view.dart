@@ -6,7 +6,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import '../../../../core/failure/failures.dart';
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/navigation/navigation_context_extension.dart';
-import '../../../../core/theming/app_colors_extension.dart';
 import '../../domain/entities/attendance_device_failure.dart';
 import '../manager/check_in_cubit.dart';
 import '../manager/check_in_state.dart';
@@ -14,7 +13,6 @@ import '../manager/home_cubit.dart';
 import '../manager/home_state.dart';
 import 'widgets/attendance_card.dart';
 import 'widgets/attendance_details_section.dart';
-import 'widgets/home_bottom_navigation.dart';
 import 'widgets/home_header.dart';
 import 'widgets/next_step_card.dart';
 import 'widgets/priorities_section.dart';
@@ -48,7 +46,6 @@ class HomeView extends StatelessWidget {
       builder: (BuildContext context, CheckInState checkInState) {
         return BlocBuilder<HomeCubit, HomeState>(
           builder: (BuildContext context, HomeState state) {
-            final AppColorsExtension colors = context.colors;
             final attendance = state.attendanceRecord;
             final bool isLoading =
                 checkInState is AttendanceLoading ||
@@ -152,17 +149,6 @@ class HomeView extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
-              bottomNavigationBar: HomeBottomNavigation(
-                selectedIndex: state.selectedNavigationIndex,
-                onSelected: (int index) async {
-                  if (index == 2) {
-                    await context.pushNamed(AppRoutes.requestsName);
-                    return;
-                  }
-                  context.read<HomeCubit>().selectNavigationItem(index);
-                },
-                colors: colors,
               ),
             );
           },

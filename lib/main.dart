@@ -24,6 +24,9 @@ Future<void> main() async {
     tokenStorage: tokenStorage,
     prefsHelper: prefsHelper,
   );
+  if (!getIt.isRegistered<TokenStorageService>()) {
+    getIt.registerSingleton<TokenStorageService>(tokenStorage);
+  }
   if (!getIt.isRegistered<AuthSessionManager>()) {
     getIt.registerSingleton<AuthSessionManager>(sessionManager);
   }
@@ -38,6 +41,7 @@ Future<void> main() async {
   }
   registerAuthDependencies();
   ensureHomeDependencies();
+  ensureRequestsDependencies();
 
   runApp(
     EasyLocalization(

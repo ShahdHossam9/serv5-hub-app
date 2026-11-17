@@ -22,12 +22,12 @@ class HomeBottomNavigation extends StatelessWidget {
     final List<(IconData, IconData, String)> items =
         <(IconData, IconData, String)>[
           (Icons.home_outlined, Icons.home_rounded, 'home.navHome'.tr()),
+          (Icons.inbox_outlined, Icons.inbox_rounded, 'home.navRequests'.tr()),
           (
             Icons.checklist_outlined,
             Icons.task_alt_rounded,
             'home.navTasks'.tr(),
           ),
-          (Icons.inbox_outlined, Icons.inbox_rounded, 'home.navRequests'.tr()),
           (
             Icons.person_outline_rounded,
             Icons.person_rounded,
@@ -63,6 +63,7 @@ class HomeBottomNavigation extends StatelessWidget {
                     child: Tooltip(
                       message: items[index].$3,
                       child: InkWell(
+                        key: ValueKey<String>('bottom-navigation-$index'),
                         borderRadius: BorderRadius.circular(16.r),
                         onTap: () => onSelected(index),
                         child: Column(

@@ -6,6 +6,11 @@ abstract class AppRoutes {
   static const String login = '/login';
   static const String home = '/home';
   static const String homeName = 'home';
+  static const String requests = '/requests';
+  static const String requestsName = 'requests';
+  static const String tasks = '/tasks';
+  static const String tasksName = 'tasks';
+  static const String profileName = 'profile';
   static const String attendanceDetailsName = 'attendanceDetails';
   static const String attendanceDetails = '/attendance-details';
   static const String forgotPassword = '/forgot-password';
@@ -17,6 +22,4 @@ abstract class AppRoutes {
   static const String privacyPolicy = '/profile/privacy-policy';
   static const String termsAndConditions = '/profile/terms-and-conditions';
   static const String notifications = '/notifications';
-  static const String requests = '/requests';
-  static const String requestsName = 'requests';
 }

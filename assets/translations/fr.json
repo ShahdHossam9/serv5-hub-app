@@ -71,7 +71,6 @@
     "navRequests": "Demandes",
     "navProfile": "Profil"
   },
-<<<<<<< HEAD
   "requests": {
     "selfService": "Libre-service",
     "title": "Demandes",
@@ -89,26 +88,31 @@
     "filter": "Filtrer",
     "noRequests": "Aucune demande.",
     "submitted": "Soumise le {date}",
-    "samples": {
-      "annualLeave": {
-        "title": "Congé annuel",
-        "date": "20–22 mai",
-        "duration": "3 jours",
-        "submittedDate": "12 mai"
-      },
-      "permission": {
-        "title": "Autorisation",
-        "date": "08 mai",
-        "duration": "2 heures",
-        "submittedDate": "07 mai"
-      },
-      "sickLeave": {
-        "title": "Congé maladie",
-        "date": "30 avr.",
-        "duration": "1 jour",
-        "submittedDate": "29 avr."
-      }
-    }
+    "newRequest": "Nouvelle demande",
+    "leaveType": "Type de congé",
+    "selectLeaveType": "Sélectionner un type de congé",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "date": "Date",
+    "requestedTime": "Heure de début demandée",
+    "duration": "Durée",
+    "reasonOptional": "Motif (facultatif)",
+    "selectDate": "Sélectionner la date",
+    "selectTime": "Sélectionner l’heure",
+    "enterDuration": "Saisir la durée en heures",
+    "addReason": "Ajouter un motif",
+    "submitRequest": "Envoyer la demande",
+    "reviewStatus": "Vous pouvez suivre l’état de la demande dans Demandes.",
+    "permissionInfo": "Votre demande apparaîtra dans Mes demandes après l’envoi.",
+    "requiredFields": "Veuillez remplir tous les champs obligatoires.",
+    "invalidDateRange": "La date de fin doit être égale ou postérieure à la date de début.",
+    "invalidDuration": "La durée doit être supérieure à zéro.",
+    "noLeaveTypes": "Aucun type de congé journalier n’est disponible.",
+    "requestSubmitted": "Votre demande a été envoyée.",
+    "loadMore": "Afficher plus",
+    "hours": "heures",
+    "days": "jours",
+    "timeRange": "{start} – {end}"
   },
   "navigation": {
     "home": "Accueil",
@@ -161,7 +165,7 @@
     "am": "AM",
     "pm": "PM",
     "duration": "{hours} h {minutes} min"
-=======
+  },
   "profile": {
     "title": "Profil",
     "myAccount": "Mon compte",
@@ -239,6 +243,5 @@
     "generalDescription": "Le guide de travail mis à jour est disponible.",
     "attendanceReminderTitle": "Rappel de présence",
     "attendanceReminderDescription": "Pensez à enregistrer votre arrivée à l'agence."
->>>>>>> origin/main
   }
 }

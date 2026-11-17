@@ -22,6 +22,13 @@ import '../../features/home/presentation/manager/check_in_cubit.dart';
 import '../../features/home/presentation/manager/attendance_details_cubit.dart';
 import '../../features/home/presentation/manager/attendance_details_state.dart';
 import '../../features/home/presentation/manager/home_cubit.dart';
+import '../../features/requests/data/datasource/requests_remote_data_source.dart';
+import '../../features/requests/data/repo/requests_repository_impl.dart';
+import '../../features/requests/domain/repo/requests_repository.dart';
+import '../../features/requests/domain/usecases/create_leave_request_usecase.dart';
+import '../../features/requests/domain/usecases/create_permission_request_usecase.dart';
+import '../../features/requests/domain/usecases/get_requests_usecase.dart';
+import '../../features/requests/presentation/manager/requests_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -134,6 +141,43 @@ void ensureHomeDependencies() {
     >(
       (AttendanceDetailsState initialState, _) =>
           AttendanceDetailsCubit(initialState: initialState),
+    );
+  }
+}
+
+void ensureRequestsDependencies() {
+  if (!getIt.isRegistered<RequestsRemoteDataSource>()) {
+    getIt.registerLazySingleton<RequestsRemoteDataSource>(
+      () => RequestsRemoteDataSourceImpl(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<RequestsRepository>()) {
+    getIt.registerLazySingleton<RequestsRepository>(
+      () => RequestsRepositoryImpl(getIt<RequestsRemoteDataSource>()),
+    );
+  }
+  if (!getIt.isRegistered<GetRequestsUseCase>()) {
+    getIt.registerLazySingleton<GetRequestsUseCase>(
+      () => GetRequestsUseCase(getIt<RequestsRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<CreateLeaveRequestUseCase>()) {
+    getIt.registerLazySingleton<CreateLeaveRequestUseCase>(
+      () => CreateLeaveRequestUseCase(getIt<RequestsRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<CreatePermissionRequestUseCase>()) {
+    getIt.registerLazySingleton<CreatePermissionRequestUseCase>(
+      () => CreatePermissionRequestUseCase(getIt<RequestsRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<RequestsCubit>()) {
+    getIt.registerFactory<RequestsCubit>(
+      () => RequestsCubit(
+        getIt<GetRequestsUseCase>(),
+        getIt<CreateLeaveRequestUseCase>(),
+        getIt<CreatePermissionRequestUseCase>(),
+      ),
     );
   }
 }

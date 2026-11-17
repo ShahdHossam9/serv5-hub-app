@@ -71,7 +71,6 @@
     "navRequests": "الطلبات",
     "navProfile": "الملف الشخصي"
   },
-<<<<<<< HEAD
   "requests": {
     "selfService": "الخدمة الذاتية",
     "title": "الطلبات",
@@ -89,26 +88,31 @@
     "filter": "تصفية",
     "noRequests": "لا توجد طلبات.",
     "submitted": "تاريخ التقديم: {date}",
-    "samples": {
-      "annualLeave": {
-        "title": "إجازة سنوية",
-        "date": "٢٠–٢٢ مايو",
-        "duration": "٣ أيام",
-        "submittedDate": "١٢ مايو"
-      },
-      "permission": {
-        "title": "إذن",
-        "date": "٨ مايو",
-        "duration": "ساعتان",
-        "submittedDate": "٧ مايو"
-      },
-      "sickLeave": {
-        "title": "إجازة مرضية",
-        "date": "٣٠ أبريل",
-        "duration": "يوم واحد",
-        "submittedDate": "٢٩ أبريل"
-      }
-    }
+    "newRequest": "طلب جديد",
+    "leaveType": "نوع الإجازة",
+    "selectLeaveType": "اختر نوع الإجازة",
+    "startDate": "تاريخ البداية",
+    "endDate": "تاريخ النهاية",
+    "date": "التاريخ",
+    "requestedTime": "وقت البداية المطلوب",
+    "duration": "المدة",
+    "reasonOptional": "السبب (اختياري)",
+    "selectDate": "اختر التاريخ",
+    "selectTime": "اختر الوقت",
+    "enterDuration": "أدخل المدة بالساعات",
+    "addReason": "أضف سببًا مختصرًا",
+    "submitRequest": "إرسال الطلب",
+    "reviewStatus": "يمكنك متابعة حالة الطلب من شاشة الطلبات.",
+    "permissionInfo": "سيظهر طلبك في طلباتي بعد إرساله.",
+    "requiredFields": "يرجى استكمال جميع الحقول المطلوبة.",
+    "invalidDateRange": "يجب أن يكون تاريخ النهاية في نفس تاريخ البداية أو بعده.",
+    "invalidDuration": "يجب أن تكون المدة أكبر من صفر.",
+    "noLeaveTypes": "لا تتوفر أنواع إجازات يومية.",
+    "requestSubmitted": "تم إرسال طلبك.",
+    "loadMore": "عرض المزيد",
+    "hours": "ساعات",
+    "days": "أيام",
+    "timeRange": "{start} – {end}"
   },
   "navigation": {
     "home": "الرئيسية",
@@ -161,7 +165,7 @@
     "am": "ص",
     "pm": "م",
     "duration": "{hours} س {minutes} د"
-=======
+  },
   "profile": {
     "title": "الملف الشخصي",
     "myAccount": "حسابي",
@@ -239,6 +243,5 @@
     "generalDescription": "دليل بيئة العمل المحدّث متاح الآن.",
     "attendanceReminderTitle": "تذكير بالحضور",
     "attendanceReminderDescription": "تذكر تسجيل الحضور عند الوصول إلى الفرع."
->>>>>>> origin/main
   }
 }

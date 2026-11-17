@@ -50,16 +50,16 @@ class AttendanceDetailsView extends StatelessWidget {
             ),
           ),
           bottomNavigationBar: HomeBottomNavigation(
-            selectedIndex: state.selectedNavigationIndex,
+            selectedIndex: 0,
             colors: colors,
             onSelected: (int index) {
-              if (index == 0) {
-                _goBack(context);
-              } else {
-                context.read<AttendanceDetailsCubit>().selectNavigationItem(
-                  index,
-                );
-              }
+              const List<String> destinations = <String>[
+                AppRoutes.homeName,
+                AppRoutes.requestsName,
+                AppRoutes.tasksName,
+                AppRoutes.profileName,
+              ];
+              context.goNamed(destinations[index]);
             },
           ),
         );
