@@ -11,6 +11,24 @@ import '../../features/auth/domain/usecases/sign_in_usecase.dart';
 import '../../features/auth/domain/usecases/get_current_user_usecase.dart';
 import '../../features/auth/domain/usecases/logout_usecase.dart';
 import '../../features/auth/presentation/manager/auth_cubit.dart';
+import '../../features/home/data/datasource/check_in_remote_data_source.dart';
+import '../../features/home/data/datasource/attendance_device_service.dart';
+import '../../features/home/data/repo/check_in_repository_impl.dart';
+import '../../features/home/domain/repo/check_in_repository.dart';
+import '../../features/home/domain/usecases/check_in_usecase.dart';
+import '../../features/home/domain/usecases/check_out_usecase.dart';
+import '../../features/home/domain/usecases/get_today_attendance_usecase.dart';
+import '../../features/home/presentation/manager/check_in_cubit.dart';
+import '../../features/home/presentation/manager/attendance_details_cubit.dart';
+import '../../features/home/presentation/manager/attendance_details_state.dart';
+import '../../features/home/presentation/manager/home_cubit.dart';
+import '../../features/requests/data/datasource/requests_remote_data_source.dart';
+import '../../features/requests/data/repo/requests_repository_impl.dart';
+import '../../features/requests/domain/repo/requests_repository.dart';
+import '../../features/requests/domain/usecases/create_leave_request_usecase.dart';
+import '../../features/requests/domain/usecases/create_permission_request_usecase.dart';
+import '../../features/requests/domain/usecases/get_requests_usecase.dart';
+import '../../features/requests/presentation/manager/requests_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -67,6 +85,98 @@ void registerAuthDependencies() {
         sessionManager: getIt<AuthSessionManager>(),
         requestPasswordResetUseCase: getIt<RequestPasswordResetUseCase>(),
         resetPasswordUseCase: getIt<ResetPasswordUseCase>(),
+      ),
+    );
+  }
+}
+
+void ensureHomeDependencies() {
+  if (!getIt.isRegistered<AttendanceDeviceService>()) {
+    getIt.registerLazySingleton<AttendanceDeviceService>(
+      AttendanceDeviceServiceImpl.new,
+    );
+  }
+  if (!getIt.isRegistered<CheckInRemoteDataSource>()) {
+    getIt.registerLazySingleton<CheckInRemoteDataSource>(
+      () => CheckInRemoteDataSourceImpl(getIt(), getIt()),
+    );
+  }
+  if (!getIt.isRegistered<CheckInRepository>()) {
+    getIt.registerLazySingleton<CheckInRepository>(
+      () => CheckInRepositoryImpl(getIt<CheckInRemoteDataSource>()),
+    );
+  }
+  if (!getIt.isRegistered<CheckInUseCase>()) {
+    getIt.registerLazySingleton<CheckInUseCase>(
+      () => CheckInUseCase(getIt<CheckInRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<CheckOutUseCase>()) {
+    getIt.registerLazySingleton<CheckOutUseCase>(
+      () => CheckOutUseCase(getIt<CheckInRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<GetTodayAttendanceUseCase>()) {
+    getIt.registerLazySingleton<GetTodayAttendanceUseCase>(
+      () => GetTodayAttendanceUseCase(getIt<CheckInRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<CheckInCubit>()) {
+    getIt.registerFactory<CheckInCubit>(
+      () => CheckInCubit(
+        getIt<CheckInUseCase>(),
+        getIt<CheckOutUseCase>(),
+        getIt<GetTodayAttendanceUseCase>(),
+      ),
+    );
+  }
+  if (!getIt.isRegistered<HomeCubit>()) {
+    getIt.registerFactory<HomeCubit>(() => HomeCubit());
+  }
+  if (!getIt.isRegistered<AttendanceDetailsCubit>()) {
+    getIt.registerFactoryParam<
+      AttendanceDetailsCubit,
+      AttendanceDetailsState,
+      void
+    >(
+      (AttendanceDetailsState initialState, _) =>
+          AttendanceDetailsCubit(initialState: initialState),
+    );
+  }
+}
+
+void ensureRequestsDependencies() {
+  if (!getIt.isRegistered<RequestsRemoteDataSource>()) {
+    getIt.registerLazySingleton<RequestsRemoteDataSource>(
+      () => RequestsRemoteDataSourceImpl(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<RequestsRepository>()) {
+    getIt.registerLazySingleton<RequestsRepository>(
+      () => RequestsRepositoryImpl(getIt<RequestsRemoteDataSource>()),
+    );
+  }
+  if (!getIt.isRegistered<GetRequestsUseCase>()) {
+    getIt.registerLazySingleton<GetRequestsUseCase>(
+      () => GetRequestsUseCase(getIt<RequestsRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<CreateLeaveRequestUseCase>()) {
+    getIt.registerLazySingleton<CreateLeaveRequestUseCase>(
+      () => CreateLeaveRequestUseCase(getIt<RequestsRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<CreatePermissionRequestUseCase>()) {
+    getIt.registerLazySingleton<CreatePermissionRequestUseCase>(
+      () => CreatePermissionRequestUseCase(getIt<RequestsRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<RequestsCubit>()) {
+    getIt.registerFactory<RequestsCubit>(
+      () => RequestsCubit(
+        getIt<GetRequestsUseCase>(),
+        getIt<CreateLeaveRequestUseCase>(),
+        getIt<CreatePermissionRequestUseCase>(),
       ),
     );
   }

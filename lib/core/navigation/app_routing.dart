@@ -12,13 +12,22 @@ import 'package:serv5_hub/features/auth/presentation/view/login_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/reset_password_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/session_check_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/splash_view.dart';
-import 'package:serv5_hub/features/home/presentation/view/homescreen.dart';
 import 'package:serv5_hub/features/notifications/presentation/view/notifications_view.dart';
 import 'package:serv5_hub/features/profile/presentation/view/employment_details_view.dart';
 import 'package:serv5_hub/features/profile/presentation/view/legal_detail_view.dart';
 import 'package:serv5_hub/features/profile/presentation/view/personal_information_view.dart';
 import 'package:serv5_hub/features/profile/presentation/view/profile_view.dart';
 import 'package:serv5_hub/features/profile/presentation/view/settings_view.dart';
+import 'package:serv5_hub/features/home/presentation/view/widgets/home_bottom_navigation.dart';
+import 'package:serv5_hub/features/home/presentation/manager/attendance_details_cubit.dart';
+import 'package:serv5_hub/features/home/presentation/manager/attendance_details_state.dart';
+import 'package:serv5_hub/features/home/presentation/manager/check_in_cubit.dart';
+import 'package:serv5_hub/features/home/presentation/manager/home_cubit.dart';
+import 'package:serv5_hub/features/home/presentation/view/attendance_details_view.dart';
+import 'package:serv5_hub/features/home/presentation/view/home_view.dart';
+import 'package:serv5_hub/features/requests/presentation/view/requests_screen.dart';
+import 'package:serv5_hub/features/tasks/presentation/view/tasks_view.dart';
+import 'package:serv5_hub/core/theming/app_colors_extension.dart';
 
 /// Tracks active [Route]s on the root [Navigator] so widgets outside the
 /// navigator context can be notified of declarative [GoRouter] transitions and
@@ -114,6 +123,8 @@ abstract class AppRouter {
 
     const Set<String> protectedRoutes = <String>{
       AppRoutes.home,
+      AppRoutes.requests,
+      AppRoutes.tasks,
       AppRoutes.profile,
       AppRoutes.personalInformation,
       AppRoutes.employmentDetails,
@@ -238,10 +249,113 @@ abstract class AppRouter {
             );
           },
         ),
+        StatefulShellRoute.indexedStack(
+          builder:
+              (
+                BuildContext context,
+                GoRouterState state,
+                StatefulNavigationShell navigationShell,
+              ) {
+                final int selectedIndex = navigationShell.currentIndex;
+                return PopScope<Object?>(
+                  canPop: selectedIndex == 0,
+                  onPopInvokedWithResult: (bool didPop, Object? result) {
+                    if (!didPop && navigationShell.currentIndex != 0) {
+                      navigationShell.goBranch(0);
+                    }
+                  },
+                  child: Scaffold(
+                    body: navigationShell,
+                    bottomNavigationBar: HomeBottomNavigation(
+                      selectedIndex: selectedIndex,
+                      colors: context.colors,
+                      onSelected: (int index) {
+                        navigationShell.goBranch(
+                          index,
+                          initialLocation: index == selectedIndex,
+                        );
+                      },
+                    ),
+                  ),
+                );
+              },
+          branches: <StatefulShellBranch>[
+            StatefulShellBranch(
+              routes: <RouteBase>[
+                GoRoute(
+                  path: AppRoutes.home,
+                  name: AppRoutes.homeName,
+                  builder: (BuildContext context, GoRouterState state) =>
+                      MultiBlocProvider(
+                        providers: <BlocProvider<dynamic>>[
+                          BlocProvider<HomeCubit>(
+                            create: (_) => getIt<HomeCubit>(),
+                          ),
+                          BlocProvider<CheckInCubit>(
+                            create: (_) =>
+                                getIt<CheckInCubit>()..loadTodayAttendance(),
+                          ),
+                        ],
+                        child: const HomeView(),
+                      ),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: <RouteBase>[
+                GoRoute(
+                  path: AppRoutes.requests,
+                  name: AppRoutes.requestsName,
+                  builder: (BuildContext context, GoRouterState state) =>
+                      const RequestsScreen(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: <RouteBase>[
+                GoRoute(
+                  path: AppRoutes.tasks,
+                  name: AppRoutes.tasksName,
+                  builder: (BuildContext context, GoRouterState state) =>
+                      const TasksView(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: <RouteBase>[
+                GoRoute(
+                  path: AppRoutes.profile,
+                  name: AppRoutes.profileName,
+                  builder: (BuildContext context, GoRouterState state) =>
+                      BlocProvider<AuthCubit>(
+                        create: (_) => getIt<AuthCubit>()..fetchCurrentUser(),
+                        child: const ProfileView(),
+                      ),
+                ),
+              ],
+            ),
+          ],
+        ),
         GoRoute(
-          path: AppRoutes.home,
-          builder: (BuildContext context, GoRouterState state) =>
-              const HomeScreen(),
+          path: AppRoutes.attendanceDetails,
+          name: AppRoutes.attendanceDetailsName,
+          builder: (BuildContext context, GoRouterState state) {
+            final Map<String, String> query = state.uri.queryParameters;
+            final AttendanceDetailsState initialState = AttendanceDetailsState(
+              isCheckedIn: query['checkedIn'] == 'true',
+              checkInTime: _dateTimeFromQuery(query['checkIn']),
+              checkOutTime: _dateTimeFromQuery(query['checkOut']),
+              workingDuration: Duration(
+                seconds: int.tryParse(query['duration'] ?? '') ?? 0,
+              ),
+            );
+
+            return BlocProvider<AttendanceDetailsCubit>(
+              create: (_) =>
+                  getIt<AttendanceDetailsCubit>(param1: initialState),
+              child: const AttendanceDetailsView(),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.forgotPassword,
@@ -257,14 +371,6 @@ abstract class AppRouter {
               BlocProvider<AuthCubit>(
                 create: (_) => getIt<AuthCubit>(),
                 child: const ResetPasswordView(),
-              ),
-        ),
-        GoRoute(
-          path: AppRoutes.profile,
-          builder: (BuildContext context, GoRouterState state) =>
-              BlocProvider<AuthCubit>(
-                create: (_) => getIt<AuthCubit>()..fetchCurrentUser(),
-                child: const ProfileView(),
               ),
         ),
         GoRoute(
@@ -313,5 +419,12 @@ abstract class AppRouter {
         ),
       ),
     );
+  }
+
+  static DateTime? _dateTimeFromQuery(String? value) {
+    final int? timestamp = value == null ? null : int.tryParse(value);
+    return timestamp == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(timestamp);
   }
 }
