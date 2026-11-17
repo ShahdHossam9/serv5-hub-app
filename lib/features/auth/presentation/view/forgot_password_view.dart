@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -84,7 +85,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
               SizedBox(height: 6.h),
               AuthTextField(
                 controller: _emailController,
-                hint: 'name@company.com / SV-1048',
+                hint: 'login.emailHint'.tr(),
               ),
               SizedBox(height: 27.h),
               AuthButton(
