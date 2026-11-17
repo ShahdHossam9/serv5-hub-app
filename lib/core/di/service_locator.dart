@@ -204,3 +204,40 @@ void ensureRequestsDependencies() {
     );
   }
 }
+
+void ensureRequestsDependencies() {
+  if (!getIt.isRegistered<RequestsRemoteDataSource>()) {
+    getIt.registerLazySingleton<RequestsRemoteDataSource>(
+      () => RequestsRemoteDataSourceImpl(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<RequestsRepository>()) {
+    getIt.registerLazySingleton<RequestsRepository>(
+      () => RequestsRepositoryImpl(getIt<RequestsRemoteDataSource>()),
+    );
+  }
+  if (!getIt.isRegistered<GetRequestsUseCase>()) {
+    getIt.registerLazySingleton<GetRequestsUseCase>(
+      () => GetRequestsUseCase(getIt<RequestsRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<CreateLeaveRequestUseCase>()) {
+    getIt.registerLazySingleton<CreateLeaveRequestUseCase>(
+      () => CreateLeaveRequestUseCase(getIt<RequestsRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<CreatePermissionRequestUseCase>()) {
+    getIt.registerLazySingleton<CreatePermissionRequestUseCase>(
+      () => CreatePermissionRequestUseCase(getIt<RequestsRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<RequestsCubit>()) {
+    getIt.registerFactory<RequestsCubit>(
+      () => RequestsCubit(
+        getIt<GetRequestsUseCase>(),
+        getIt<CreateLeaveRequestUseCase>(),
+        getIt<CreatePermissionRequestUseCase>(),
+      ),
+    );
+  }
+}
