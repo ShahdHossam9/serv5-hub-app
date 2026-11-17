@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+
 import 'package:serv5_hub/core/navigation/app_routes.dart';
 import 'package:serv5_hub/core/theming/font_styles.dart';
 import 'package:serv5_hub/core/widgets/feedback/custom_snack_bar.dart';
@@ -28,14 +29,16 @@ class LoginView extends StatefulWidget {
 class _LoginViewState extends State<LoginView> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+
   bool _obscurePassword = true;
-  bool _rememberMe = true;
 
   @override
   void initState() {
     super.initState();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+
       if (widget.showSessionExpired) {
         CustomSnackBar.show(
           context: context,
@@ -65,14 +68,18 @@ class _LoginViewState extends State<LoginView> {
     final bool signedIn = await context.read<AuthCubit>().signIn(
       identifier: _emailController.text.trim(),
       password: _passwordController.text,
-      rememberMe: _rememberMe,
+      rememberMe: true,
     );
+
     if (!mounted) return;
+
     if (signedIn) {
       context.go(AppRoutes.home);
       return;
     }
+
     final AuthState state = context.read<AuthCubit>().state;
+
     CustomSnackBar.show(
       context: context,
       message: state is AuthFailure
@@ -94,11 +101,13 @@ class _LoginViewState extends State<LoginView> {
     final bool isSubmitting = context.select(
       (AuthCubit cubit) => cubit.state is AuthSubmitting,
     );
+
     final TextStyle labelStyle = FontStyles.sansBold(
       context,
       fontSize: 11.sp,
       color: AppColors.textSecondary,
     );
+
     final OutlineInputBorder inputBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(12.r),
       borderSide: const BorderSide(color: AppColors.border),
@@ -107,7 +116,7 @@ class _LoginViewState extends State<LoginView> {
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
+          builder: (context, constraints) {
             return SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(25.w, 24.h, 25.w, 30.h),
               child: ConstrainedBox(
@@ -118,9 +127,10 @@ class _LoginViewState extends State<LoginView> {
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
+                  children: [
                     const AuthBrand(),
                     SizedBox(height: 48.h),
+
                     Text(
                       'login.welcome'.tr(),
                       style: FontStyles.sansBold(
@@ -131,6 +141,7 @@ class _LoginViewState extends State<LoginView> {
                       ),
                     ),
                     SizedBox(height: 8.h),
+
                     Text(
                       'login.subtitle'.tr(),
                       style: FontStyles.sansRegular(
@@ -141,8 +152,10 @@ class _LoginViewState extends State<LoginView> {
                       ),
                     ),
                     SizedBox(height: 27.h),
+
                     Text('login.emailLabel'.tr(), style: labelStyle),
                     SizedBox(height: 6.h),
+
                     TextField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
@@ -173,8 +186,10 @@ class _LoginViewState extends State<LoginView> {
                       ),
                     ),
                     SizedBox(height: 14.h),
+
                     Text('login.passwordLabel'.tr(), style: labelStyle),
                     SizedBox(height: 6.h),
+
                     TextField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
@@ -217,61 +232,30 @@ class _LoginViewState extends State<LoginView> {
                         ),
                       ),
                     ),
-                    SizedBox(height: 18.h),
-                    Row(
-                      children: <Widget>[
-                        SizedBox(
-                          width: 18.w,
-                          height: 18.w,
-                          child: Checkbox(
-                            value: _rememberMe,
-                            onChanged: (bool? value) =>
-                                setState(() => _rememberMe = value ?? false),
-                            side: BorderSide(
-                              color: const Color(0xFFC9DCF7),
-                              width: 1.5.r,
-                            ),
-                            fillColor: WidgetStateProperty.all(
-                              const Color(0xFFEAF2FF),
-                            ),
-                            checkColor: AppColors.primary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(5.r),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 8.w),
-                        Expanded(
-                          child: Text(
-                            'login.remember'.tr(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: FontStyles.sansRegular(
-                              context,
-                              fontSize: 11.sp,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () => context.go(AppRoutes.forgotPassword),
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child: Text(
-                            'login.forgot'.tr(),
-                            style: FontStyles.sansBold(
-                              context,
-                              fontSize: 12.sp,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 30.h),
+
+                    SizedBox(height: 12.h),
+
+                    // Align(
+                    //   alignment: AlignmentDirectional.centerEnd,
+                    //   child: TextButton(
+                    //     onPressed: () => context.go(AppRoutes.forgotPassword),
+                    //     style: TextButton.styleFrom(
+                    //       padding: EdgeInsets.zero,
+                    //       minimumSize: Size.zero,
+                    //       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    //     ),
+                    //     child: Text(
+                    //       'login.forgot'.tr(),
+                    //       style: FontStyles.sansBold(
+                    //         context,
+                    //         fontSize: 12.sp,
+                    //         color: AppColors.primary,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
+                    SizedBox(height: 24.h),
+
                     SizedBox(
                       height: 51.h,
                       child: ElevatedButton(
@@ -302,16 +286,6 @@ class _LoginViewState extends State<LoginView> {
                                   color: AppColors.surface,
                                 ),
                               ),
-                      ),
-                    ),
-                    SizedBox(height: 48.h),
-                    Text(
-                      'login.footer'.tr(),
-                      textAlign: TextAlign.center,
-                      style: FontStyles.sansRegular(
-                        context,
-                        fontSize: 11.sp,
-                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
