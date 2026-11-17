@@ -4,7 +4,7 @@
     "welcome": "Welcome back",
     "subtitle": "Sign in with your company account to access your\nworkday.",
     "emailLabel": "Email address or employee ID",
-    "emailHint": "name@company.com / SV-1048",
+    "emailHint": "name@company.com",
     "passwordLabel": "Password",
     "passwordHint": "Enter your password",
     "show": "Show",

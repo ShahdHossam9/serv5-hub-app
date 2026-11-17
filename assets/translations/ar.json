@@ -4,7 +4,7 @@
     "welcome": "مرحبًا بعودتك",
     "subtitle": "سجل الدخول باستخدام حساب شركتك للوصول إلى يوم عملك.",
     "emailLabel": "البريد الإلكتروني أو الرقم الوظيفي",
-    "emailHint": "name@company.com / SV-1048",
+    "emailHint": "name@company.com",
     "passwordLabel": "كلمة المرور",
     "passwordHint": "أدخل كلمة المرور",
     "show": "إظهار",
