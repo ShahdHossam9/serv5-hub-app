@@ -33,6 +33,14 @@ import '../../features/requests/domain/usecases/create_leave_request_usecase.dar
 import '../../features/requests/domain/usecases/create_permission_request_usecase.dart';
 import '../../features/requests/domain/usecases/get_requests_usecase.dart';
 import '../../features/requests/presentation/manager/requests_cubit.dart';
+import '../../features/tasks/data/datasource/tasks_local_data_source.dart';
+import '../../features/tasks/data/repo/tasks_repository_impl.dart';
+import '../../features/tasks/domain/repo/tasks_repository.dart';
+import '../../features/tasks/domain/usecases/create_task_usecase.dart';
+import '../../features/tasks/domain/usecases/get_tasks_usecase.dart';
+import '../../features/tasks/domain/usecases/update_task_usecase.dart';
+import '../../features/tasks/presentation/manager/task_details_cubit.dart';
+import '../../features/tasks/presentation/manager/tasks_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -237,6 +245,50 @@ void ensureRequestsDependencies() {
         getIt<GetRequestsUseCase>(),
         getIt<CreateLeaveRequestUseCase>(),
         getIt<CreatePermissionRequestUseCase>(),
+      ),
+    );
+  }
+}
+
+void ensureTasksDependencies() {
+  if (!getIt.isRegistered<TasksLocalDataSource>()) {
+    getIt.registerLazySingleton<TasksLocalDataSource>(
+      TasksLocalDataSourceImpl.new,
+    );
+  }
+  if (!getIt.isRegistered<TasksRepository>()) {
+    getIt.registerLazySingleton<TasksRepository>(
+      () => TasksRepositoryImpl(getIt<TasksLocalDataSource>()),
+    );
+  }
+  if (!getIt.isRegistered<GetTasksUseCase>()) {
+    getIt.registerLazySingleton<GetTasksUseCase>(
+      () => GetTasksUseCase(getIt<TasksRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<CreateTaskUseCase>()) {
+    getIt.registerLazySingleton<CreateTaskUseCase>(
+      () => CreateTaskUseCase(getIt<TasksRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<UpdateTaskUseCase>()) {
+    getIt.registerLazySingleton<UpdateTaskUseCase>(
+      () => UpdateTaskUseCase(getIt<TasksRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<TasksCubit>()) {
+    getIt.registerFactory<TasksCubit>(
+      () => TasksCubit(
+        getTasksUseCase: getIt<GetTasksUseCase>(),
+        createTaskUseCase: getIt<CreateTaskUseCase>(),
+      ),
+    );
+  }
+  if (!getIt.isRegistered<TaskDetailsCubit>()) {
+    getIt.registerFactory<TaskDetailsCubit>(
+      () => TaskDetailsCubit(
+        getTasksUseCase: getIt<GetTasksUseCase>(),
+        updateTaskUseCase: getIt<UpdateTaskUseCase>(),
       ),
     );
   }
