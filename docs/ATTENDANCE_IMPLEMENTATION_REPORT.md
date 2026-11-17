@@ -43,7 +43,6 @@ Partially completed or skipped:
 | --- | --- |
 | `assets/translations/ar.json` | Added required attendance-history/filter/statistics keys and top-level `Retry`; pre-existing content preserved. |
 | `assets/translations/en.json` | Same as above for English. |
-| `assets/translations/fr.json` | Same as above for French. |
 | `lib/core/di/service_locator.dart` | Registered history data source, repository, and use case; injected the use case into `AttendanceDetailsCubit`. |
 | `lib/core/network/api_end_points.dart` | Added `attendanceToday` and `attendanceHistory`; retained legacy `attendanceSummary`. |
 | `lib/features/home/data/datasource/check_in_remote_data_source.dart` | Switched today lookup to `GET attendance/today` with no query params; kept POST flows unchanged. |

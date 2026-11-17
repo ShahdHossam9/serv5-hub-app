@@ -4,9 +4,18 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../../../core/theming/app_colors_extension.dart';
 import '../../../../../core/theming/font_styles.dart';
+import '../../manager/home_state.dart';
+import 'home_greeting.dart';
 
 class HomeHeader extends StatelessWidget {
-  const HomeHeader({super.key});
+  const HomeHeader({
+    required this.userName,
+    required this.greetingPeriod,
+    super.key,
+  });
+
+  final String? userName;
+  final HomeGreetingPeriod greetingPeriod;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +38,11 @@ class HomeHeader extends StatelessWidget {
               ),
               SizedBox(height: 4.h),
               Text(
-                'home.greeting'.tr(),
+                homeGreetingKey(greetingPeriod).tr(
+                  namedArgs: <String, String>{
+                    'name': greetingFirstName(userName),
+                  },
+                ),
                 style: FontStyles.sansBold(
                   context,
                   fontSize: 25.sp,
@@ -49,7 +62,9 @@ class HomeHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(20.r),
           ),
           child: Text(
-            'OA',
+            userName != null && userName!.isNotEmpty
+                ? userName![0].toUpperCase()
+                : 'S',
             style: FontStyles.sansBold(
               context,
               fontSize: 17.sp,

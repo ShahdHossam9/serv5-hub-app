@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serv5_hub/features/home/data/models/check_in_response_model.dart';
+import 'package:serv5_hub/features/attendance/data/models/check_in_response_model.dart';
 
 void main() {
   group('CheckInResponseModel', () {

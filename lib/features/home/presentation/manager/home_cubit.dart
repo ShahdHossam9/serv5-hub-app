@@ -1,15 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:serv5_hub/features/attendance/domain/entities/attendance_entity.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/check_in_state.dart';
 
-import '../../domain/entities/attendance_entity.dart';
-import 'check_in_state.dart';
 import 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit({DateTime Function()? now})
+  HomeCubit({DateTime Function()? now, String? userName})
     : _now = now ?? DateTime.now,
-      super(const HomeState());
+      super(
+        HomeState(
+          userName: userName,
+          greetingPeriod: greetingPeriodFor((now ?? DateTime.now)()),
+        ),
+      );
 
   final DateTime Function() _now;
   Timer? _timer;
@@ -59,10 +64,6 @@ class HomeCubit extends Cubit<HomeState> {
         ),
       );
     });
-  }
-
-  void selectNavigationItem(int index) {
-    emit(state.copyWith(selectedNavigationIndex: index));
   }
 
   @override

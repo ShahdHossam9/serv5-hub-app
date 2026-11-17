@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serv5_hub/features/home/domain/entities/attendance_entity.dart';
-import 'package:serv5_hub/features/home/domain/entities/branch_entity.dart';
+import 'package:serv5_hub/features/attendance/domain/entities/attendance_entity.dart';
+import 'package:serv5_hub/features/attendance/domain/entities/branch_entity.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/check_in_state.dart';
 import 'package:serv5_hub/features/home/presentation/manager/home_cubit.dart';
-import 'package:serv5_hub/features/home/presentation/manager/check_in_state.dart';
+import 'package:serv5_hub/features/home/presentation/manager/home_state.dart';
 
 void main() {
   group('HomeCubit', () {
@@ -91,5 +92,21 @@ void main() {
         expect(cubit.state.isCheckedOut, isTrue);
       },
     );
+
+    test('keeps greeting name and time period through attendance updates', () {
+      final HomeCubit cubit = HomeCubit(
+        now: () => DateTime(2026, 11, 17, 15),
+        userName: 'Ali Mohamed',
+      );
+      addTearDown(cubit.close);
+
+      expect(cubit.state.userName, 'Ali Mohamed');
+      expect(cubit.state.greetingPeriod, HomeGreetingPeriod.afternoon);
+
+      cubit.recordAttendance(null);
+
+      expect(cubit.state.userName, 'Ali Mohamed');
+      expect(cubit.state.greetingPeriod, HomeGreetingPeriod.afternoon);
+    });
   });
 }

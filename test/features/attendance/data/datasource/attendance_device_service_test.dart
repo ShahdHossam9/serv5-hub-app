@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:serv5_hub/features/home/data/datasource/attendance_device_service.dart';
-import 'package:serv5_hub/features/home/domain/entities/attendance_device_failure.dart';
+import 'package:serv5_hub/features/attendance/data/datasource/attendance_device_service.dart';
+import 'package:serv5_hub/features/attendance/domain/entities/attendance_device_failure.dart';
 
 void main() {
   group('AttendanceDeviceServiceImpl', () {

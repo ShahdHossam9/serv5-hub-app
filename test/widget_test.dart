@@ -9,8 +9,8 @@ import 'package:serv5_hub/core/network/api_service.dart';
 import 'package:serv5_hub/core/network/auth_session_manager.dart';
 import 'package:serv5_hub/core/network/tocken_storage_service.dart';
 import 'package:serv5_hub/core/utils/shared_prefrences_helper.dart';
-import 'package:serv5_hub/features/home/data/datasource/attendance_device_service.dart';
-import 'package:serv5_hub/features/home/data/models/check_in_request_model.dart';
+import 'package:serv5_hub/features/attendance/data/datasource/attendance_device_service.dart';
+import 'package:serv5_hub/features/attendance/data/models/check_in_request_model.dart';
 import 'package:serv5_hub/features/auth/presentation/view/forgot_password_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/login_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -98,16 +98,13 @@ void main() {
         _FakeAttendanceDeviceService();
     getIt.registerSingleton<AttendanceDeviceService>(deviceService);
     registerAuthDependencies();
+    ensureAttendanceDependencies();
     ensureHomeDependencies();
     ensureRequestsDependencies();
 
     await tester.pumpWidget(
       EasyLocalization(
-        supportedLocales: const <Locale>[
-          Locale('ar'),
-          Locale('en'),
-          Locale('fr'),
-        ],
+        supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
         path: 'assets/translations',
         fallbackLocale: const Locale('en'),
         startLocale: const Locale('en'),
@@ -138,7 +135,7 @@ void main() {
     AppRouter.router.go('/home');
     await tester.pumpAndSettle();
 
-    expect(find.text('Good morning,\nOmar'), findsOneWidget);
+    expect(find.textContaining('\nServ5'), findsOneWidget);
     expect(find.text('Not checked in'), findsOneWidget);
     expect(requests, hasLength(1));
     expect(requests.single.method, 'GET');
@@ -224,7 +221,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('attendance-back')));
     await tester.pumpAndSettle();
-    expect(find.text('Good morning,\nOmar'), findsOneWidget);
+    expect(find.textContaining('\nServ5'), findsOneWidget);
 
     AppRouter.router.go('/login');
     await tester.pumpAndSettle();

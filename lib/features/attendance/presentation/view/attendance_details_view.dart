@@ -9,9 +9,10 @@ import '../../../../core/theming/app_colors_extension.dart';
 import '../manager/attendance_details_cubit.dart';
 import '../manager/attendance_details_state.dart';
 import 'widgets/attendance_details_components.dart';
-import 'widgets/attendance_history_widgets.dart';
+import 'widgets/attendance_formatters.dart';
+import 'widgets/attendance_history_content.dart';
 import 'widgets/attendance_today_widgets.dart';
-import 'widgets/home_bottom_navigation.dart';
+import '../../../home/presentation/view/widgets/home_bottom_navigation.dart';
 
 class AttendanceDetailsView extends StatelessWidget {
   const AttendanceDetailsView({super.key});
@@ -115,7 +116,7 @@ class AttendanceDetailsView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         AttendanceSectionTitle(
-          title: _localizedHeader(
+          title: localizedAttendanceValue(
             context,
             state.historyPage?.header.sectionTitle,
             state.historyPage?.header.sectionTitleAr,
@@ -144,26 +145,6 @@ class AttendanceDetailsView extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  String _localizedHeader(
-    BuildContext context,
-    String? value,
-    String? arabic,
-    String? english,
-    String fallback,
-  ) {
-    final String languageCode = context.locale.languageCode;
-    if (languageCode == 'ar' && arabic != null && arabic.isNotEmpty) {
-      return arabic;
-    }
-    if ((languageCode == 'en' || languageCode == 'fr') &&
-        english != null &&
-        english.isNotEmpty) {
-      return english;
-    }
-    if (value != null && value.isNotEmpty) return value;
-    return fallback;
   }
 
   void _goBack(BuildContext context) {

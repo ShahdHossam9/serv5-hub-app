@@ -16,7 +16,9 @@
   },
   "home": {
     "date": "الثلاثاء، 14 مايو 2024",
-    "greeting": "صباح الخير،\nعمر",
+    "greetingMorning": "صباح الخير،\n{name}",
+    "greetingAfternoon": "طاب يومك،\n{name}",
+    "greetingEvening": "مساء الخير،\n{name}",
     "checkIn": "تسجيل الحضور",
     "checkingIn": "جارٍ تسجيل الحضور...",
     "checkInSuccess": "تم تسجيل الحضور بنجاح.",
@@ -282,11 +284,17 @@
     "phone": "رقم الهاتف",
     "company": "الشركة",
     "address": "العنوان",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "loading": "جارٍ التحميل...",
+    "refresh": "تحديث الملف الشخصي"
   },
   "settings": {
     "english": "الإنجليزية",
     "arabic": "العربية",
+    "language": "اللغة",
+    "languageSubtitle": "اختر اللغة المستخدمة في التطبيق.",
+    "englishNative": "English",
+    "arabicNative": "العربية",
     "attendance": "إشعارات الحضور",
     "tasks": "إشعارات المهام",
     "requests": "إشعارات الطلبات",

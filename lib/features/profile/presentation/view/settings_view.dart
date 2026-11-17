@@ -5,28 +5,29 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import '../../../../core/theming/app_colors_extension.dart';
 import '../../../../core/theming/font_styles.dart';
 import '../../../../core/utils/extensions/context_extension.dart';
+import '../../../../core/widgets/pickers/app_picker_sheets.dart';
 
 Future<void> showLanguagePicker(BuildContext context) async {
-  final String? language = await showModalBottomSheet<String>(
+  final String? language = await AppPickerSheets.showOptions<String>(
     context: context,
-    builder: (BuildContext context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          for (final (String, String) option in <(String, String)>[
-            ('en', 'settings.english'),
-            ('ar', 'settings.arabic'),
-          ])
-            ListTile(
-              title: Text(option.$2.tr()),
-              trailing: context.locale.languageCode == option.$1
-                  ? const Icon(Icons.check_rounded)
-                  : null,
-              onTap: () => Navigator.pop(context, option.$1),
-            ),
-        ],
+    title: 'settings.language'.tr(),
+    subtitle: 'settings.languageSubtitle'.tr(),
+    headerIcon: Icons.language_rounded,
+    selectedValue: context.locale.languageCode,
+    options: <AppPickerOption<String>>[
+      AppPickerOption<String>(
+        value: 'en',
+        label: 'settings.english'.tr(),
+        secondaryLabel: 'settings.englishNative'.tr(),
+        icon: Icons.language_outlined,
       ),
-    ),
+      AppPickerOption<String>(
+        value: 'ar',
+        label: 'settings.arabic'.tr(),
+        secondaryLabel: 'settings.arabicNative'.tr(),
+        icon: Icons.language_outlined,
+      ),
+    ],
   );
   if (language != null && context.mounted) {
     await context.setLocale(Locale(language));
@@ -64,9 +65,7 @@ class _SettingsViewState extends State<SettingsView> {
             context,
             Icons.language_rounded,
             'settings.language',
-            trailing: context.locale.languageCode == 'ar'
-                ? 'settings.arabic'.tr()
-                : 'settings.english'.tr(),
+            trailing: _selectedLanguageLabel(context),
             onTap: _selectLanguage,
           ),
           context.gapH(22),
@@ -108,6 +107,12 @@ class _SettingsViewState extends State<SettingsView> {
       ),
     );
   }
+
+  String _selectedLanguageLabel(BuildContext context) =>
+      switch (context.locale.languageCode) {
+        'ar' => 'settings.arabic'.tr(),
+        _ => 'settings.english'.tr(),
+      };
 
   Widget _heading(BuildContext context, String text) => Padding(
     padding: EdgeInsets.only(bottom: 8.h),

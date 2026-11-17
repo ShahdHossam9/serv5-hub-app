@@ -1,4 +1,13 @@
-import '../../domain/entities/attendance_entity.dart';
+import 'package:serv5_hub/features/attendance/domain/entities/attendance_entity.dart';
+
+enum HomeGreetingPeriod { morning, afternoon, evening }
+
+HomeGreetingPeriod greetingPeriodFor(DateTime now) {
+  final int hour = now.hour;
+  if (hour >= 5 && hour < 12) return HomeGreetingPeriod.morning;
+  if (hour >= 12 && hour < 18) return HomeGreetingPeriod.afternoon;
+  return HomeGreetingPeriod.evening;
+}
 
 class HomeState {
   const HomeState({
@@ -8,7 +17,8 @@ class HomeState {
     this.checkOutTime,
     this.attendanceRecord,
     this.workingDuration = Duration.zero,
-    this.selectedNavigationIndex = 0,
+    this.userName,
+    this.greetingPeriod = HomeGreetingPeriod.morning,
   });
 
   final bool hasAttendance;
@@ -18,7 +28,8 @@ class HomeState {
   final DateTime? checkOutTime;
   final AttendanceEntity? attendanceRecord;
   final Duration workingDuration;
-  final int selectedNavigationIndex;
+  final String? userName;
+  final HomeGreetingPeriod greetingPeriod;
 
   HomeState copyWith({
     bool? hasAttendance,
@@ -30,7 +41,9 @@ class HomeState {
     AttendanceEntity? attendanceRecord,
     bool clearAttendanceRecord = false,
     Duration? workingDuration,
-    int? selectedNavigationIndex,
+    String? userName,
+    bool clearUserName = false,
+    HomeGreetingPeriod? greetingPeriod,
   }) {
     return HomeState(
       hasAttendance: hasAttendance ?? this.hasAttendance,
@@ -43,8 +56,8 @@ class HomeState {
           ? null
           : attendanceRecord ?? this.attendanceRecord,
       workingDuration: workingDuration ?? this.workingDuration,
-      selectedNavigationIndex:
-          selectedNavigationIndex ?? this.selectedNavigationIndex,
+      userName: clearUserName ? null : userName ?? this.userName,
+      greetingPeriod: greetingPeriod ?? this.greetingPeriod,
     );
   }
 
@@ -58,7 +71,8 @@ class HomeState {
           checkOutTime == other.checkOutTime &&
           attendanceRecord == other.attendanceRecord &&
           workingDuration == other.workingDuration &&
-          selectedNavigationIndex == other.selectedNavigationIndex;
+          userName == other.userName &&
+          greetingPeriod == other.greetingPeriod;
 
   @override
   int get hashCode => Object.hash(
@@ -68,6 +82,7 @@ class HomeState {
     checkOutTime,
     attendanceRecord,
     workingDuration,
-    selectedNavigationIndex,
+    userName,
+    greetingPeriod,
   );
 }

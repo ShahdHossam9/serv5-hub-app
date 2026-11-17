@@ -110,7 +110,6 @@ class RequestModel {
     this.formattedSubtitle,
     this.submittedDateAr,
     this.submittedDateEn,
-    this.submittedDateFr,
     this.reason,
     this.statusColor,
     this.statusBackground,
@@ -143,7 +142,6 @@ class RequestModel {
     submittedDate: _string(json['submitted_date']),
     submittedDateAr: _string(json['submitted_date_ar']),
     submittedDateEn: _string(json['submitted_date_en']),
-    submittedDateFr: _string(json['submitted_date_fr']),
     submittedLabel: _string(json['submitted_label']),
     formattedSubtitle: _string(json['formatted_subtitle']),
     reason: _string(json['reason']),
@@ -178,7 +176,6 @@ class RequestModel {
   final String? formattedSubtitle;
   final String? submittedDateAr;
   final String? submittedDateEn;
-  final String? submittedDateFr;
   final String? reason;
   final String? statusColor;
   final String? statusBackground;
@@ -211,7 +208,6 @@ class RequestModel {
     formattedSubtitle: formattedSubtitle,
     submittedDateAr: submittedDateAr,
     submittedDateEn: submittedDateEn,
-    submittedDateFr: submittedDateFr,
     reason: reason,
     statusColor: statusColor,
     statusBackground: statusBackground,

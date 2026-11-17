@@ -111,16 +111,13 @@ void main() {
     );
     getIt.registerSingleton<ApiService>(apiService);
     registerAuthDependencies();
+    ensureAttendanceDependencies();
     ensureHomeDependencies();
     AppRouter.router.go(AppRoutes.attendanceDetails);
 
     await tester.pumpWidget(
       EasyLocalization(
-        supportedLocales: const <Locale>[
-          Locale('ar'),
-          Locale('en'),
-          Locale('fr'),
-        ],
+        supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
         path: 'assets/translations',
         fallbackLocale: const Locale('en'),
         startLocale: const Locale('en'),

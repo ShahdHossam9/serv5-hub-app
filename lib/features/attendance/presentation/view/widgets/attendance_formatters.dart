@@ -23,3 +23,21 @@ String formatAttendanceDuration(Duration duration) => 'attendance.duration'.tr(
     'minutes': duration.inMinutes.remainder(60).toString().padLeft(2, '0'),
   },
 );
+
+String localizedAttendanceValue(
+  BuildContext context,
+  String? value,
+  String? arabic,
+  String? english,
+  String fallback,
+) {
+  final String languageCode = context.locale.languageCode;
+  if (languageCode == 'ar' && arabic != null && arabic.isNotEmpty) {
+    return arabic;
+  }
+  if (languageCode == 'en' && english != null && english.isNotEmpty) {
+    return english;
+  }
+  if (value != null && value.isNotEmpty) return value;
+  return fallback;
+}

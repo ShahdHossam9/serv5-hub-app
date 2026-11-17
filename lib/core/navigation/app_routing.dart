@@ -19,11 +19,11 @@ import 'package:serv5_hub/features/profile/presentation/view/personal_informatio
 import 'package:serv5_hub/features/profile/presentation/view/profile_view.dart';
 import 'package:serv5_hub/features/profile/presentation/view/settings_view.dart';
 import 'package:serv5_hub/features/home/presentation/view/widgets/home_bottom_navigation.dart';
-import 'package:serv5_hub/features/home/presentation/manager/attendance_details_cubit.dart';
-import 'package:serv5_hub/features/home/presentation/manager/attendance_details_state.dart';
-import 'package:serv5_hub/features/home/presentation/manager/check_in_cubit.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/attendance_details_cubit.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/attendance_details_state.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/check_in_cubit.dart';
 import 'package:serv5_hub/features/home/presentation/manager/home_cubit.dart';
-import 'package:serv5_hub/features/home/presentation/view/attendance_details_view.dart';
+import 'package:serv5_hub/features/attendance/presentation/view/attendance_details_view.dart';
 import 'package:serv5_hub/features/home/presentation/view/home_view.dart';
 import 'package:serv5_hub/features/requests/presentation/view/requests_screen.dart';
 import 'package:serv5_hub/features/tasks/presentation/view/tasks_view.dart';
@@ -341,7 +341,7 @@ abstract class AppRouter {
                   name: AppRoutes.profileName,
                   builder: (BuildContext context, GoRouterState state) =>
                       BlocProvider<AuthCubit>(
-                        create: (_) => getIt<AuthCubit>()..fetchCurrentUser(),
+                        create: (_) => getIt<AuthCubit>()..loadCurrentUser(),
                         child: const ProfileView(),
                       ),
                 ),

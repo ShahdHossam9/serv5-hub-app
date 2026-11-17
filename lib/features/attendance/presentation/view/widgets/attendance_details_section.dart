@@ -4,8 +4,8 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../../../core/theming/app_colors_extension.dart';
 import '../../../../../core/theming/font_styles.dart';
+import '../../../../home/presentation/view/widgets/home_section_heading.dart';
 import 'attendance_formatters.dart';
-import 'home_section_heading.dart';
 
 class AttendanceDetailsSection extends StatelessWidget {
   const AttendanceDetailsSection({

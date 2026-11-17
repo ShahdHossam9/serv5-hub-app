@@ -16,7 +16,9 @@
   },
   "home": {
     "date": "Tuesday, 14 May 2024",
-    "greeting": "Good morning,\nOmar",
+    "greetingMorning": "Good morning,\n{name}",
+    "greetingAfternoon": "Good afternoon,\n{name}",
+    "greetingEvening": "Good evening,\n{name}",
     "checkIn": "Check In",
     "checkingIn": "Checking in...",
     "checkInSuccess": "Check-in recorded successfully.",
@@ -282,11 +284,17 @@
     "phone": "Phone Number",
     "company": "Company",
     "address": "Address",
-    "settings": "Settings"
+    "settings": "Settings",
+    "loading": "Loading...",
+    "refresh": "Refresh profile"
   },
   "settings": {
     "english": "English",
     "arabic": "Arabic",
+    "language": "Language",
+    "languageSubtitle": "Choose the language used in the app.",
+    "englishNative": "English",
+    "arabicNative": "العربية",
     "attendance": "Attendance Notifications",
     "tasks": "Task Notifications",
     "requests": "Request Notifications",

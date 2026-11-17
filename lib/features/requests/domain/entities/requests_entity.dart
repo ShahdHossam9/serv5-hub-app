@@ -43,7 +43,6 @@ class RequestEntity {
     this.formattedSubtitle,
     this.submittedDateAr,
     this.submittedDateEn,
-    this.submittedDateFr,
     this.reason,
     this.statusColor,
     this.statusBackground,
@@ -76,7 +75,6 @@ class RequestEntity {
   final String? formattedSubtitle;
   final String? submittedDateAr;
   final String? submittedDateEn;
-  final String? submittedDateFr;
   final String? reason;
   final String? statusColor;
   final String? statusBackground;

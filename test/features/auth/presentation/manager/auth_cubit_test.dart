@@ -1,0 +1,266 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:serv5_hub/core/failure/failures.dart';
+import 'package:serv5_hub/core/network/auth_session_manager.dart';
+import 'package:serv5_hub/core/network/tocken_storage_service.dart';
+import 'package:serv5_hub/core/utils/shared_prefrences_helper.dart';
+import 'package:serv5_hub/features/auth/data/models/current_user_model.dart';
+import 'package:serv5_hub/features/auth/domain/entities/auth_result.dart';
+import 'package:serv5_hub/features/auth/domain/entities/current_user.dart';
+import 'package:serv5_hub/features/auth/domain/repo/auth_repo.dart';
+import 'package:serv5_hub/features/auth/domain/usecases/get_current_user_usecase.dart';
+import 'package:serv5_hub/features/auth/domain/usecases/logout_usecase.dart';
+import 'package:serv5_hub/features/auth/domain/usecases/request_password_reset_usecase.dart';
+import 'package:serv5_hub/features/auth/domain/usecases/reset_password_usecase.dart';
+import 'package:serv5_hub/features/auth/domain/usecases/sign_in_usecase.dart';
+import 'package:serv5_hub/features/auth/presentation/manager/auth_cubit.dart';
+import 'package:serv5_hub/features/auth/presentation/manager/auth_state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakeTokenStorage extends TokenStorageService {
+  @override
+  Future<void> saveTokens({
+    required String accessToken,
+    String? refreshToken,
+    String? accessExpiresAt,
+    String? refreshExpiresAt,
+  }) async {}
+
+  @override
+  Future<void> clearTokens() async {}
+}
+
+class _FakeAuthRepo implements AuthRepo {
+  _FakeAuthRepo({this.currentUser, this.error});
+
+  CurrentUser? currentUser;
+  Object? error;
+  int getCurrentUserCalls = 0;
+  int logoutCalls = 0;
+
+  @override
+  Future<AuthResult> signIn({
+    required String identifier,
+    required String password,
+    required bool rememberMe,
+  }) async => const AuthResult();
+
+  @override
+  Future<CurrentUser> getCurrentUser() async {
+    getCurrentUserCalls++;
+    final Object? failure = error;
+    if (failure != null) throw failure;
+    final CurrentUser? user = currentUser;
+    if (user != null) return user;
+    throw const ServerFailure('No user');
+  }
+
+  @override
+  Future<void> logout() async {
+    logoutCalls++;
+  }
+
+  @override
+  Future<void> requestPasswordReset(String identifier) async {}
+
+  @override
+  Future<void> resetPassword({
+    required String password,
+    required String confirmation,
+  }) async {}
+}
+
+CurrentUserModel _user({
+  String id = '1',
+  String email = 'ali@serv5.com',
+  String name = 'Ali Mohamed',
+  String? phone = '+966 50 000 0000',
+}) => CurrentUserModel(
+  id: id,
+  employeeId: 'EMP-1',
+  email: email,
+  name: name,
+  role: 'employee',
+  isActive: true,
+  profile: CurrentUserProfile(phone: phone, isDeviceBound: false),
+);
+
+Map<String, dynamic> _flatUserJson({
+  String id = '1',
+  String email = 'ali@serv5.com',
+  String name = 'Cached User',
+  String? phone = '+966 50 111 1111',
+}) => <String, dynamic>{
+  'id': id,
+  'name': name,
+  'email': email,
+  'role': 'employee',
+  'phone': phone,
+  'is_active': true,
+  'is_device_bound': false,
+};
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late SharedPrefsHelper prefsHelper;
+  late AuthSessionManager sessionManager;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
+    prefsHelper = SharedPrefsHelper(sharedPreferences: preferences);
+    sessionManager = AuthSessionManager(
+      tokenStorage: _FakeTokenStorage(),
+      prefsHelper: prefsHelper,
+    );
+  });
+
+  AuthCubit buildCubit(_FakeAuthRepo repo) => AuthCubit(
+    signInUseCase: SignInUseCase(repo),
+    getCurrentUserUseCase: GetCurrentUserUseCase(repo),
+    logoutUseCase: LogoutUseCase(repo),
+    sessionManager: sessionManager,
+    requestPasswordResetUseCase: RequestPasswordResetUseCase(repo),
+    resetPasswordUseCase: ResetPasswordUseCase(repo),
+  );
+
+  test('displays cached profile immediately without an API call', () async {
+    await sessionManager.updateCachedUser(
+      userJson: _flatUserJson(name: 'Cached User'),
+      userRole: 'employee',
+    );
+    final _FakeAuthRepo repo = _FakeAuthRepo();
+    final AuthCubit cubit = buildCubit(repo);
+    addTearDown(cubit.close);
+
+    final CurrentUser? user = await cubit.loadCurrentUser();
+
+    expect(repo.getCurrentUserCalls, 0);
+    expect(user?.name, 'Cached User');
+    expect(cubit.state, isA<AuthUserLoaded>());
+  });
+
+  test(
+    'fetches from the API when no cache exists and stores fresh data',
+    () async {
+      final CurrentUserModel fresh = _user(name: 'Fresh User');
+      final _FakeAuthRepo repo = _FakeAuthRepo(currentUser: fresh);
+      final AuthCubit cubit = buildCubit(repo);
+      addTearDown(cubit.close);
+
+      await cubit.loadCurrentUser();
+
+      expect(repo.getCurrentUserCalls, 1);
+      expect(cubit.state, isA<AuthUserLoaded>());
+      expect(sessionManager.cachedUserJson?['user']?['name'], 'Fresh User');
+    },
+  );
+
+  test('explicit refresh fetches fresh data and updates the cache', () async {
+    await sessionManager.updateCachedUser(
+      userJson: _flatUserJson(name: 'Old User', phone: '+100'),
+      userRole: 'employee',
+    );
+    final CurrentUserModel fresh = _user(name: 'New User', phone: '+200');
+    final _FakeAuthRepo repo = _FakeAuthRepo(currentUser: fresh);
+    final AuthCubit cubit = buildCubit(repo);
+    addTearDown(cubit.close);
+
+    await cubit.refreshCurrentUser();
+
+    expect(repo.getCurrentUserCalls, 1);
+    expect(cubit.state, isA<AuthUserLoaded>());
+    expect(sessionManager.cachedUserJson?['user']?['name'], 'New User');
+    expect(sessionManager.cachedUserJson?['profile']?['phone'], '+200');
+  });
+
+  test('API failure preserves cached profile data', () async {
+    await sessionManager.updateCachedUser(
+      userJson: _flatUserJson(name: 'Cached User'),
+      userRole: 'employee',
+    );
+    final Map<String, dynamic>? cacheBefore =
+        sessionManager.cachedUserJson == null
+        ? null
+        : Map<String, dynamic>.from(sessionManager.cachedUserJson!);
+    final _FakeAuthRepo repo = _FakeAuthRepo(
+      error: const ServerFailure('Server unavailable'),
+    );
+    final AuthCubit cubit = buildCubit(repo);
+    addTearDown(cubit.close);
+
+    final CurrentUser? user = await cubit.loadCurrentUser(forceRefresh: true);
+
+    expect(repo.getCurrentUserCalls, 1);
+    expect(user?.name, 'Cached User');
+    expect(cubit.state, isA<AuthUserFailure>());
+    expect((cubit.state as AuthUserFailure).user?.name, 'Cached User');
+    expect(sessionManager.cachedUserJson, cacheBefore);
+  });
+
+  test(
+    'successful profile update refreshes cached data and UI state',
+    () async {
+      await sessionManager.updateCachedUser(
+        userJson: _flatUserJson(name: 'Ali Mohamed'),
+        userRole: 'employee',
+      );
+      final _FakeAuthRepo repo = _FakeAuthRepo();
+      final AuthCubit cubit = buildCubit(repo);
+      addTearDown(cubit.close);
+      await cubit.loadCurrentUser();
+
+      await cubit.updateCachedPhone('+966 55 222 2222');
+
+      expect(repo.getCurrentUserCalls, 0);
+      expect(cubit.state, isA<AuthUserLoaded>());
+      expect(
+        (cubit.state as AuthUserLoaded).user.profile.phone,
+        '+966 55 222 2222',
+      );
+      expect(
+        sessionManager.cachedUserJson?['profile']?['phone'],
+        '+966 55 222 2222',
+      );
+    },
+  );
+
+  test('logout clears the cached profile', () async {
+    await sessionManager.updateCachedUser(
+      userJson: _flatUserJson(),
+      userRole: 'employee',
+    );
+    final _FakeAuthRepo repo = _FakeAuthRepo();
+    final AuthCubit cubit = buildCubit(repo);
+    addTearDown(cubit.close);
+
+    final bool loggedOut = await cubit.logout();
+
+    expect(loggedOut, isTrue);
+    expect(repo.logoutCalls, 1);
+    expect(sessionManager.cachedUserJson, isNull);
+    expect(cubit.state, isA<AuthLoggedOut>());
+  });
+
+  test(
+    'new authenticated session overwrites the previous user cache',
+    () async {
+      await sessionManager.updateCachedUser(
+        userJson: _flatUserJson(id: '1', email: 'old@serv5.com'),
+        userRole: 'employee',
+      );
+
+      await sessionManager.persistAuthenticatedSession(
+        accessToken: 'new-token',
+        userJson: _flatUserJson(
+          id: '2',
+          email: 'new@serv5.com',
+          name: 'New User',
+        ),
+      );
+
+      expect(sessionManager.cachedUserJson?['email'], 'new@serv5.com');
+      expect(prefsHelper.getUserJson(), contains('new@serv5.com'));
+    },
+  );
+}

@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serv5_hub/core/failure/failures.dart';
-import 'package:serv5_hub/features/home/domain/entities/attendance_entity.dart';
-import 'package:serv5_hub/features/home/domain/entities/branch_entity.dart';
-import 'package:serv5_hub/features/home/domain/repo/check_in_repository.dart';
-import 'package:serv5_hub/features/home/domain/usecases/check_in_usecase.dart';
-import 'package:serv5_hub/features/home/domain/usecases/check_out_usecase.dart';
-import 'package:serv5_hub/features/home/domain/usecases/get_today_attendance_usecase.dart';
-import 'package:serv5_hub/features/home/presentation/manager/check_in_cubit.dart';
-import 'package:serv5_hub/features/home/presentation/manager/check_in_state.dart';
+import 'package:serv5_hub/features/attendance/domain/entities/attendance_entity.dart';
+import 'package:serv5_hub/features/attendance/domain/entities/branch_entity.dart';
+import 'package:serv5_hub/features/attendance/domain/repo/check_in_repository.dart';
+import 'package:serv5_hub/features/attendance/domain/usecases/check_in_usecase.dart';
+import 'package:serv5_hub/features/attendance/domain/usecases/check_out_usecase.dart';
+import 'package:serv5_hub/features/attendance/domain/usecases/get_today_attendance_usecase.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/check_in_cubit.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/check_in_state.dart';
 
 void main() {
   group('CheckInCubit', () {

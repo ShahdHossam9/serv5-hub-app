@@ -39,10 +39,6 @@ class AttendanceDetailsCubit extends Cubit<AttendanceDetailsState> {
     }
   }
 
-  void selectNavigationItem(int index) {
-    emit(state.copyWith(selectedNavigationIndex: index));
-  }
-
   Future<void> loadHistory({required String languageCode}) async {
     if (_isLoadingHistory) return;
     _isLoadingHistory = true;

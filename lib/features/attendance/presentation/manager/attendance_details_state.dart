@@ -6,7 +6,6 @@ class AttendanceDetailsState {
     this.checkInTime,
     this.checkOutTime,
     this.workingDuration = Duration.zero,
-    this.selectedNavigationIndex = 0,
     this.showHistory = false,
     this.historyPage,
     this.isHistoryLoading = false,
@@ -23,7 +22,6 @@ class AttendanceDetailsState {
   final DateTime? checkInTime;
   final DateTime? checkOutTime;
   final Duration workingDuration;
-  final int selectedNavigationIndex;
   final bool showHistory;
   final AttendanceHistoryPageEntity? historyPage;
   final bool isHistoryLoading;
@@ -37,7 +35,6 @@ class AttendanceDetailsState {
 
   AttendanceDetailsState copyWith({
     Duration? workingDuration,
-    int? selectedNavigationIndex,
     bool? showHistory,
     AttendanceHistoryPageEntity? historyPage,
     bool clearHistoryPage = false,
@@ -60,8 +57,6 @@ class AttendanceDetailsState {
       checkInTime: checkInTime,
       checkOutTime: checkOutTime,
       workingDuration: workingDuration ?? this.workingDuration,
-      selectedNavigationIndex:
-          selectedNavigationIndex ?? this.selectedNavigationIndex,
       showHistory: showHistory ?? this.showHistory,
       historyPage: clearHistoryPage ? null : historyPage ?? this.historyPage,
       isHistoryLoading: isHistoryLoading ?? this.isHistoryLoading,
@@ -94,7 +89,6 @@ class AttendanceDetailsState {
           checkInTime == other.checkInTime &&
           checkOutTime == other.checkOutTime &&
           workingDuration == other.workingDuration &&
-          selectedNavigationIndex == other.selectedNavigationIndex &&
           showHistory == other.showHistory &&
           historyPage == other.historyPage &&
           isHistoryLoading == other.isHistoryLoading &&
@@ -112,7 +106,6 @@ class AttendanceDetailsState {
     checkInTime,
     checkOutTime,
     workingDuration,
-    selectedNavigationIndex,
     showHistory,
     historyPage,
     isHistoryLoading,

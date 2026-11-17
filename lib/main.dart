@@ -40,17 +40,14 @@ Future<void> main() async {
     );
   }
   registerAuthDependencies();
+  ensureAttendanceDependencies();
   ensureHomeDependencies();
   ensureRequestsDependencies();
   ensureTasksDependencies();
 
   runApp(
     EasyLocalization(
-      supportedLocales: const <Locale>[
-        Locale('ar'),
-        Locale('en'),
-        Locale('fr'),
-      ],
+      supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
       path: 'assets/translations',
       fallbackLocale: const Locale('en'),
       startLocale: const Locale('en'),

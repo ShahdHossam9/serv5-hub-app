@@ -1,11 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serv5_hub/core/failure/failures.dart';
-import 'package:serv5_hub/features/home/domain/entities/attendance_history_entity.dart';
-import 'package:serv5_hub/features/home/domain/repo/attendance_history_repository.dart';
-import 'package:serv5_hub/features/home/domain/usecases/get_attendance_history_usecase.dart';
-import 'package:serv5_hub/features/home/presentation/manager/attendance_details_cubit.dart';
-import 'package:serv5_hub/features/home/presentation/manager/attendance_details_state.dart';
+import 'package:serv5_hub/features/attendance/domain/entities/attendance_history_entity.dart';
+import 'package:serv5_hub/features/attendance/domain/repo/attendance_history_repository.dart';
+import 'package:serv5_hub/features/attendance/domain/usecases/get_attendance_history_usecase.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/attendance_details_cubit.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/attendance_details_state.dart';
 
 void main() {
   group('AttendanceDetailsCubit', () {

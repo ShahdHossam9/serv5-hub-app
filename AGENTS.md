@@ -21,7 +21,7 @@ Architecture; feature code currently lives in `lib/features/auth/` and
 flutter pub get
 flutter analyze
 flutter test
-flutter test test/features/home/presentation/manager/check_in_cubit_test.dart
+flutter test test/features/attendance/presentation/manager/check_in_cubit_test.dart
 flutter test --plain-name "restores today attendance"
 flutter run --dart-define=BASE_URL=https://hub.serv5group.com/api/v1/
 ```
@@ -106,9 +106,9 @@ flutter run --dart-define=BASE_URL=https://hub.serv5group.com/api/v1/
 - Some existing auth copy is still hardcoded; do not copy that pattern for new
   or changed text.
 - Localization is easy_localization from `assets/translations/`. Add every new
-  key to `ar.json`, `en.json`, and `fr.json`; do not hardcode user-facing
-  strings. App startup locale is `en`, while API requests default to `ar` when
-  no locale is stored.
+  key to `ar.json` and `en.json`; do not hardcode user-facing strings. App
+  startup locale is `en`, while API requests default to `ar` when no locale is
+  stored.
 
 ## Gotchas
 

@@ -40,6 +40,9 @@ class _ProfileViewState extends State<ProfileView> {
         } else if (state is AuthLogoutFailure) {
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(content: Text(state.message)));
+        } else if (state is AuthUserFailure) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
       child: ListView(
@@ -47,9 +50,7 @@ class _ProfileViewState extends State<ProfileView> {
         children: <Widget>[
           BlocBuilder<AuthCubit, AuthState>(
             builder: (BuildContext context, AuthState state) {
-              final CurrentUser? user = state is AuthUserLoaded
-                  ? state.user
-                  : null;
+              final CurrentUser? user = userFromAuthState(state);
               return Column(
                 children: <Widget>[
                   _ProfileHeader(
@@ -272,7 +273,7 @@ class _ProfileHeader extends StatelessWidget {
     final AppColorsExtension colors = context.colors;
     final String identitySummary;
     if (isLoading) {
-      identitySummary = 'Loading...';
+      identitySummary = 'profile.loading'.tr();
     } else if (user == null) {
       identitySummary = 'profile.identitySummary'.tr();
     } else {
@@ -294,7 +295,7 @@ class _ProfileHeader extends StatelessWidget {
                 radius: 38.r,
                 backgroundColor: colors.primary,
                 child: Text(
-                  _initials(user?.name ?? 'Omar Abdullah'),
+                  _initials(user?.name ?? 'Serv5'),
                   style: FontStyles.sansBold(
                     context,
                     fontSize: 20.sp,

@@ -3,6 +3,7 @@ import 'package:serv5_hub/core/network/auth_session_manager.dart';
 
 import '../../features/auth/data/datasource/auth_local_data_source.dart';
 import '../../features/auth/data/datasource/auth_remote_data_source.dart';
+import '../../features/auth/data/models/current_user_model.dart';
 import '../../features/auth/data/repo/auth_repo_impl.dart';
 import '../../features/auth/domain/repo/auth_repo.dart';
 import '../../features/auth/domain/usecases/request_password_reset_usecase.dart';
@@ -11,20 +12,20 @@ import '../../features/auth/domain/usecases/sign_in_usecase.dart';
 import '../../features/auth/domain/usecases/get_current_user_usecase.dart';
 import '../../features/auth/domain/usecases/logout_usecase.dart';
 import '../../features/auth/presentation/manager/auth_cubit.dart';
-import '../../features/home/data/datasource/check_in_remote_data_source.dart';
-import '../../features/home/data/datasource/attendance_device_service.dart';
-import '../../features/home/data/datasource/attendance_history_remote_data_source.dart';
-import '../../features/home/data/repo/check_in_repository_impl.dart';
-import '../../features/home/data/repo/attendance_history_repository_impl.dart';
-import '../../features/home/domain/repo/check_in_repository.dart';
-import '../../features/home/domain/repo/attendance_history_repository.dart';
-import '../../features/home/domain/usecases/check_in_usecase.dart';
-import '../../features/home/domain/usecases/check_out_usecase.dart';
-import '../../features/home/domain/usecases/get_attendance_history_usecase.dart';
-import '../../features/home/domain/usecases/get_today_attendance_usecase.dart';
-import '../../features/home/presentation/manager/check_in_cubit.dart';
-import '../../features/home/presentation/manager/attendance_details_cubit.dart';
-import '../../features/home/presentation/manager/attendance_details_state.dart';
+import '../../features/attendance/data/datasource/check_in_remote_data_source.dart';
+import '../../features/attendance/data/datasource/attendance_device_service.dart';
+import '../../features/attendance/data/datasource/attendance_history_remote_data_source.dart';
+import '../../features/attendance/data/repo/check_in_repository_impl.dart';
+import '../../features/attendance/data/repo/attendance_history_repository_impl.dart';
+import '../../features/attendance/domain/repo/check_in_repository.dart';
+import '../../features/attendance/domain/repo/attendance_history_repository.dart';
+import '../../features/attendance/domain/usecases/check_in_usecase.dart';
+import '../../features/attendance/domain/usecases/check_out_usecase.dart';
+import '../../features/attendance/domain/usecases/get_attendance_history_usecase.dart';
+import '../../features/attendance/domain/usecases/get_today_attendance_usecase.dart';
+import '../../features/attendance/presentation/manager/check_in_cubit.dart';
+import '../../features/attendance/presentation/manager/attendance_details_cubit.dart';
+import '../../features/attendance/presentation/manager/attendance_details_state.dart';
 import '../../features/home/presentation/manager/home_cubit.dart';
 import '../../features/requests/data/datasource/requests_remote_data_source.dart';
 import '../../features/requests/data/repo/requests_repository_impl.dart';
@@ -102,7 +103,7 @@ void registerAuthDependencies() {
   }
 }
 
-void ensureHomeDependencies() {
+void ensureAttendanceDependencies() {
   if (!getIt.isRegistered<AttendanceDeviceService>()) {
     getIt.registerLazySingleton<AttendanceDeviceService>(
       AttendanceDeviceServiceImpl.new,
@@ -159,9 +160,6 @@ void ensureHomeDependencies() {
       ),
     );
   }
-  if (!getIt.isRegistered<HomeCubit>()) {
-    getIt.registerFactory<HomeCubit>(() => HomeCubit());
-  }
   if (!getIt.isRegistered<AttendanceDetailsCubit>()) {
     getIt.registerFactoryParam<
       AttendanceDetailsCubit,
@@ -172,6 +170,23 @@ void ensureHomeDependencies() {
         initialState: initialState,
         getAttendanceHistoryUseCase: getIt<GetAttendanceHistoryUseCase>(),
       ),
+    );
+  }
+}
+
+String? _cachedHomeUserName() {
+  if (!getIt.isRegistered<AuthSessionManager>()) return null;
+  final Map<String, dynamic>? cachedJson =
+      getIt<AuthSessionManager>().cachedUserJson;
+  if (cachedJson == null) return null;
+  final String name = CurrentUserModel.fromJson(cachedJson).name.trim();
+  return name.isEmpty ? null : name;
+}
+
+void ensureHomeDependencies() {
+  if (!getIt.isRegistered<HomeCubit>()) {
+    getIt.registerFactory<HomeCubit>(
+      () => HomeCubit(userName: _cachedHomeUserName()),
     );
   }
 }

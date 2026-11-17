@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serv5_hub/features/home/data/models/attendance_summary_model.dart';
+import 'package:serv5_hub/features/attendance/data/models/attendance_summary_model.dart';
 
 void main() {
   test('restores today record from the existing summary response', () {
