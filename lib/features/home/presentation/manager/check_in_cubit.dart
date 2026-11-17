@@ -11,15 +11,12 @@ class CheckInCubit extends Cubit<CheckInState> {
   CheckInCubit(
     this._checkInUseCase,
     this._checkOutUseCase,
-    this._getTodayAttendanceUseCase, {
-    DateTime Function()? now,
-  }) : _now = now ?? DateTime.now,
-       super(const CheckInInitial());
+    this._getTodayAttendanceUseCase,
+  ) : super(const CheckInInitial());
 
   final CheckInUseCase _checkInUseCase;
   final CheckOutUseCase _checkOutUseCase;
   final GetTodayAttendanceUseCase _getTodayAttendanceUseCase;
-  final DateTime Function() _now;
 
   bool _hasLoadedAttendance = false;
   bool _isBusy = false;
@@ -32,7 +29,7 @@ class CheckInCubit extends Cubit<CheckInState> {
 
     try {
       emit(const AttendanceLoading());
-      final result = await _getTodayAttendanceUseCase(_now());
+      final result = await _getTodayAttendanceUseCase();
       if (isClosed) return;
       result.fold((Failure failure) => emit(AttendanceLoadFailure(failure)), (
         AttendanceEntity? attendance,
@@ -66,22 +63,44 @@ class CheckInCubit extends Cubit<CheckInState> {
           ? await _checkInUseCase()
           : await _checkOutUseCase();
       if (isClosed) return;
-      result.fold((Failure failure) => emit(CheckInFailure(failure, action)), (
-        AttendanceEntity attendance,
-      ) {
-        if (action == AttendanceAction.checkIn) {
-          _checkInAccepted = true;
-        } else {
-          _checkOutAccepted = true;
-        }
-        emit(CheckInSuccess(attendance, action));
-      });
+      final bool succeeded = result.fold(
+        (Failure failure) {
+          emit(CheckInFailure(failure, action));
+          return false;
+        },
+        (AttendanceEntity attendance) {
+          if (action == AttendanceAction.checkIn) {
+            _checkInAccepted = true;
+          } else {
+            _checkOutAccepted = true;
+          }
+          emit(CheckInSuccess(attendance, action));
+          return true;
+        },
+      );
+      if (succeeded) await _refreshTodayAttendance();
     } on Exception catch (exception) {
       if (!isClosed) {
         emit(CheckInFailure(ServerFailure(exception.toString()), action));
       }
     } finally {
       _isBusy = false;
+    }
+  }
+
+  Future<void> _refreshTodayAttendance() async {
+    try {
+      final result = await _getTodayAttendanceUseCase();
+      if (isClosed) return;
+      result.fold((Failure failure) {}, (AttendanceEntity? attendance) {
+        _hasLoadedAttendance = true;
+        _checkInAccepted = _checkInAccepted || attendance?.checkInTime != null;
+        _checkOutAccepted =
+            _checkOutAccepted || attendance?.checkOutTime != null;
+        emit(AttendanceLoaded(attendance));
+      });
+    } on Exception {
+      return;
     }
   }
 

@@ -52,6 +52,70 @@ void main() {
       );
     });
 
+    test('parses documented attendance fields and working card fallback', () {
+      final CheckInResponseModel response = CheckInResponseModel.fromJson(
+        <String, dynamic>{
+          'success': true,
+          'message': 'تم تسجيل الحضور بنجاح.',
+          'data': <String, dynamic>{
+            'id': 16,
+            'date': '2026-11-16',
+            'check_in': '09:07 AM',
+            'check_out': '--:--',
+            'status': 'in_progress',
+            'status_label': 'قيد التنفيذ',
+            'status_color': '#3B82F6',
+            'attendance_details': <String, dynamic>{
+              'attendance_status': 'in_progress',
+              'attendance_status_label': 'In progress',
+              'attendance_status_label_ar': 'قيد التنفيذ',
+            },
+            'working_card': <String, dynamic>{
+              'branch_info': 'Checked in at Serv5 Mansoura HQ',
+              'branch_info_ar': 'تم تسجيل الحضور في Serv5 Mansoura HQ',
+              'timer_start': '2026-11-16T09:07:00Z',
+            },
+          },
+        },
+      );
+
+      expect(response.success, isTrue);
+      expect(response.attendance?.date, DateTime.tryParse('2026-11-16'));
+      expect(
+        response.attendance?.checkInTime,
+        DateTime.parse('2026-11-16T09:07:00Z'),
+      );
+      expect(response.attendance?.checkOutTime, isNull);
+      expect(response.attendance?.status, 'in_progress');
+      expect(response.attendance?.statusLabel, 'قيد التنفيذ');
+      expect(
+        response.attendance?.branch?.name,
+        'Checked in at Serv5 Mansoura HQ',
+      );
+    });
+
+    test('keeps legacy check-in and check-out time parsing', () {
+      final CheckInResponseModel response = CheckInResponseModel.fromJson(
+        <String, dynamic>{
+          'success': true,
+          'data': <String, dynamic>{
+            'date': '2026-11-14',
+            'check_in_time': '2026-11-14T09:12:00+02:00',
+            'check_out_time': '2026-11-14T17:00:00+02:00',
+          },
+        },
+      );
+
+      expect(
+        response.attendance?.checkInTime,
+        DateTime.parse('2026-11-14T09:12:00+02:00'),
+      );
+      expect(
+        response.attendance?.checkOutTime,
+        DateTime.parse('2026-11-14T17:00:00+02:00'),
+      );
+    });
+
     test('accepts success responses with missing nullable data', () {
       final CheckInResponseModel response = CheckInResponseModel.fromJson(
         <String, dynamic>{'success': true, 'message': 'Recorded.'},

@@ -9,6 +9,7 @@ import '../../../../core/theming/app_colors_extension.dart';
 import '../manager/attendance_details_cubit.dart';
 import '../manager/attendance_details_state.dart';
 import 'widgets/attendance_details_components.dart';
+import 'widgets/attendance_history_widgets.dart';
 import 'widgets/attendance_today_widgets.dart';
 import 'widgets/home_bottom_navigation.dart';
 
@@ -21,6 +22,9 @@ class AttendanceDetailsView extends StatelessWidget {
 
     return BlocBuilder<AttendanceDetailsCubit, AttendanceDetailsState>(
       builder: (BuildContext context, AttendanceDetailsState state) {
+        final AttendanceDetailsCubit cubit = context
+            .read<AttendanceDetailsCubit>();
+        final String languageCode = context.locale.languageCode;
         return Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           body: SafeArea(
@@ -34,15 +38,16 @@ class AttendanceDetailsView extends StatelessWidget {
                   SizedBox(height: 30.h),
                   AttendanceTabs(
                     showHistory: state.showHistory,
-                    onSelected: context
-                        .read<AttendanceDetailsCubit>()
-                        .selectHistory,
+                    onSelected: (bool showHistory) => cubit.selectHistory(
+                      showHistory,
+                      languageCode: languageCode,
+                    ),
                   ),
                   SizedBox(height: 18.h),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 220),
                     child: state.showHistory
-                        ? _historyContent(context, state)
+                        ? _historyContent(context, state, cubit, languageCode)
                         : _todayContent(state),
                   ),
                 ],
@@ -99,32 +104,66 @@ class AttendanceDetailsView extends StatelessWidget {
     );
   }
 
-  Widget _historyContent(BuildContext context, AttendanceDetailsState state) {
+  Widget _historyContent(
+    BuildContext context,
+    AttendanceDetailsState state,
+    AttendanceDetailsCubit cubit,
+    String languageCode,
+  ) {
     return Column(
       key: const ValueKey<String>('attendance-history'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        AttendanceSectionTitle(title: 'attendance.pastAttendance'.tr()),
+        AttendanceSectionTitle(
+          title: _localizedHeader(
+            context,
+            state.historyPage?.header.sectionTitle,
+            state.historyPage?.header.sectionTitleAr,
+            state.historyPage?.header.sectionTitleEn,
+            'attendance.pastAttendance'.tr(),
+          ),
+        ),
         SizedBox(height: 8.h),
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 28.h),
-          decoration: BoxDecoration(
-            color: context.colors.surface,
-            border: Border.all(color: context.colors.border, width: 1.2),
-            borderRadius: BorderRadius.circular(18.r),
-          ),
-          child: Text(
-            'attendance.noHistory'.tr(),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: context.colors.textSecondary,
-              fontSize: 13.sp,
-            ),
-          ),
+        AttendanceHistoryContent(
+          state: state,
+          onRetry: () => cubit.loadHistory(languageCode: languageCode),
+          onMonthChanged: (String? month) =>
+              cubit.selectHistoryMonth(month, languageCode: languageCode),
+          onStatusChanged: (String status) =>
+              cubit.selectHistoryStatus(status, languageCode: languageCode),
+          onDateChanged: (String? date) =>
+              cubit.selectHistoryDate(date, languageCode: languageCode),
+          onRangeChanged: (String? from, String? to) =>
+              cubit.selectHistoryRange(
+                from: from,
+                to: to,
+                languageCode: languageCode,
+              ),
+          onClearFilters: () =>
+              cubit.clearHistoryFilters(languageCode: languageCode),
         ),
       ],
     );
+  }
+
+  String _localizedHeader(
+    BuildContext context,
+    String? value,
+    String? arabic,
+    String? english,
+    String fallback,
+  ) {
+    final String languageCode = context.locale.languageCode;
+    if (languageCode == 'ar' && arabic != null && arabic.isNotEmpty) {
+      return arabic;
+    }
+    if ((languageCode == 'en' || languageCode == 'fr') &&
+        english != null &&
+        english.isNotEmpty) {
+      return english;
+    }
+    if (value != null && value.isNotEmpty) return value;
+    return fallback;
   }
 
   void _goBack(BuildContext context) {

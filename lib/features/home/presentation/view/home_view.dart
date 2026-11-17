@@ -14,7 +14,6 @@ import '../manager/home_state.dart';
 import 'widgets/attendance_card.dart';
 import 'widgets/attendance_details_section.dart';
 import 'widgets/home_header.dart';
-import 'widgets/next_step_card.dart';
 import 'widgets/priorities_section.dart';
 
 class HomeView extends StatelessWidget {
@@ -103,11 +102,6 @@ class HomeView extends StatelessWidget {
                             label: Text('home.retryAttendance'.tr()),
                           ),
                         ),
-                      SizedBox(height: 12.h),
-                      NextStepCard(
-                        isCheckedIn: state.isCheckedIn,
-                        isCheckedOut: state.isCheckedOut,
-                      ),
                       SizedBox(height: 16.h),
                       AttendanceDetailsSection(
                         hasAttendance: state.hasAttendance,

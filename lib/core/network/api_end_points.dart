@@ -10,6 +10,8 @@ class ApisEndpoints {
   static const String bindDevice = 'attendance/bind-device';
   static const String checkIn = 'attendance/check-in';
   static const String checkOut = 'attendance/check-out';
+  static const String attendanceToday = 'attendance/today';
+  static const String attendanceHistory = 'attendance/history';
   static const String leaveBalances = 'leaves/balances';
   static const String leaves = 'leaves';
   static const String tasks = 'tasks';

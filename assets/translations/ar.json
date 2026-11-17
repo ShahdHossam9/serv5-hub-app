@@ -1,5 +1,6 @@
 {
   "appTitle": "Serv5 Hub",
+  "Retry": "إعادة المحاولة",
   "login": {
     "welcome": "مرحبًا بعودتك",
     "subtitle": "سجل الدخول باستخدام حساب شركتك للوصول إلى يوم عملك.",
@@ -33,10 +34,6 @@
     "workingNow": "تعمل الآن",
     "checkedInAt": "تم تسجيل الحضور في {time}",
     "liveWorkingHours": "ساعات العمل الحالية",
-    "nextStep": "الخطوة التالية",
-    "nextStepNotCheckedIn": "اضغط على تسجيل الحضور للتحقق من موقعك وبدء يوم العمل.",
-    "nextStepCheckedIn": "تم تسجيل حضورك. افتح تفاصيل الحضور لمراجعة سجل اليوم.",
-    "nextStepCheckedOut": "اكتمل حضور اليوم. يمكنك مراجعة تفاصيل وقتي الحضور والانصراف.",
     "attendanceDetails": "تفاصيل الحضور",
     "today": "اليوم",
     "schedule": "الجدول",
@@ -164,7 +161,29 @@
     "back": "رجوع",
     "am": "ص",
     "pm": "م",
-    "duration": "{hours} س {minutes} د"
+    "duration": "{hours} س {minutes} د",
+    "all": "الكل",
+    "absent": "غائب",
+    "permission": "استئذان",
+    "leave": "إجازة",
+    "weekend": "عطلة",
+    "date": "التاريخ",
+    "dateRange": "مجال التواريخ",
+    "clearFilters": "مسح الفلاتر",
+    "loadingHistory": "جارٍ تحميل سجل الحضور…",
+    "historyError": "تعذر تحميل سجل الحضور.",
+    "stats": {
+      "totalDays": "إجمالي الأيام",
+      "presentDays": "أيام الحضور",
+      "lateDays": "أيام التأخير",
+      "absentDays": "أيام الغياب",
+      "permissionDays": "أيام الاستئذان",
+      "leaveDays": "أيام الإجازات",
+      "weekendDays": "أيام العطلات",
+      "totalDelayMinutes": "دقائق التأخير",
+      "totalWorkMinutes": "دقائق العمل",
+      "totalWorkHours": "ساعات العمل"
+    }
   },
   "profile": {
     "title": "الملف الشخصي",

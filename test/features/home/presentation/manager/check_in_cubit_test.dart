@@ -22,6 +22,8 @@ void main() {
       );
       final CheckInCubit cubit = _cubit(repository);
       addTearDown(cubit.close);
+      final List<CheckInState> states = <CheckInState>[];
+      cubit.stream.listen(states.add);
 
       await cubit.loadTodayAttendance();
       expect(cubit.state, isA<AttendanceLoaded>());
@@ -34,7 +36,12 @@ void main() {
 
       completer.complete(Right<Failure, AttendanceEntity>(_attendance()));
       await request;
-      expect(cubit.state, isA<CheckInSuccess>());
+      expect(
+        states.any((CheckInState state) => state is CheckInSuccess),
+        isTrue,
+      );
+      expect(cubit.state, isA<AttendanceLoaded>());
+      expect(repository.todayCalls, 2);
 
       await cubit.checkIn();
       expect(repository.checkInCalls, 1);
@@ -59,11 +66,22 @@ void main() {
       );
       final CheckInCubit cubit = _cubit(repository);
       addTearDown(cubit.close);
+      final List<CheckInState> states = <CheckInState>[];
+      cubit.stream.listen(states.add);
 
       await cubit.loadTodayAttendance();
       await cubit.checkOut();
-      expect(cubit.state, isA<CheckInSuccess>());
-      expect((cubit.state as CheckInSuccess).action, AttendanceAction.checkOut);
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        states.any(
+          (CheckInState state) =>
+              state is CheckInSuccess &&
+              state.action == AttendanceAction.checkOut,
+        ),
+        isTrue,
+      );
+      expect(cubit.state, isA<AttendanceLoaded>());
+      expect(repository.todayCalls, 2);
 
       await cubit.checkOut();
       expect(repository.checkOutCalls, 1);
@@ -108,7 +126,7 @@ void main() {
       await cubit.checkIn();
 
       expect(calls, 2);
-      expect(cubit.state, isA<CheckInSuccess>());
+      expect(cubit.state, isA<AttendanceLoaded>());
     });
 
     test('releases busy and allows retry after check-out throws', () async {
@@ -141,7 +159,7 @@ void main() {
       await cubit.checkOut();
 
       expect(calls, 2);
-      expect(cubit.state, isA<CheckInSuccess>());
+      expect(cubit.state, isA<AttendanceLoaded>());
     });
 
     test(
@@ -149,7 +167,7 @@ void main() {
       () async {
         int loadCalls = 0;
         final _FakeCheckInRepository repository = _FakeCheckInRepository(
-          getTodayAttendance: (_) async {
+          getTodayAttendance: () async {
             loadCalls++;
             if (loadCalls == 1) throw Exception('Attendance load failed.');
             return const Right<Failure, AttendanceEntity?>(null);
@@ -194,7 +212,6 @@ CheckInCubit _cubit(_FakeCheckInRepository repository) => CheckInCubit(
   CheckInUseCase(repository),
   CheckOutUseCase(repository),
   GetTodayAttendanceUseCase(repository),
-  now: () => DateTime(2026, 11, 15, 12),
 );
 
 class _FakeCheckInRepository implements CheckInRepository {
@@ -208,10 +225,11 @@ class _FakeCheckInRepository implements CheckInRepository {
   final AttendanceEntity? todayAttendance;
   final Future<Either<Failure, AttendanceEntity>> Function()? _checkIn;
   final Future<Either<Failure, AttendanceEntity>> Function()? _checkOut;
-  final Future<Either<Failure, AttendanceEntity?>> Function(DateTime date)?
+  final Future<Either<Failure, AttendanceEntity?>> Function()?
   _getTodayAttendance;
   int checkInCalls = 0;
   int checkOutCalls = 0;
+  int todayCalls = 0;
 
   @override
   Future<Either<Failure, AttendanceEntity>> checkIn() {
@@ -232,9 +250,10 @@ class _FakeCheckInRepository implements CheckInRepository {
   }
 
   @override
-  Future<Either<Failure, AttendanceEntity?>> getTodayAttendance(DateTime date) {
+  Future<Either<Failure, AttendanceEntity?>> getTodayAttendance() {
+    todayCalls++;
     final getTodayAttendance = _getTodayAttendance;
-    if (getTodayAttendance != null) return getTodayAttendance(date);
+    if (getTodayAttendance != null) return getTodayAttendance();
     return Future<Either<Failure, AttendanceEntity?>>.value(
       Right<Failure, AttendanceEntity?>(todayAttendance),
     );

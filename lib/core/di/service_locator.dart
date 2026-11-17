@@ -13,10 +13,14 @@ import '../../features/auth/domain/usecases/logout_usecase.dart';
 import '../../features/auth/presentation/manager/auth_cubit.dart';
 import '../../features/home/data/datasource/check_in_remote_data_source.dart';
 import '../../features/home/data/datasource/attendance_device_service.dart';
+import '../../features/home/data/datasource/attendance_history_remote_data_source.dart';
 import '../../features/home/data/repo/check_in_repository_impl.dart';
+import '../../features/home/data/repo/attendance_history_repository_impl.dart';
 import '../../features/home/domain/repo/check_in_repository.dart';
+import '../../features/home/domain/repo/attendance_history_repository.dart';
 import '../../features/home/domain/usecases/check_in_usecase.dart';
 import '../../features/home/domain/usecases/check_out_usecase.dart';
+import '../../features/home/domain/usecases/get_attendance_history_usecase.dart';
 import '../../features/home/domain/usecases/get_today_attendance_usecase.dart';
 import '../../features/home/presentation/manager/check_in_cubit.dart';
 import '../../features/home/presentation/manager/attendance_details_cubit.dart';
@@ -121,6 +125,23 @@ void ensureHomeDependencies() {
       () => GetTodayAttendanceUseCase(getIt<CheckInRepository>()),
     );
   }
+  if (!getIt.isRegistered<AttendanceHistoryRemoteDataSource>()) {
+    getIt.registerLazySingleton<AttendanceHistoryRemoteDataSource>(
+      () => AttendanceHistoryRemoteDataSourceImpl(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<AttendanceHistoryRepository>()) {
+    getIt.registerLazySingleton<AttendanceHistoryRepository>(
+      () => AttendanceHistoryRepositoryImpl(
+        getIt<AttendanceHistoryRemoteDataSource>(),
+      ),
+    );
+  }
+  if (!getIt.isRegistered<GetAttendanceHistoryUseCase>()) {
+    getIt.registerLazySingleton<GetAttendanceHistoryUseCase>(
+      () => GetAttendanceHistoryUseCase(getIt<AttendanceHistoryRepository>()),
+    );
+  }
   if (!getIt.isRegistered<CheckInCubit>()) {
     getIt.registerFactory<CheckInCubit>(
       () => CheckInCubit(
@@ -139,8 +160,10 @@ void ensureHomeDependencies() {
       AttendanceDetailsState,
       void
     >(
-      (AttendanceDetailsState initialState, _) =>
-          AttendanceDetailsCubit(initialState: initialState),
+      (AttendanceDetailsState initialState, _) => AttendanceDetailsCubit(
+        initialState: initialState,
+        getAttendanceHistoryUseCase: getIt<GetAttendanceHistoryUseCase>(),
+      ),
     );
   }
 }

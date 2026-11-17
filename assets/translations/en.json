@@ -1,5 +1,6 @@
 {
   "appTitle": "Serv5 Hub",
+  "Retry": "Retry",
   "login": {
     "welcome": "Welcome back",
     "subtitle": "Sign in with your company account to access your\nworkday.",
@@ -33,10 +34,6 @@
     "workingNow": "Working now",
     "checkedInAt": "Checked in at {time}",
     "liveWorkingHours": "Live working hours",
-    "nextStep": "Next step",
-    "nextStepNotCheckedIn": "Tap Check In to verify your location and start your workday.",
-    "nextStepCheckedIn": "Your attendance is recorded. Open attendance details to review today's record.",
-    "nextStepCheckedOut": "Today's attendance is complete. Review the recorded check-in and check-out details.",
     "attendanceDetails": "Attendance details",
     "today": "Today",
     "schedule": "Schedule",
@@ -164,7 +161,29 @@
     "back": "Back",
     "am": "AM",
     "pm": "PM",
-    "duration": "{hours}h {minutes}m"
+    "duration": "{hours}h {minutes}m",
+    "all": "All",
+    "absent": "Absent",
+    "permission": "Permission",
+    "leave": "Leave",
+    "weekend": "Weekend",
+    "date": "Date",
+    "dateRange": "Date range",
+    "clearFilters": "Clear filters",
+    "loadingHistory": "Loading attendance history…",
+    "historyError": "Unable to load attendance history.",
+    "stats": {
+      "totalDays": "Total days",
+      "presentDays": "Present",
+      "lateDays": "Late",
+      "absentDays": "Absent",
+      "permissionDays": "Permission",
+      "leaveDays": "Leave",
+      "weekendDays": "Weekend",
+      "totalDelayMinutes": "Delay minutes",
+      "totalWorkMinutes": "Work minutes",
+      "totalWorkHours": "Work hours"
+    }
   },
   "profile": {
     "title": "Profile",

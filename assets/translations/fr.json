@@ -1,5 +1,6 @@
 {
   "appTitle": "Serv5 Hub",
+  "Retry": "Réessayer",
   "login": {
     "welcome": "Bon retour",
     "subtitle": "Connectez-vous avec votre compte professionnel pour accéder à votre journée.",
@@ -33,10 +34,6 @@
     "workingNow": "Au travail",
     "checkedInAt": "Arrivée enregistrée à {time}",
     "liveWorkingHours": "Heures de travail en cours",
-    "nextStep": "Étape suivante",
-    "nextStepNotCheckedIn": "Appuyez sur Arrivée pour vérifier votre emplacement et commencer votre journée.",
-    "nextStepCheckedIn": "Votre présence est enregistrée. Ouvrez les détails pour consulter le registre du jour.",
-    "nextStepCheckedOut": "La présence du jour est complète. Consultez les heures d’arrivée et de départ enregistrées.",
     "attendanceDetails": "Détails de présence",
     "today": "Aujourd’hui",
     "schedule": "Horaire",
@@ -164,7 +161,29 @@
     "back": "Retour",
     "am": "AM",
     "pm": "PM",
-    "duration": "{hours} h {minutes} min"
+    "duration": "{hours} h {minutes} min",
+    "all": "Tous",
+    "absent": "Absent",
+    "permission": "Autorisation",
+    "leave": "Congé",
+    "weekend": "Week-end",
+    "date": "Date",
+    "dateRange": "Plage de dates",
+    "clearFilters": "Effacer les filtres",
+    "loadingHistory": "Chargement de l’historique de présence…",
+    "historyError": "Impossible de charger l’historique de présence.",
+    "stats": {
+      "totalDays": "Jours au total",
+      "presentDays": "Présents",
+      "lateDays": "Retards",
+      "absentDays": "Absents",
+      "permissionDays": "Autorisations",
+      "leaveDays": "Congés",
+      "weekendDays": "Week-ends",
+      "totalDelayMinutes": "Minutes de retard",
+      "totalWorkMinutes": "Minutes travaillées",
+      "totalWorkHours": "Heures travaillées"
+    }
   },
   "profile": {
     "title": "Profil",

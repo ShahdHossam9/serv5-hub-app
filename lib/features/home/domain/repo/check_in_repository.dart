@@ -6,5 +6,5 @@ import '../entities/attendance_entity.dart';
 abstract class CheckInRepository {
   Future<Either<Failure, AttendanceEntity>> checkIn();
   Future<Either<Failure, AttendanceEntity>> checkOut();
-  Future<Either<Failure, AttendanceEntity?>> getTodayAttendance(DateTime date);
+  Future<Either<Failure, AttendanceEntity?>> getTodayAttendance();
 }

@@ -5,12 +5,11 @@ import '../../domain/entities/attendance_entity.dart';
 import 'attendance_device_service.dart';
 import '../models/check_in_request_model.dart';
 import '../models/check_in_response_model.dart';
-import '../models/attendance_summary_model.dart';
 
 abstract class CheckInRemoteDataSource {
   Future<AttendanceEntity> checkIn();
   Future<AttendanceEntity> checkOut();
-  Future<AttendanceEntity?> getTodayAttendance(DateTime date);
+  Future<AttendanceEntity?> getTodayAttendance();
 }
 
 class CheckInRemoteDataSourceImpl implements CheckInRemoteDataSource {
@@ -70,41 +69,28 @@ class CheckInRemoteDataSourceImpl implements CheckInRemoteDataSource {
   }
 
   @override
-  Future<AttendanceEntity?> getTodayAttendance(DateTime date) async {
-    final String dateString =
-        '${date.year.toString().padLeft(4, '0')}-'
-        '${date.month.toString().padLeft(2, '0')}-'
-        '${date.day.toString().padLeft(2, '0')}';
+  Future<AttendanceEntity?> getTodayAttendance() async {
     final result = await _apiService.get(
-      urlEndPoint: ApisEndpoints.attendanceSummary,
-      queryParameters: <String, dynamic>{
-        'start_date': dateString,
-        'end_date': dateString,
-      },
+      urlEndPoint: ApisEndpoints.attendanceToday,
     );
 
     return result.fold((Failure failure) => throw failure, (dynamic response) {
       if (response is! Map) {
-        throw const ServerFailure('Invalid attendance summary response.');
+        throw const ServerFailure('Invalid attendance response.');
       }
-      final Map<String, dynamic> json = Map<String, dynamic>.from(response);
-      if (json['success'] == false) {
-        final dynamic message = json['message'];
+
+      final CheckInResponseModel model = CheckInResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
+      );
+      if (model.success != true) {
         throw ServerFailure(
-          message is String && message.trim().isNotEmpty
-              ? message
+          model.message?.trim().isNotEmpty == true
+              ? model.message!
               : 'Unable to load today attendance.',
         );
       }
-      if (json['success'] != true) {
-        throw const ServerFailure('Invalid attendance summary response.');
-      }
-      return AttendanceSummaryModel.fromJson(
-        json,
-        date: date,
-      ).todayAttendance?.toEntity(
-        message: json['message'] is String ? json['message'] as String : null,
-      );
+
+      return model.attendance?.toEntity(message: model.message);
     });
   }
 }

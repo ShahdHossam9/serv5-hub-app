@@ -9,7 +9,7 @@ class GetTodayAttendanceUseCase {
 
   final CheckInRepository _repository;
 
-  Future<Either<Failure, AttendanceEntity?>> call(DateTime date) {
-    return _repository.getTodayAttendance(date);
+  Future<Either<Failure, AttendanceEntity?>> call() {
+    return _repository.getTodayAttendance();
   }
 }

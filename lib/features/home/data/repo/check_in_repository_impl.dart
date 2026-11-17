@@ -55,20 +55,16 @@ class CheckInRepositoryImpl implements CheckInRepository {
   }
 
   @override
-  Future<Either<Failure, AttendanceEntity?>> getTodayAttendance(
-    DateTime date,
-  ) async {
+  Future<Either<Failure, AttendanceEntity?>> getTodayAttendance() async {
     try {
       return Right<Failure, AttendanceEntity?>(
-        await _remoteDataSource.getTodayAttendance(date),
+        await _remoteDataSource.getTodayAttendance(),
       );
     } on Failure catch (failure) {
       return Left<Failure, AttendanceEntity?>(failure);
     } on FormatException catch (exception) {
       return Left<Failure, AttendanceEntity?>(
-        ServerFailure(
-          'Invalid attendance summary response: ${exception.message}',
-        ),
+        ServerFailure('Invalid attendance response: ${exception.message}'),
       );
     } on TypeError catch (error) {
       return Left<Failure, AttendanceEntity?>(ServerFailure(error.toString()));
