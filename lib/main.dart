@@ -42,6 +42,7 @@ Future<void> main() async {
   registerAuthDependencies();
   ensureHomeDependencies();
   ensureRequestsDependencies();
+  ensureTasksDependencies();
 
   runApp(
     EasyLocalization(
