@@ -58,8 +58,8 @@ class _ProfileViewState extends State<ProfileView> {
                     isLoading: state is AuthUserLoading,
                     onEditPicture: _showPictureMessage,
                   ),
-                  context.gapH(16),
-                  _ProfileDetails(user: user),
+                  // context.gapH(16),
+                  // _ProfileDetails(user: user),
                 ],
               );
             },
@@ -185,77 +185,77 @@ class _ProfileViewState extends State<ProfileView> {
   );
 }
 
-class _ProfileDetails extends StatelessWidget {
-  const _ProfileDetails({required this.user});
+// class _ProfileDetails extends StatelessWidget {
+//   const _ProfileDetails({required this.user});
 
-  final CurrentUser? user;
+//   final CurrentUser? user;
 
-  @override
-  Widget build(BuildContext context) {
-    final CurrentUserProfile? profile = user?.profile;
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        border: Border.all(color: context.colors.border),
-        borderRadius: BorderRadius.circular(18.r),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: Column(
-          children: <Widget>[
-            _value(
-              context,
-              'profile.phone',
-              profile?.phone,
-              Icons.phone_outlined,
-            ),
-            Divider(height: 1.h),
-            _value(
-              context,
-              'profile.company',
-              profile?.company?.name,
-              Icons.business_outlined,
-            ),
-            Divider(height: 1.h),
-            _value(
-              context,
-              'profile.branch',
-              profile?.branch?.name,
-              Icons.location_on_outlined,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+//   @override
+//   Widget build(BuildContext context) {
+//     final CurrentUserProfile? profile = user?.profile;
+//     return Container(
+//       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+//       decoration: BoxDecoration(
+//         color: context.colors.surface,
+//         border: Border.all(color: context.colors.border),
+//         borderRadius: BorderRadius.circular(18.r),
+//       ),
+//       child: Material(
+//         color: Colors.transparent,
+//         child: Column(
+//           children: <Widget>[
+//             _value(
+//               context,
+//               'profile.phone',
+//               profile?.phone,
+//               Icons.phone_outlined,
+//             ),
+//             Divider(height: 1.h),
+//             _value(
+//               context,
+//               'profile.company',
+//               profile?.company?.name,
+//               Icons.business_outlined,
+//             ),
+//             Divider(height: 1.h),
+//             _value(
+//               context,
+//               'profile.branch',
+//               profile?.branch?.name,
+//               Icons.location_on_outlined,
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
 
-  Widget _value(
-    BuildContext context,
-    String label,
-    String? value,
-    IconData icon,
-  ) => ListTile(
-    contentPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-    leading: Container(
-      width: 38.r,
-      height: 38.r,
-      decoration: BoxDecoration(
-        color: context.colors.primary.withValues(alpha: .1),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(icon, color: context.colors.primary, size: 19.r),
-    ),
-    title: Text(label.tr(), style: FontStyles.caption(context)),
-    subtitle: Padding(
-      padding: EdgeInsets.only(top: 3.h),
-      child: Text(
-        value?.trim().isNotEmpty == true ? value! : '-',
-        style: FontStyles.cardTitle(context),
-      ),
-    ),
-  );
-}
+//   Widget _value(
+//     BuildContext context,
+//     String label,
+//     String? value,
+//     IconData icon,
+//   ) => ListTile(
+//     contentPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+//     leading: Container(
+//       width: 38.r,
+//       height: 38.r,
+//       decoration: BoxDecoration(
+//         color: context.colors.primary.withValues(alpha: .1),
+//         shape: BoxShape.circle,
+//       ),
+//       child: Icon(icon, color: context.colors.primary, size: 19.r),
+//     ),
+//     title: Text(label.tr(), style: FontStyles.caption(context)),
+//     subtitle: Padding(
+//       padding: EdgeInsets.only(top: 3.h),
+//       child: Text(
+//         value?.trim().isNotEmpty == true ? value! : '-',
+//         style: FontStyles.cardTitle(context),
+//       ),
+//     ),
+//   );
+// }
 
 class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({
