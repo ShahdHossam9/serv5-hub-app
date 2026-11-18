@@ -331,6 +331,7 @@
     "generalTitle": "Company announcement",
     "generalDescription": "The updated workplace guide is now available.",
     "attendanceReminderTitle": "Attendance reminder",
-    "attendanceReminderDescription": "Remember to check in when you arrive at the branch."
+    "attendanceReminderDescription": "Remember to check in when you arrive at the branch.",
+    "details": "Details"
   }
 }
