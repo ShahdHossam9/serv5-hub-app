@@ -37,7 +37,7 @@ class CustomButton extends StatelessWidget {
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor ?? context.customColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: context.customColors.onPrimary,
           elevation: 0,
           shadowColor: (backgroundColor ?? context.customColors.primary)
               .withValues(alpha: 0.3),
@@ -47,7 +47,7 @@ class CustomButton extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
         ),
         child: isLoading
-            ? const ButtonLoadingIndicator(color: Colors.white)
+            ? ButtonLoadingIndicator(color: context.customColors.onPrimary)
             : FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
@@ -55,7 +55,7 @@ class CustomButton extends StatelessWidget {
                   style:
                       textStyle ??
                       context.textTheme.titleMedium?.copyWith(
-                        color: Colors.white,
+                        color: context.customColors.onPrimary,
                         fontWeight: FontWeight.bold,
                         fontSize: 16.sp,
                       ),

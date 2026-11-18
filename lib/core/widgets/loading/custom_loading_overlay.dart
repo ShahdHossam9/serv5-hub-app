@@ -21,7 +21,7 @@ class CustomLoadingOverlay extends StatelessWidget {
           BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
             child: Container(
-              color: Colors.black.withValues(alpha: 0.3),
+              color: context.customColors.scrim.withValues(alpha: 0.3),
               child: Center(
                 child: CircularProgressIndicator(
                   color: context.customColors.primary,

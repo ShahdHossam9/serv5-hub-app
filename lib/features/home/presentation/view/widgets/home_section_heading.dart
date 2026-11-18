@@ -22,7 +22,7 @@ class HomeSectionHeading extends StatelessWidget {
             style: FontStyles.sansBold(
               context,
               fontSize: 18.sp,
-              color: colors.brandNavy,
+              color: colors.onBackground,
             ),
           ),
         ),

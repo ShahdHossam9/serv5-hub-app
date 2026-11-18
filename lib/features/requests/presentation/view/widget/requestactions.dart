@@ -76,7 +76,7 @@ class _RequestActionsState extends State<RequestActions> {
                       Icons.add_rounded,
                       size: 18.r,
                       color: _selectedIndex == 0
-                          ? Colors.white
+                          ? colors.onPrimary
                           : colors.textPrimary,
                     ),
                     SizedBox(width: 5.w),
@@ -89,7 +89,7 @@ class _RequestActionsState extends State<RequestActions> {
                           context,
                           fontSize: 14.sp,
                           color: _selectedIndex == 0
-                              ? Colors.white
+                              ? colors.onPrimary
                               : colors.textPrimary,
                         ),
                       ),
@@ -126,7 +126,7 @@ class _RequestActionsState extends State<RequestActions> {
                       Icons.add_rounded,
                       size: 18.r,
                       color: _selectedIndex == 1
-                          ? Colors.white
+                          ? colors.onPrimary
                           : colors.textPrimary,
                     ),
                     SizedBox(width: 5.w),
@@ -139,7 +139,7 @@ class _RequestActionsState extends State<RequestActions> {
                           context,
                           fontSize: 14.sp,
                           color: _selectedIndex == 1
-                              ? Colors.white
+                              ? colors.onPrimary
                               : colors.textPrimary,
                         ),
                       ),

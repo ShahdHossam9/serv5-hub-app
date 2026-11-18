@@ -13,7 +13,7 @@ export 'app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await ScreenOrientationService.instance.lockPortrait();
+  await ScreenOrientationService.instance.lockPortrait(isDarkMode: true);
   await EasyLocalization.ensureInitialized();
   final SharedPreferences preferences = await SharedPreferences.getInstance();
   final SharedPrefsHelper prefsHelper = SharedPrefsHelper(
@@ -40,6 +40,7 @@ Future<void> main() async {
     );
   }
   registerAuthDependencies();
+  ensureThemeDependencies(prefs: prefsHelper);
   ensureAttendanceDependencies();
   ensureHomeDependencies();
   ensureRequestsDependencies();

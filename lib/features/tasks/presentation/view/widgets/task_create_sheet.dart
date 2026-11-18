@@ -82,7 +82,7 @@ class _TaskCreateSheetState extends State<TaskCreateSheet> {
                   style: FontStyles.sansBold(
                     context,
                     fontSize: 20.sp,
-                    color: colors.brandNavy,
+                    color: colors.onBackground,
                   ),
                 ),
                 SizedBox(height: 16.h),

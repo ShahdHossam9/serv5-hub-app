@@ -85,7 +85,7 @@ class AttendanceTodaySummary extends StatelessWidget {
               style: FontStyles.sansBold(
                 context,
                 fontSize: 42.sp,
-                color: colors.brandNavy,
+                color: colors.onBackground,
                 height: 1,
                 letterSpacing: -1.5,
               ),
@@ -273,7 +273,7 @@ class _TimelineEvent extends StatelessWidget {
                   style: FontStyles.sansBold(
                     context,
                     fontSize: 14.sp,
-                    color: colors.brandNavy,
+                    color: colors.onBackground,
                   ),
                 ),
                 SizedBox(height: 4.h),

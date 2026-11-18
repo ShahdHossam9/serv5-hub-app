@@ -88,7 +88,7 @@ class LoginRequiredDialog {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.colors.lapis,
-                  foregroundColor: Colors.white,
+                  foregroundColor: context.colors.onPrimary,
                   elevation: 0,
                   padding: EdgeInsets.symmetric(
                     horizontal: 18.w,

@@ -21,7 +21,7 @@ class RequestsHeader extends StatelessWidget {
             style: FontStyles.sansBold(
               context,
               fontSize: 19.sp,
-              color: colors.brandNavy,
+              color: colors.onBackground,
             ),
           ),
         ),

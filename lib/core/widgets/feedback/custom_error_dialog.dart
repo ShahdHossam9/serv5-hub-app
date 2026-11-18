@@ -19,7 +19,7 @@ class CustomErrorDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-      backgroundColor: context.customColors.surface,
+      backgroundColor: context.customColors.surfaceElevated,
       contentPadding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 10.h),
       content: Column(
         mainAxisSize: MainAxisSize.min,

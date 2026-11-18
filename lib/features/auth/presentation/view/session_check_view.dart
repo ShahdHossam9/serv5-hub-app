@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:serv5_hub/core/di/service_locator.dart';
 import 'package:serv5_hub/core/navigation/app_routes.dart';
 import 'package:serv5_hub/core/network/auth_session_manager.dart';
+import 'package:serv5_hub/core/theming/app_colors_extension.dart';
 import 'package:serv5_hub/core/theming/font_styles.dart';
 
 import 'widgets/auth_brand.dart';
@@ -60,7 +61,7 @@ class _SessionCheckViewState extends State<SessionCheckView> {
                   style: FontStyles.sansBold(
                     context,
                     fontSize: 18.sp,
-                    color: AppColors.brandNavy,
+                    color: context.colors.onBackground,
                   ),
                 ),
                 SizedBox(height: 10.h),
@@ -70,7 +71,7 @@ class _SessionCheckViewState extends State<SessionCheckView> {
                   style: FontStyles.sansRegular(
                     context,
                     fontSize: 13.sp,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                 ),
                 SizedBox(height: 32.h),
@@ -80,7 +81,7 @@ class _SessionCheckViewState extends State<SessionCheckView> {
                   style: FontStyles.sansRegular(
                     context,
                     fontSize: 11.sp,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                 ),
               ],

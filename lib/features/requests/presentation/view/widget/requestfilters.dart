@@ -94,7 +94,7 @@
 //                     style: FontStyles.sansSemiBold(
 //                       context,
 //                       fontSize: 12.sp,
-//                       color: isSelected ? Colors.white : colors.textSecondary,
+//                       color: isSelected ? colors.onPrimary : colors.textSecondary,
 //                     ),
 //                   ),
 //                 ),
@@ -218,7 +218,9 @@ class _FilterOptions extends StatelessWidget {
                     style: FontStyles.sansSemiBold(
                       context,
                       fontSize: 12.sp,
-                      color: isSelected ? Colors.white : colors.textSecondary,
+                      color: isSelected
+                          ? colors.onPrimary
+                          : colors.textSecondary,
                     ),
                   ),
                 ),

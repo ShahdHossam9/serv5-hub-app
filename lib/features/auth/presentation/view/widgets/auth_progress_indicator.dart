@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:serv5_hub/core/theming/font_styles.dart';
+import 'package:serv5_hub/core/theming/app_colors_extension.dart';
 
 class AuthProgressIndicator extends StatelessWidget {
   const AuthProgressIndicator({super.key});
@@ -12,8 +12,8 @@ class AuthProgressIndicator extends StatelessWidget {
       height: 26.w,
       child: CircularProgressIndicator(
         strokeWidth: 3.r,
-        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
-        backgroundColor: const Color(0xFFDCE7F8),
+        valueColor: AlwaysStoppedAnimation<Color>(context.colors.primary),
+        backgroundColor: context.colors.progressTrack,
       ),
     );
   }

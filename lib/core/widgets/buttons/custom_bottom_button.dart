@@ -36,7 +36,9 @@ class CustomBottomButton extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
             ),
             child: isLoading
-                ? const CircularProgressIndicator(color: Colors.white)
+                ? CircularProgressIndicator(
+                    color: context.customColors.onPrimary,
+                  )
                 : Text(text),
           ),
         ),

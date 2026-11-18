@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:serv5_hub/core/theming/app_colors_extension.dart';
 import 'package:serv5_hub/core/theming/font_styles.dart';
 
 class AuthLabel extends StatelessWidget {
@@ -14,7 +15,7 @@ class AuthLabel extends StatelessWidget {
       style: FontStyles.sansBold(
         context,
         fontSize: 11.sp,
-        color: AppColors.textSecondary,
+        color: context.colors.textSecondary,
       ),
     );
   }
@@ -38,7 +39,7 @@ class AuthTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final OutlineInputBorder border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(12.r),
-      borderSide: const BorderSide(color: AppColors.border),
+      borderSide: BorderSide(color: context.colors.border),
     );
     return TextField(
       controller: controller,
@@ -46,14 +47,14 @@ class AuthTextField extends StatelessWidget {
       style: FontStyles.sansRegular(
         context,
         fontSize: 13.sp,
-        color: AppColors.textPrimary,
+        color: context.colors.textPrimary,
       ),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: FontStyles.sansRegular(
           context,
           fontSize: 13.sp,
-          color: AppColors.textSecondary,
+          color: context.colors.textSecondary,
         ),
         suffixIcon: onToggleVisibility == null
             ? null
@@ -64,7 +65,7 @@ class AuthTextField extends StatelessWidget {
                   style: FontStyles.sansBold(
                     context,
                     fontSize: 12.sp,
-                    color: AppColors.primary,
+                    color: context.colors.primary,
                   ),
                 ),
               ),
@@ -72,7 +73,7 @@ class AuthTextField extends StatelessWidget {
         border: border,
         enabledBorder: border,
         focusedBorder: border.copyWith(
-          borderSide: BorderSide(color: AppColors.primary, width: 1.5.r),
+          borderSide: BorderSide(color: context.colors.primary, width: 1.5.r),
         ),
       ),
     );

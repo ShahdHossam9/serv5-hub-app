@@ -135,7 +135,7 @@ class RequestsList extends StatelessWidget {
                           style: FontStyles.sansBold(
                             context,
                             fontSize: 15.sp,
-                            color: context.colors.brandNavy,
+                            color: context.colors.onBackground,
                           ),
                         ),
                         if (details.isNotEmpty) ...<Widget>[

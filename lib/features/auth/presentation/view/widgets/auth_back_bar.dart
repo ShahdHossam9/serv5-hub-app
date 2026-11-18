@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serv5_hub/core/navigation/app_routes.dart';
+import 'package:serv5_hub/core/theming/app_colors_extension.dart';
 import 'package:serv5_hub/core/theming/font_styles.dart';
 
 class AuthBackBar extends StatelessWidget {
@@ -19,12 +20,12 @@ class AuthBackBar extends StatelessWidget {
           icon: Icon(Icons.chevron_left, size: 22.r),
           label: Text(title),
           style: TextButton.styleFrom(
-            foregroundColor: AppColors.primary,
+            foregroundColor: context.colors.primary,
             padding: EdgeInsets.zero,
             textStyle: FontStyles.sansBold(
               context,
               fontSize: 12.sp,
-              color: AppColors.primary,
+              color: context.colors.primary,
             ),
           ),
         ),
@@ -35,7 +36,7 @@ class AuthBackBar extends StatelessWidget {
             style: FontStyles.sansBold(
               context,
               fontSize: 12.sp,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
             ),
           ),
       ],

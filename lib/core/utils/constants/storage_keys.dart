@@ -11,4 +11,5 @@ abstract class StorageKeys {
   static const String cachedUser = 'cached_user';
   static const String hasSelectedLanguage = 'hasSelectedLanguage';
   static const String isGuestSession = 'isGuestSession';
+  static const String themeMode = 'themeMode';
 }
