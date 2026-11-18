@@ -38,12 +38,11 @@ void main() {
     });
     expect(sentRequests.single.headers['Authorization'], 'Bearer test-token');
     expect(sentRequests.single.headers['Accept-Language'], 'en');
-    expect(page.header.selectedMonthKey, '2026-11');
-    expect(page.previousDays.single.status, 'present');
-    expect(page.statistics.totalDays, 16);
+    expect(page.records.single.status, 'present');
+    expect(page.summary.totalDays, 13);
   });
 
-  test('supports documented alternative date and range filters', () async {
+  test('supports documented month and range filters', () async {
     final List<RequestOptions> sentRequests = <RequestOptions>[];
     final ApiService apiService = await _apiService(
       onRequest: (RequestOptions options, RequestInterceptorHandler handler) {
@@ -59,20 +58,16 @@ void main() {
     );
 
     await AttendanceHistoryRemoteDataSourceImpl(apiService).getHistory(
-      month: '11',
-      year: 2026,
+      month: '2026-11',
       from: '2026-11-01',
       to: '2026-11-30',
-      date: '2026-11-11',
       languageCode: 'ar',
     );
 
     expect(sentRequests.single.queryParameters, <String, dynamic>{
-      'month': '11',
-      'year': 2026,
+      'month': '2026-11',
       'from': '2026-11-01',
       'to': '2026-11-30',
-      'date': '2026-11-11',
     });
     expect(sentRequests.single.headers['Accept-Language'], 'ar');
   });
@@ -172,24 +167,25 @@ class _TestTokenStorageService extends TokenStorageService {
 
 const Map<String, dynamic> _historyResponse = <String, dynamic>{
   'success': true,
-  'message': 'Data retrieved successfully.',
+  'message': 'Attendance history retrieved successfully.',
   'data': <String, dynamic>{
-    'header': <String, dynamic>{
-      'section_title': 'Previous days',
-      'selected_month': 'November 2026',
-      'selected_month_key': '2026-11',
+    'summary': <String, dynamic>{
+      'total_days': 13,
+      'present_days': 9,
+      'late_days': 1,
+      'absent_days': 0,
+      'permission_days': 1,
+      'leave_days': 0,
+      'weekend_days': 2,
+      'total_work_hours': 72.5,
     },
-    'available_months': <dynamic>[
+    'records': <dynamic>[
       <String, dynamic>{
-        'key': '2026-11',
-        'label': 'November 2026',
-        'label_ar': 'نوفمبر 2026',
-      },
-    ],
-    'previous_days': <dynamic>[
-      <String, dynamic>{
+        'id': 101,
+        'uuid': '4c94b7a0-bf8c-4a34-8c88-e2eb70c8fca1',
         'date': '2026-11-11',
-        'day_date_label': 'Wednesday, 11 Nov',
+        'day_name': 'الإثنين',
+        'day_date_label': 'Monday, 11 Nov',
         'time_range': '08:58 AM - 05:02 PM',
         'duration_label': '8h 04m',
         'status': 'present',
@@ -197,14 +193,7 @@ const Map<String, dynamic> _historyResponse = <String, dynamic>{
         'status_color': '#10B981',
         'status_bg': '#D1FAE5',
         'is_off': false,
-        'check_in': '08:58 AM',
-        'check_out': '05:02 PM',
       },
     ],
-    'statistics': <String, dynamic>{
-      'total_days': 16,
-      'present_days': 3,
-      'total_work_hours': 16.2,
-    },
   },
 };

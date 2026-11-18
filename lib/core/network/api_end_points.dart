@@ -15,7 +15,9 @@ class ApisEndpoints {
   static const String leaveBalances = 'leaves/balances';
   static const String leaves = 'leaves';
   static const String tasks = 'tasks';
-  static const String taskStatus = 'tasks/:task/status';
+  static String taskDetails(String taskId) => 'tasks/$taskId';
+  static String taskStatus(String taskId) => 'tasks/$taskId/status';
+  static const String attendanceAbsences = 'attendance/absences';
   static const String attendanceSummary = 'reports/my-attendance-summary';
 }
 

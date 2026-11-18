@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:serv5_hub/features/attendance/domain/entities/attendance_device_failure.dart';
+import 'package:serv5_hub/features/attendance/domain/entities/attendance_entity.dart';
 import 'package:serv5_hub/features/attendance/presentation/manager/check_in_cubit.dart';
 import 'package:serv5_hub/features/attendance/presentation/manager/check_in_state.dart';
 import 'package:serv5_hub/features/attendance/presentation/view/widgets/attendance_card.dart';
 import 'package:serv5_hub/features/attendance/presentation/view/widgets/attendance_details_section.dart';
+import 'package:serv5_hub/features/attendance/presentation/view/widgets/attendance_formatters.dart';
 
 import '../../../../core/failure/failures.dart';
 import '../../../../core/navigation/app_routes.dart';
@@ -46,6 +48,10 @@ class HomeView extends StatelessWidget {
         return BlocBuilder<HomeCubit, HomeState>(
           builder: (BuildContext context, HomeState state) {
             final attendance = state.attendanceRecord;
+            final bool canCheckOut = attendance?.canCheckOut ?? false;
+            final String? checkoutMessage = state.isCheckedIn
+                ? _checkoutMessage(attendance)
+                : null;
             final bool isLoading =
                 checkInState is AttendanceLoading ||
                 checkInState is CheckInSubmitting ||
@@ -79,7 +85,8 @@ class HomeView extends StatelessWidget {
                         isCheckedOut: state.isCheckedOut,
                         isLoading: isLoading,
                         loadingLabelKey: loadingLabelKey,
-                        canTakeAction: isReady,
+                        canTakeAction:
+                            isReady && (!state.isCheckedIn || canCheckOut),
                         workingDuration: state.workingDuration,
                         onAttendancePressed: () {
                           final CheckInCubit cubit = context
@@ -93,6 +100,7 @@ class HomeView extends StatelessWidget {
                         checkInTime: state.checkInTime,
                         checkOutTime: state.checkOutTime,
                         branchName: attendance?.branch?.name,
+                        checkoutMessage: checkoutMessage,
                       ),
                       if (checkInState is AttendanceLoadFailure)
                         Align(
@@ -156,9 +164,36 @@ class HomeView extends StatelessWidget {
     );
   }
 
+  static String? _checkoutMessage(AttendanceEntity? attendance) {
+    return switch (attendance?.checkoutReason) {
+      'not_checked_in' => 'home.checkoutReasons.notCheckedIn'.tr(),
+      'already_checked_out' => 'home.checkoutReasons.alreadyCheckedOut'.tr(),
+      'minimum_work_duration_not_completed' => _minimumDurationMessage(
+        attendance?.checkoutEligibleAt,
+      ),
+      _ => null,
+    };
+  }
+
+  static String _minimumDurationMessage(DateTime? eligibleAt) {
+    if (eligibleAt == null) {
+      return 'home.checkoutReasons.minimumDuration'.tr();
+    }
+    return 'home.checkoutReasons.minimumDurationWithTime'.tr(
+      namedArgs: <String, String>{'time': formatAttendanceTime(eligibleAt)},
+    );
+  }
+
   static String _failureMessage(Failure failure) {
     if (failure is AttendanceDeviceFailure) {
       return failure.errorMessage.tr();
+    }
+    if (failure.errorCode == 'MINIMUM_WORK_DURATION_NOT_COMPLETED') {
+      final String? eligibleAtValue =
+          failure.fieldErrors['checkout_eligible_at']?.first;
+      return _minimumDurationMessage(
+        eligibleAtValue == null ? null : DateTime.tryParse(eligibleAtValue),
+      );
     }
     return failure.errorMessage;
   }

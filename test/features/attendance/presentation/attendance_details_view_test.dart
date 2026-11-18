@@ -69,28 +69,7 @@ void main() {
                 'success': true,
                 'message': 'Attendance history.',
                 'data': <String, dynamic>{
-                  'header': <String, dynamic>{
-                    'section_title': 'Past attendance',
-                  },
-                  'available_months': <dynamic>[
-                    <String, dynamic>{
-                      'key': '2026-11',
-                      'label': 'November 2026',
-                    },
-                  ],
-                  'previous_days': <dynamic>[
-                    <String, dynamic>{
-                      'date': '2026-11-14',
-                      'day_date_label': '14 November 2026',
-                      'time_range': '08:00 - 17:00',
-                      'duration_label': '9h',
-                      'status': 'present',
-                      'status_label': 'Present',
-                      'status_color': '#1B7F5A',
-                      'status_bg': '#E8F5EF',
-                    },
-                  ],
-                  'statistics': <String, dynamic>{
+                  'summary': <String, dynamic>{
                     'total_days': 16,
                     'present_days': 14,
                     'late_days': 2,
@@ -98,10 +77,22 @@ void main() {
                     'permission_days': 0,
                     'leave_days': 1,
                     'weekend_days': 4,
-                    'total_delay_minutes': 35,
-                    'total_work_minutes': 5120,
                     'total_work_hours': 85.3,
                   },
+                  'records': <dynamic>[
+                    <String, dynamic>{
+                      'date': '2026-11-14',
+                      'day_name': 'السبت',
+                      'day_date_label': '14 November 2026',
+                      'time_range': '08:00 - 17:00',
+                      'duration_label': '9h',
+                      'status': 'present',
+                      'status_label': 'Present',
+                      'status_color': '#1B7F5A',
+                      'status_bg': '#E8F5EF',
+                      'is_off': false,
+                    },
+                  ],
                 },
               },
             ),

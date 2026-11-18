@@ -45,7 +45,11 @@ class _TasksContent extends StatelessWidget {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
-                SnackBar(content: Text('tasks.actionFailed'.tr())),
+                SnackBar(
+                  content: Text(
+                    state.errorMessage ?? 'tasks.actionFailed'.tr(),
+                  ),
+                ),
               );
           },
           builder: (BuildContext context, TasksState state) {
@@ -107,11 +111,22 @@ class _TasksContent extends StatelessWidget {
                         ),
                       ],
                     ),
+                    SizedBox(height: 16.h),
+                    _TaskSearchField(
+                      onSubmitted: context.read<TasksCubit>().setSearch,
+                    ),
                     SizedBox(height: 8.h),
                     _TaskFilters(
                       selectedFilter: state.filter,
                       taskCount: state.openCount,
                       onSelected: context.read<TasksCubit>().selectFilter,
+                    ),
+                    SizedBox(height: 8.h),
+                    _TaskPriorityFilters(
+                      selectedFilter: state.priorityFilter,
+                      onSelected: context
+                          .read<TasksCubit>()
+                          .selectPriorityFilter,
                     ),
                     SizedBox(height: 14.h),
                     if (state.visibleTasks.isEmpty)
@@ -123,6 +138,30 @@ class _TasksContent extends StatelessWidget {
                           child: TaskCard(
                             task: task,
                             onTap: () => _openTask(context, task),
+                          ),
+                        ),
+                      ),
+                    if (state.hasMore)
+                      Padding(
+                        padding: EdgeInsets.only(top: 6.h),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: TextButton(
+                            key: const ValueKey<String>('tasks-load-more'),
+                            onPressed: state.isLoadingMore
+                                ? null
+                                : () => context.read<TasksCubit>().loadTasks(
+                                    reset: false,
+                                  ),
+                            child: state.isLoadingMore
+                                ? SizedBox(
+                                    width: 18.r,
+                                    height: 18.r,
+                                    child: const CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text('tasks.loadMore'.tr()),
                           ),
                         ),
                       ),
@@ -146,14 +185,14 @@ class _TasksContent extends StatelessWidget {
 
   Future<void> _showCreateTask(BuildContext context) async {
     final TasksCubit cubit = context.read<TasksCubit>();
-    final TaskEntity? task = await showModalBottomSheet<TaskEntity>(
+    final bool? created = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.colors.surfaceElevated,
       builder: (BuildContext context) =>
           TaskCreateSheet(onCreate: cubit.createTask),
     );
-    if (!context.mounted || task == null) return;
+    if (!context.mounted || created != true) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text('tasks.taskCreated'.tr())));
@@ -276,6 +315,86 @@ class _TaskSummaryCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _TaskSearchField extends StatelessWidget {
+  const _TaskSearchField({required this.onSubmitted});
+
+  final ValueChanged<String> onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      key: const ValueKey<String>('task-search-field'),
+      onSubmitted: onSubmitted,
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: 'tasks.searchHint'.tr(),
+        prefixIcon: const Icon(Icons.search_rounded),
+      ),
+    );
+  }
+}
+
+class _TaskPriorityFilters extends StatelessWidget {
+  const _TaskPriorityFilters({
+    required this.selectedFilter,
+    required this.onSelected,
+  });
+
+  final TaskPriorityFilter selectedFilter;
+  final ValueChanged<TaskPriorityFilter> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: TaskPriorityFilter.values.map((TaskPriorityFilter filter) {
+          final bool selected = filter == selectedFilter;
+          final AppColorsExtension colors = context.colors;
+          final String label = filter == TaskPriorityFilter.all
+              ? 'tasks.priority.all'.tr()
+              : 'tasks.priority.${filter.name}'.tr();
+
+          return Padding(
+            padding: EdgeInsetsDirectional.only(end: 7.w),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                key: ValueKey<String>('task-priority-filter-${filter.name}'),
+                onTap: () => onSelected(filter),
+                borderRadius: BorderRadius.circular(14.r),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 13.w,
+                    vertical: 10.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected ? colors.aiTint : colors.surface,
+                    borderRadius: BorderRadius.circular(14.r),
+                    border: Border.all(
+                      color: selected ? colors.selectedTint : colors.border,
+                      width: selected ? 1.2 : 1,
+                    ),
+                  ),
+                  child: Text(
+                    label,
+                    style: FontStyles.sansBold(
+                      context,
+                      fontSize: 11.5.sp,
+                      color: selected ? colors.primary : colors.textSecondary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }

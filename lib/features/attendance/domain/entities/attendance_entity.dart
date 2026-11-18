@@ -18,6 +18,14 @@ class AttendanceEntity {
     this.createdAt,
     this.updatedAt,
     this.branch,
+    this.canCheckOut,
+    this.checkoutReason,
+    this.checkoutEligibleAt,
+    this.remainingSeconds,
+    this.isWorkingNow,
+    this.timerStart,
+    this.elapsedSeconds,
+    this.formattedElapsed,
   });
 
   final String? message;
@@ -35,8 +43,17 @@ class AttendanceEntity {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final BranchEntity? branch;
+  final bool? canCheckOut;
+  final String? checkoutReason;
+  final DateTime? checkoutEligibleAt;
+  final int? remainingSeconds;
+  final bool? isWorkingNow;
+  final DateTime? timerStart;
+  final int? elapsedSeconds;
+  final String? formattedElapsed;
 
-  bool get isCheckedIn => checkInTime != null && checkOutTime == null;
+  bool get isCheckedIn =>
+      isWorkingNow ?? (checkInTime != null && checkOutTime == null);
 
   bool get isComplete => checkInTime != null && checkOutTime != null;
 }

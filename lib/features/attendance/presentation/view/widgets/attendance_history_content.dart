@@ -18,7 +18,6 @@ class AttendanceHistoryContent extends StatelessWidget {
     required this.onRetry,
     required this.onMonthChanged,
     required this.onStatusChanged,
-    required this.onDateChanged,
     required this.onRangeChanged,
     required this.onClearFilters,
     super.key,
@@ -28,7 +27,6 @@ class AttendanceHistoryContent extends StatelessWidget {
   final VoidCallback onRetry;
   final ValueChanged<String?> onMonthChanged;
   final ValueChanged<String> onStatusChanged;
-  final ValueChanged<String?> onDateChanged;
   final void Function(String? from, String? to) onRangeChanged;
   final VoidCallback onClearFilters;
 
@@ -67,16 +65,14 @@ class AttendanceHistoryContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         AttendanceHistoryFilterBar(
-          page: page,
           state: state,
           onMonthChanged: onMonthChanged,
           onStatusChanged: onStatusChanged,
-          onDateChanged: onDateChanged,
           onRangeChanged: onRangeChanged,
           onClearFilters: onClearFilters,
         ),
         SizedBox(height: 14.h),
-        AttendanceHistoryStatisticsCard(statistics: page.statistics),
+        AttendanceHistoryStatisticsCard(summary: page.summary),
         SizedBox(height: 14.h),
         if (state.isHistoryLoading) ...<Widget>[
           SizedBox(height: 56.h, child: const CustomCircleProgressIndicator()),
@@ -89,13 +85,13 @@ class AttendanceHistoryContent extends StatelessWidget {
           ),
           SizedBox(height: 10.h),
         ],
-        if (page.previousDays.isEmpty)
+        if (page.records.isEmpty)
           SizedBox(
             height: 250.h,
             child: CustomEmptyWidget(title: 'attendance.noHistory'.tr()),
           )
         else
-          ...page.previousDays.asMap().entries.map(
+          ...page.records.asMap().entries.map(
             (MapEntry<int, AttendanceHistoryDayEntity> entry) => Padding(
               padding: EdgeInsets.only(bottom: 10.h),
               child: AttendanceHistoryDayCard(

@@ -9,7 +9,6 @@ import '../../../../core/theming/app_colors_extension.dart';
 import '../manager/attendance_details_cubit.dart';
 import '../manager/attendance_details_state.dart';
 import 'widgets/attendance_details_components.dart';
-import 'widgets/attendance_formatters.dart';
 import 'widgets/attendance_history_content.dart';
 import 'widgets/attendance_today_widgets.dart';
 import '../../../home/presentation/view/widgets/home_bottom_navigation.dart';
@@ -115,15 +114,7 @@ class AttendanceDetailsView extends StatelessWidget {
       key: const ValueKey<String>('attendance-history'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        AttendanceSectionTitle(
-          title: localizedAttendanceValue(
-            context,
-            state.historyPage?.header.sectionTitle,
-            state.historyPage?.header.sectionTitleAr,
-            state.historyPage?.header.sectionTitleEn,
-            'attendance.pastAttendance'.tr(),
-          ),
-        ),
+        AttendanceSectionTitle(title: 'attendance.pastAttendance'.tr()),
         SizedBox(height: 8.h),
         AttendanceHistoryContent(
           state: state,
@@ -132,8 +123,6 @@ class AttendanceDetailsView extends StatelessWidget {
               cubit.selectHistoryMonth(month, languageCode: languageCode),
           onStatusChanged: (String status) =>
               cubit.selectHistoryStatus(status, languageCode: languageCode),
-          onDateChanged: (String? date) =>
-              cubit.selectHistoryDate(date, languageCode: languageCode),
           onRangeChanged: (String? from, String? to) =>
               cubit.selectHistoryRange(
                 from: from,

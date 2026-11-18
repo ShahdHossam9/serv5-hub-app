@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:serv5_hub/core/network/api_service.dart';
 import 'package:serv5_hub/core/network/auth_session_manager.dart';
 import 'package:serv5_hub/core/theming/theme_cubit.dart';
 import 'package:serv5_hub/core/theming/theme_service.dart';
@@ -37,10 +38,11 @@ import '../../features/requests/domain/usecases/create_leave_request_usecase.dar
 import '../../features/requests/domain/usecases/create_permission_request_usecase.dart';
 import '../../features/requests/domain/usecases/get_requests_usecase.dart';
 import '../../features/requests/presentation/manager/requests_cubit.dart';
-import '../../features/tasks/data/datasource/tasks_local_data_source.dart';
+import '../../features/tasks/data/datasource/tasks_remote_data_source.dart';
 import '../../features/tasks/data/repo/tasks_repository_impl.dart';
 import '../../features/tasks/domain/repo/tasks_repository.dart';
 import '../../features/tasks/domain/usecases/create_task_usecase.dart';
+import '../../features/tasks/domain/usecases/get_task_usecase.dart';
 import '../../features/tasks/domain/usecases/get_tasks_usecase.dart';
 import '../../features/tasks/domain/usecases/update_task_usecase.dart';
 import '../../features/tasks/presentation/manager/task_details_cubit.dart';
@@ -248,19 +250,24 @@ void ensureRequestsDependencies() {
 }
 
 void ensureTasksDependencies() {
-  if (!getIt.isRegistered<TasksLocalDataSource>()) {
-    getIt.registerLazySingleton<TasksLocalDataSource>(
-      TasksLocalDataSourceImpl.new,
+  if (!getIt.isRegistered<TasksRemoteDataSource>()) {
+    getIt.registerLazySingleton<TasksRemoteDataSource>(
+      () => TasksRemoteDataSourceImpl(getIt<ApiService>()),
     );
   }
   if (!getIt.isRegistered<TasksRepository>()) {
     getIt.registerLazySingleton<TasksRepository>(
-      () => TasksRepositoryImpl(getIt<TasksLocalDataSource>()),
+      () => TasksRepositoryImpl(getIt<TasksRemoteDataSource>()),
     );
   }
   if (!getIt.isRegistered<GetTasksUseCase>()) {
     getIt.registerLazySingleton<GetTasksUseCase>(
       () => GetTasksUseCase(getIt<TasksRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<GetTaskUseCase>()) {
+    getIt.registerLazySingleton<GetTaskUseCase>(
+      () => GetTaskUseCase(getIt<TasksRepository>()),
     );
   }
   if (!getIt.isRegistered<CreateTaskUseCase>()) {
@@ -284,7 +291,7 @@ void ensureTasksDependencies() {
   if (!getIt.isRegistered<TaskDetailsCubit>()) {
     getIt.registerFactory<TaskDetailsCubit>(
       () => TaskDetailsCubit(
-        getTasksUseCase: getIt<GetTasksUseCase>(),
+        getTaskUseCase: getIt<GetTaskUseCase>(),
         updateTaskUseCase: getIt<UpdateTaskUseCase>(),
       ),
     );

@@ -18,6 +18,7 @@ class AttendanceCard extends StatefulWidget {
     this.checkInTime,
     this.checkOutTime,
     this.branchName,
+    this.checkoutMessage,
     super.key,
   });
 
@@ -31,6 +32,7 @@ class AttendanceCard extends StatefulWidget {
   final DateTime? checkInTime;
   final DateTime? checkOutTime;
   final String? branchName;
+  final String? checkoutMessage;
 
   @override
   State<AttendanceCard> createState() => _AttendanceCardState();
@@ -195,7 +197,7 @@ class _AttendanceCardState extends State<AttendanceCard> {
                           ? 'home.liveWorkingHours'
                           : widget.isCheckedOut
                           ? 'attendance.totalWorkingHours'
-                          : 'home.currentTime')
+                          : '')
                       .tr(),
                   style: FontStyles.sansRegular(
                     context,

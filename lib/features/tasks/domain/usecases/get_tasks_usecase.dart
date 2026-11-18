@@ -1,4 +1,7 @@
-import '../entities/task_entity.dart';
+import 'package:dartz/dartz.dart';
+
+import '../../../../core/failure/failures.dart';
+import '../entities/task_page_entity.dart';
 import '../repo/tasks_repository.dart';
 
 class GetTasksUseCase {
@@ -6,5 +9,19 @@ class GetTasksUseCase {
 
   final TasksRepository _repository;
 
-  Future<List<TaskEntity>> call() => _repository.getTasks();
+  Future<Either<Failure, TaskPageEntity>> call({
+    String? status,
+    String? priority,
+    String? search,
+    required int page,
+    required int perPage,
+  }) {
+    return _repository.getTasks(
+      status: status,
+      priority: priority,
+      search: search,
+      page: page,
+      perPage: perPage,
+    );
+  }
 }

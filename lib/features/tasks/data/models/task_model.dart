@@ -11,10 +11,38 @@ class TaskModel extends TaskEntity {
     required super.status,
     required super.assignedBy,
     required super.createdAt,
+    super.assignedTo,
     super.startedAt,
     super.completedAt,
     super.progress,
   });
+
+  factory TaskModel.fromJson(Map<String, dynamic> json) {
+    final DateTime? dueAt = _dateTimeValue(json['due_at']);
+    final DateTime? createdAt = _dateTimeValue(json['created_at']);
+    final String? id = _stringValue(json['id']);
+    final String? title = _stringValue(json['title']);
+
+    if (id == null || title == null || dueAt == null || createdAt == null) {
+      throw const FormatException('Invalid task response.');
+    }
+
+    return TaskModel(
+      id: id,
+      title: title,
+      description: _stringValue(json['description']) ?? '',
+      team: _stringValue(json['team']) ?? '',
+      dueAt: dueAt,
+      priority: _priorityValue(json['priority']),
+      status: _statusValue(json['status']),
+      assignedBy: _personName(json['assigned_by']) ?? '',
+      assignedTo: _personName(json['assigned_to']),
+      createdAt: createdAt,
+      startedAt: _dateTimeValue(json['started_at']),
+      completedAt: _dateTimeValue(json['completed_at']),
+      progress: _doubleValue(json['progress']) ?? 0,
+    );
+  }
 
   factory TaskModel.fromEntity(TaskEntity task) {
     return TaskModel(
@@ -26,6 +54,7 @@ class TaskModel extends TaskEntity {
       priority: task.priority,
       status: task.status,
       assignedBy: task.assignedBy,
+      assignedTo: task.assignedTo,
       createdAt: task.createdAt,
       startedAt: task.startedAt,
       completedAt: task.completedAt,
@@ -42,9 +71,47 @@ class TaskModel extends TaskEntity {
     priority: priority,
     status: status,
     assignedBy: assignedBy,
+    assignedTo: assignedTo,
     createdAt: createdAt,
     startedAt: startedAt,
     completedAt: completedAt,
     progress: progress,
   );
+}
+
+TaskPriority _priorityValue(dynamic value) {
+  return switch (_stringValue(value)) {
+    'low' => TaskPriority.low,
+    'medium' => TaskPriority.medium,
+    'high' => TaskPriority.high,
+    'urgent' => TaskPriority.urgent,
+    _ => TaskPriority.medium,
+  };
+}
+
+TaskStatus _statusValue(dynamic value) {
+  return switch (_stringValue(value)) {
+    'in_progress' => TaskStatus.inProgress,
+    'completed' => TaskStatus.completed,
+    _ => TaskStatus.pending,
+  };
+}
+
+String? _personName(dynamic value) {
+  if (value is! Map) return null;
+  return _stringValue(value['name']);
+}
+
+String? _stringValue(dynamic value) {
+  if (value is String) return value;
+  if (value is num) return value.toString();
+  return null;
+}
+
+DateTime? _dateTimeValue(dynamic value) =>
+    value is String ? DateTime.tryParse(value) : null;
+
+double? _doubleValue(dynamic value) {
+  if (value is num) return value.toDouble();
+  return value is String ? double.tryParse(value) : null;
 }

@@ -18,6 +18,8 @@ class HomeCubit extends Cubit<HomeState> {
 
   final DateTime Function() _now;
   Timer? _timer;
+  Duration _elapsedBase = Duration.zero;
+  DateTime? _elapsedCapturedAt;
 
   void recordAttendance(
     AttendanceEntity? attendance, {
@@ -36,9 +38,14 @@ class HomeCubit extends Cubit<HomeState> {
     final Duration elapsed = checkInTime == null || endedAt == null
         ? Duration.zero
         : endedAt.difference(checkInTime);
-    final Duration workingDuration = elapsed.isNegative
+    final int? elapsedSeconds = attendance?.elapsedSeconds;
+    final Duration workingDuration = elapsedSeconds != null
+        ? Duration(seconds: elapsedSeconds)
+        : elapsed.isNegative
         ? Duration.zero
         : elapsed;
+    _elapsedBase = workingDuration;
+    _elapsedCapturedAt = _now();
     _timer?.cancel();
     emit(
       state.copyWith(
@@ -53,14 +60,16 @@ class HomeCubit extends Cubit<HomeState> {
         workingDuration: workingDuration,
       ),
     );
-    if (!isCheckedIn || checkInTime == null) return;
+    if (!isCheckedIn || (checkInTime == null && elapsedSeconds == null)) return;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      final DateTime? startedAt = state.checkInTime;
-      if (startedAt == null || isClosed) return;
-      final Duration duration = _now().difference(startedAt);
+      final DateTime? capturedAt = _elapsedCapturedAt;
+      if (capturedAt == null || isClosed) return;
+      final Duration duration = _now().difference(capturedAt);
       emit(
         state.copyWith(
-          workingDuration: duration.isNegative ? Duration.zero : duration,
+          workingDuration: duration.isNegative
+              ? _elapsedBase
+              : _elapsedBase + duration,
         ),
       );
     });

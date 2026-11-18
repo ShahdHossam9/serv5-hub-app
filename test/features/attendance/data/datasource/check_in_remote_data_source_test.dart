@@ -45,6 +45,17 @@ void main() {
       expect(entity?.checkOutTime, isNull);
       expect(entity?.status, 'in_progress');
       expect(entity?.branch?.name, 'Checked in at Serv5 Mansoura HQ');
+      expect(entity?.isWorkingNow, isTrue);
+      expect(entity?.isCheckedIn, isTrue);
+      expect(entity?.elapsedSeconds, 13338);
+      expect(entity?.formattedElapsed, '03:42:18');
+      expect(entity?.canCheckOut, isFalse);
+      expect(entity?.checkoutReason, 'minimum_work_duration_not_completed');
+      expect(
+        entity?.checkoutEligibleAt,
+        DateTime.parse('2026-11-16T17:07:00Z'),
+      );
+      expect(entity?.remainingSeconds, 15462);
     },
   );
 
@@ -79,7 +90,7 @@ void main() {
     });
   });
 
-  test('posts the existing check-out payload unchanged', () async {
+  test('posts the documented check-out payload only', () async {
     final List<RequestOptions> sentRequests = <RequestOptions>[];
     final ApiService apiService = await _apiService(
       onRequest: (RequestOptions options, RequestInterceptorHandler handler) {
@@ -105,8 +116,6 @@ void main() {
       'device_id': 'test-device-id',
       'latitude': 30.04442,
       'longitude': 31.235712,
-      'wifi_ssid': 'Serv5_HQ_Office',
-      'wifi_bssid': '00:14:22:01:23:45',
     });
   });
 
@@ -213,6 +222,13 @@ const Map<String, dynamic> _todayResponse = <String, dynamic>{
     'working_card': <String, dynamic>{
       'branch_info': 'Checked in at Serv5 Mansoura HQ',
       'timer_start': '2026-11-16T09:07:00Z',
+      'is_working_now': true,
+      'elapsed_seconds': 13338,
+      'formatted_elapsed': '03:42:18',
+      'can_check_out': false,
+      'checkout_reason': 'minimum_work_duration_not_completed',
+      'checkout_eligible_at': '2026-11-16T17:07:00Z',
+      'remaining_seconds': 15462,
     },
   },
 };

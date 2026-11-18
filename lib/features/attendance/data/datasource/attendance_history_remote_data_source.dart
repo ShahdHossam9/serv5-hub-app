@@ -9,12 +9,8 @@ import '../models/attendance_history_model.dart';
 abstract class AttendanceHistoryRemoteDataSource {
   Future<AttendanceHistoryPageEntity> getHistory({
     String? month,
-    int? year,
-    String? fromDate,
-    String? toDate,
     String? from,
     String? to,
-    String? date,
     String? status,
     required String languageCode,
   });
@@ -29,23 +25,15 @@ class AttendanceHistoryRemoteDataSourceImpl
   @override
   Future<AttendanceHistoryPageEntity> getHistory({
     String? month,
-    int? year,
-    String? fromDate,
-    String? toDate,
     String? from,
     String? to,
-    String? date,
     String? status,
     required String languageCode,
   }) async {
     final Map<String, dynamic> queryParameters = <String, dynamic>{
       if (month != null && month.isNotEmpty) 'month': month,
-      'year': ?year,
-      if (fromDate != null && fromDate.isNotEmpty) 'from_date': fromDate,
-      if (toDate != null && toDate.isNotEmpty) 'to_date': toDate,
       if (from != null && from.isNotEmpty) 'from': from,
       if (to != null && to.isNotEmpty) 'to': to,
-      if (date != null && date.isNotEmpty) 'date': date,
       if (status != null && status.isNotEmpty && status != 'all')
         'status': status,
     };
@@ -69,8 +57,7 @@ class AttendanceHistoryRemoteDataSourceImpl
           _responseMessage(json) ?? 'Unable to load attendance history.',
         );
       }
-      if (json['data'] is! Map &&
-          (json['data'] is! Map || (json['data'] as Map)['data'] is! Map)) {
+      if (json['data'] is! Map) {
         throw const ServerFailure('Invalid attendance history response.');
       }
 

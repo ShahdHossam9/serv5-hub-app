@@ -22,6 +22,9 @@ class TaskStatusBadge extends StatelessWidget {
     if (priority != null) {
       label = 'tasks.priority.${priority!.name}'.tr();
       switch (priority!) {
+        case TaskPriority.urgent:
+          foreground = colors.error;
+          background = colors.warningTint;
         case TaskPriority.high:
           foreground = colors.warning;
           background = colors.warningTint;

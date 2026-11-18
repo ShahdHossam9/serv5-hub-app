@@ -7,7 +7,7 @@ import '../../../../../core/theming/font_styles.dart';
 import '../../../../../core/widgets/pickers/app_picker_sheets.dart';
 import '../../../domain/entities/task_entity.dart';
 
-typedef CreateTaskCallback = Future<TaskEntity?> Function({
+typedef CreateTaskCallback = Future<bool> Function({
   required String title,
   required String description,
   required String team,
@@ -89,6 +89,7 @@ class _TaskCreateSheetState extends State<TaskCreateSheet> {
                 _field(
                   label: 'tasks.taskTitle'.tr(),
                   controller: _titleController,
+                  maxLength: 255,
                   validator: (String? value) =>
                       value == null || value.trim().isEmpty
                       ? 'tasks.requiredField'.tr()
@@ -108,6 +109,7 @@ class _TaskCreateSheetState extends State<TaskCreateSheet> {
                 _field(
                   label: 'tasks.team'.tr(),
                   controller: _teamController,
+                  maxLength: 100,
                   validator: (String? value) =>
                       value == null || value.trim().isEmpty
                       ? 'tasks.requiredField'.tr()
@@ -183,11 +185,13 @@ class _TaskCreateSheetState extends State<TaskCreateSheet> {
     required TextEditingController controller,
     String? Function(String?)? validator,
     int maxLines = 1,
+    int? maxLength,
   }) {
     return TextFormField(
       controller: controller,
       validator: validator,
       maxLines: maxLines,
+      maxLength: maxLength,
       textCapitalization: TextCapitalization.sentences,
       decoration: InputDecoration(labelText: label),
     );
@@ -217,7 +221,7 @@ class _TaskCreateSheetState extends State<TaskCreateSheet> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
-    final TaskEntity? task = await widget.onCreate(
+    final bool created = await widget.onCreate(
       title: _titleController.text,
       description: _descriptionController.text,
       team: _teamController.text,
@@ -226,8 +230,8 @@ class _TaskCreateSheetState extends State<TaskCreateSheet> {
     );
     if (!mounted) return;
     setState(() => _isSaving = false);
-    if (task != null) {
-      Navigator.of(context).pop(task);
+    if (created) {
+      Navigator.of(context).pop(true);
     } else {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('tasks.createFailed'.tr())));
