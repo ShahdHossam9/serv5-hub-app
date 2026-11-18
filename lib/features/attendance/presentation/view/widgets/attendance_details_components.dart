@@ -35,7 +35,7 @@ class AttendanceDetailsHeader extends StatelessWidget {
                 style: FontStyles.sansBold(
                   context,
                   fontSize: 32.sp,
-                  color: colors.brandNavy,
+                  color: colors.onBackground,
                   height: 1.1,
                   letterSpacing: -0.5,
                 ),
@@ -61,7 +61,7 @@ class AttendanceDetailsHeader extends StatelessWidget {
                 height: 52.r,
                 child: Icon(
                   Icons.chevron_left_rounded,
-                  color: colors.brandNavy,
+                  color: colors.onBackground,
                   size: 25.r,
                 ),
               ),
@@ -145,7 +145,7 @@ class _AttendanceTab extends StatelessWidget {
                 style: FontStyles.sansBold(
                   context,
                   fontSize: 13.sp,
-                  color: selected ? colors.brandNavy : colors.textSecondary,
+                  color: selected ? colors.onBackground : colors.textSecondary,
                 ),
               ),
             ),
@@ -194,7 +194,7 @@ class AttendanceSectionTitle extends StatelessWidget {
     style: FontStyles.sansBold(
       context,
       fontSize: 17.sp,
-      color: context.colors.brandNavy,
+      color: context.colors.onBackground,
     ),
   );
 }
@@ -261,7 +261,7 @@ class AttendanceInfoRow extends StatelessWidget {
                 style: FontStyles.sansBold(
                   context,
                   fontSize: 13.sp,
-                  color: colors.brandNavy,
+                  color: colors.onBackground,
                 ),
               ),
             ),

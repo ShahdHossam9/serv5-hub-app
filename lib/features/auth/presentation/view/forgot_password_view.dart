@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serv5_hub/core/navigation/app_routes.dart';
+import 'package:serv5_hub/core/theming/app_colors_extension.dart';
 import 'package:serv5_hub/core/theming/font_styles.dart';
 import 'package:serv5_hub/core/widgets/feedback/custom_snack_bar.dart';
 
@@ -67,7 +68,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                 style: FontStyles.sansBold(
                   context,
                   fontSize: 26.sp,
-                  color: AppColors.brandNavy,
+                  color: context.colors.onBackground,
                 ),
               ),
               SizedBox(height: 8.h),
@@ -76,7 +77,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                 style: FontStyles.sansRegular(
                   context,
                   fontSize: 13.sp,
-                  color: AppColors.textSecondary,
+                  color: context.colors.textSecondary,
                   height: 1.45,
                 ),
               ),
@@ -100,7 +101,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                 style: FontStyles.sansRegular(
                   context,
                   fontSize: 11.sp,
-                  color: AppColors.textSecondary,
+                  color: context.colors.textSecondary,
                 ),
               ),
             ],

@@ -29,7 +29,7 @@ class TaskStatusBadge extends StatelessWidget {
           foreground = colors.aiAccent;
           background = colors.aiTint;
         case TaskPriority.low:
-          foreground = const Color(0xFF527261);
+          foreground = colors.successStrong;
           background = colors.successTint;
       }
     } else {
@@ -42,7 +42,7 @@ class TaskStatusBadge extends StatelessWidget {
           foreground = colors.aiAccent;
           background = colors.aiTint;
         case TaskStatus.completed:
-          foreground = const Color(0xFF527261);
+          foreground = colors.successStrong;
           background = colors.successTint;
       }
     }

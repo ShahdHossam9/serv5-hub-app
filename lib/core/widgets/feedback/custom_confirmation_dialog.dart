@@ -37,7 +37,7 @@ class CustomConfirmationDialog extends StatelessWidget {
     final cColor = confirmColor ?? context.customColors.primary;
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
-      backgroundColor: context.customColors.surface,
+      backgroundColor: context.customColors.surfaceElevated,
       elevation: 8,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),

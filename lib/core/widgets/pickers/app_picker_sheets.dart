@@ -148,7 +148,7 @@ class _AppOptionsSheet<T> extends StatelessWidget {
           ),
           padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 12.h),
           decoration: BoxDecoration(
-            color: context.colors.parchmentLight,
+            color: context.colors.surfaceElevated,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
             border: Border.all(
               color: context.colors.gold.withValues(alpha: 0.3),

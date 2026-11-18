@@ -83,7 +83,7 @@ class _PriorityRow extends StatelessWidget {
                   style: FontStyles.sansBold(
                     context,
                     fontSize: 13.sp,
-                    color: colors.brandNavy,
+                    color: colors.onBackground,
                   ),
                 ),
               ],

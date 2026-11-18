@@ -55,7 +55,7 @@ class HomeHeader extends StatelessWidget {
                 style: FontStyles.sansBold(
                   context,
                   fontSize: 25.sp,
-                  color: colors.brandNavy,
+                  color: colors.onBackground,
                   height: 1.15,
                 ),
               ),

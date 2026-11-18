@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
-import 'app_colors.dart';
 import 'app_colors_extension.dart';
 import 'app_text_theme.dart';
 
@@ -16,6 +15,12 @@ abstract class AppTextStyles {
   static List<String> _fallback(bool isArabic) => isArabic
       ? const <String>[_latinFont, 'Roboto', 'Arial', 'sans-serif']
       : const <String>[_arabicFont, _arabicBodyFont, 'sans-serif'];
+
+  static AppColorsExtension _colors(BuildContext? context) {
+    if (context == null) return AppColorsExtension.light;
+    return Theme.of(context).extension<AppColorsExtension>() ??
+        AppColorsExtension.light;
+  }
 
   static bool isArabic(BuildContext context) {
     try {
@@ -32,91 +37,135 @@ abstract class AppTextStyles {
 
   // Headings.
 
-  static TextStyle heading24Bold({required bool isArabic, Color? color}) =>
-      TextStyle(
-        fontFamily: _font(isArabic),
-        fontFamilyFallback: _fallback(isArabic),
-        fontSize: 24.sp,
-        fontWeight: FontWeight.w700,
-        color: color ?? AppColors.primary,
-        height: 1.25,
-      );
+  static TextStyle heading24Bold({
+    required bool isArabic,
+    Color? color,
+    BuildContext? context,
+  }) {
+    final AppColorsExtension colors = _colors(context);
+    return TextStyle(
+      fontFamily: _font(isArabic),
+      fontFamilyFallback: _fallback(isArabic),
+      fontSize: 24.sp,
+      fontWeight: FontWeight.w700,
+      color: color ?? colors.primary,
+      height: 1.25,
+    );
+  }
 
-  static TextStyle heading22Bold({required bool isArabic, Color? color}) =>
-      TextStyle(
-        fontFamily: _font(isArabic),
-        fontFamilyFallback: _fallback(isArabic),
-        fontSize: 22.sp,
-        fontWeight: FontWeight.w700,
-        color: color ?? AppColors.brandNavy,
-        height: 1.3,
-      );
+  static TextStyle heading22Bold({
+    required bool isArabic,
+    Color? color,
+    BuildContext? context,
+  }) {
+    final AppColorsExtension colors = _colors(context);
+    return TextStyle(
+      fontFamily: _font(isArabic),
+      fontFamilyFallback: _fallback(isArabic),
+      fontSize: 22.sp,
+      fontWeight: FontWeight.w700,
+      color: color ?? colors.onBackground,
+      height: 1.3,
+    );
+  }
 
-  static TextStyle heading18Bold({required bool isArabic, Color? color}) =>
-      TextStyle(
-        fontFamily: _font(isArabic),
-        fontFamilyFallback: _fallback(isArabic),
-        fontSize: 18.sp,
-        fontWeight: FontWeight.w700,
-        color: color ?? AppColors.textPrimary,
-        height: 1.35,
-      );
+  static TextStyle heading18Bold({
+    required bool isArabic,
+    Color? color,
+    BuildContext? context,
+  }) {
+    final AppColorsExtension colors = _colors(context);
+    return TextStyle(
+      fontFamily: _font(isArabic),
+      fontFamilyFallback: _fallback(isArabic),
+      fontSize: 18.sp,
+      fontWeight: FontWeight.w700,
+      color: color ?? colors.textPrimary,
+      height: 1.35,
+    );
+  }
 
-  static TextStyle heading16Bold({required bool isArabic, Color? color}) =>
-      TextStyle(
-        fontFamily: _font(isArabic),
-        fontFamilyFallback: _fallback(isArabic),
-        fontSize: 16.sp,
-        fontWeight: FontWeight.w700,
-        color: color ?? AppColors.secondary,
-        height: 1.3,
-      );
+  static TextStyle heading16Bold({
+    required bool isArabic,
+    Color? color,
+    BuildContext? context,
+  }) {
+    final AppColorsExtension colors = _colors(context);
+    return TextStyle(
+      fontFamily: _font(isArabic),
+      fontFamilyFallback: _fallback(isArabic),
+      fontSize: 16.sp,
+      fontWeight: FontWeight.w700,
+      color: color ?? colors.secondary,
+      height: 1.3,
+    );
+  }
 
   static TextStyle heading15Bold({
     required bool isArabic,
     Color? color,
     bool isSelected = false,
-  }) => TextStyle(
-    fontFamily: _font(isArabic),
-    fontFamilyFallback: _fallback(isArabic),
-    fontSize: 15.sp,
-    fontWeight: FontWeight.w700,
-    color: color ?? (isSelected ? AppColors.surface : AppColors.textPrimary),
-  );
+    BuildContext? context,
+  }) {
+    final AppColorsExtension colors = _colors(context);
+    return TextStyle(
+      fontFamily: _font(isArabic),
+      fontFamilyFallback: _fallback(isArabic),
+      fontSize: 15.sp,
+      fontWeight: FontWeight.w700,
+      color: color ?? (isSelected ? colors.onPrimary : colors.textPrimary),
+    );
+  }
 
   // Body.
 
-  static TextStyle body14Regular({required bool isArabic, Color? color}) =>
-      TextStyle(
-        fontFamily: isArabic ? _arabicBodyFont : _latinFont,
-        fontFamilyFallback: _fallback(isArabic),
-        fontSize: 14.sp,
-        fontWeight: FontWeight.w400,
-        color: color ?? AppColors.textPrimary,
-        height: 1.5,
-      );
+  static TextStyle body14Regular({
+    required bool isArabic,
+    Color? color,
+    BuildContext? context,
+  }) {
+    final AppColorsExtension colors = _colors(context);
+    return TextStyle(
+      fontFamily: isArabic ? _arabicBodyFont : _latinFont,
+      fontFamilyFallback: _fallback(isArabic),
+      fontSize: 14.sp,
+      fontWeight: FontWeight.w400,
+      color: color ?? colors.textPrimary,
+      height: 1.5,
+    );
+  }
 
-  static TextStyle body13Regular({required bool isArabic, Color? color}) =>
-      TextStyle(
-        fontFamily: _font(isArabic),
-        fontFamilyFallback: _fallback(isArabic),
-        fontSize: 13.sp,
-        fontWeight: FontWeight.w400,
-        color: color ?? AppColors.textSecondary,
-        height: 1.45,
-      );
+  static TextStyle body13Regular({
+    required bool isArabic,
+    Color? color,
+    BuildContext? context,
+  }) {
+    final AppColorsExtension colors = _colors(context);
+    return TextStyle(
+      fontFamily: _font(isArabic),
+      fontFamilyFallback: _fallback(isArabic),
+      fontSize: 13.sp,
+      fontWeight: FontWeight.w400,
+      color: color ?? colors.textSecondary,
+      height: 1.45,
+    );
+  }
 
   static TextStyle body12Regular({
     required bool isArabic,
     Color? color,
     bool isSelected = false,
-  }) => TextStyle(
-    fontFamily: _font(isArabic),
-    fontFamilyFallback: _fallback(isArabic),
-    fontSize: 12.sp,
-    fontWeight: FontWeight.w400,
-    color: color ?? (isSelected ? AppColors.surface : AppColors.textSecondary),
-  );
+    BuildContext? context,
+  }) {
+    final AppColorsExtension colors = _colors(context);
+    return TextStyle(
+      fontFamily: _font(isArabic),
+      fontFamilyFallback: _fallback(isArabic),
+      fontSize: 12.sp,
+      fontWeight: FontWeight.w400,
+      color: color ?? (isSelected ? colors.onPrimary : colors.textSecondary),
+    );
+  }
 
   // Actions.
 
@@ -124,33 +173,49 @@ abstract class AppTextStyles {
     required bool isArabic,
     Color? color,
     double? fontSize,
-  }) => TextStyle(
-    fontFamily: _font(isArabic),
-    fontFamilyFallback: _fallback(isArabic),
-    fontSize: fontSize ?? 15.sp,
-    fontWeight: FontWeight.w700,
-    color: color ?? AppColors.surface,
-  );
+    BuildContext? context,
+  }) {
+    final AppColorsExtension colors = _colors(context);
+    return TextStyle(
+      fontFamily: _font(isArabic),
+      fontFamilyFallback: _fallback(isArabic),
+      fontSize: fontSize ?? 15.sp,
+      fontWeight: FontWeight.w700,
+      color: color ?? colors.onPrimary,
+    );
+  }
 
-  static TextStyle link13SemiBold({required bool isArabic, Color? color}) =>
-      TextStyle(
-        fontFamily: _font(isArabic),
-        fontFamilyFallback: _fallback(isArabic),
-        fontSize: 13.sp,
-        fontWeight: FontWeight.w600,
-        color: color ?? AppColors.primary,
-        decoration: TextDecoration.underline,
-        decorationColor: color ?? AppColors.primary,
-      );
+  static TextStyle link13SemiBold({
+    required bool isArabic,
+    Color? color,
+    BuildContext? context,
+  }) {
+    final AppColorsExtension colors = _colors(context);
+    return TextStyle(
+      fontFamily: _font(isArabic),
+      fontFamilyFallback: _fallback(isArabic),
+      fontSize: 13.sp,
+      fontWeight: FontWeight.w600,
+      color: color ?? colors.primary,
+      decoration: TextDecoration.underline,
+      decorationColor: color ?? colors.primary,
+    );
+  }
 
-  static TextStyle caption11Medium({required bool isArabic, Color? color}) =>
-      TextStyle(
-        fontFamily: _font(isArabic),
-        fontFamilyFallback: _fallback(isArabic),
-        fontSize: 11.sp,
-        fontWeight: FontWeight.w500,
-        color: color ?? AppColors.textSecondary,
-      );
+  static TextStyle caption11Medium({
+    required bool isArabic,
+    Color? color,
+    BuildContext? context,
+  }) {
+    final AppColorsExtension colors = _colors(context);
+    return TextStyle(
+      fontFamily: _font(isArabic),
+      fontFamilyFallback: _fallback(isArabic),
+      fontSize: 11.sp,
+      fontWeight: FontWeight.w500,
+      color: color ?? colors.textSecondary,
+    );
+  }
 
   // Navigation.
 
@@ -221,7 +286,7 @@ abstract class AppTextStyles {
     fontFamilyFallback: _fallback(isArabic(context)),
     fontSize: 13.sp,
     fontWeight: FontWeight.bold,
-    color: context.colors.brandNavy,
+    color: context.colors.onBackground,
   );
 
   // Bottom sheets.
@@ -231,7 +296,7 @@ abstract class AppTextStyles {
     fontFamilyFallback: _fallback(isArabic(context)),
     fontSize: 16.sp,
     fontWeight: FontWeight.bold,
-    color: context.colors.brandNavy,
+    color: context.colors.onBackground,
   );
 
   static TextStyle bottomSheetAction(BuildContext context) => TextStyle(
@@ -267,7 +332,7 @@ abstract class AppTextStyles {
     fontFamilyFallback: _fallback(isArabic(context)),
     fontSize: 16.sp,
     fontWeight: FontWeight.bold,
-    color: context.colors.brandNavy,
+    color: context.colors.onBackground,
   );
 
   // Guest mode.
@@ -285,6 +350,6 @@ abstract class AppTextStyles {
     fontFamilyFallback: _fallback(isArabic(context)),
     fontSize: 13.sp,
     fontWeight: FontWeight.bold,
-    color: context.colors.surface,
+    color: context.colors.onPrimary,
   );
 }

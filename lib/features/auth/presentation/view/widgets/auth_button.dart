@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:serv5_hub/core/theming/app_colors_extension.dart';
 import 'package:serv5_hub/core/theming/font_styles.dart';
 
 class AuthButton extends StatelessWidget {
@@ -21,8 +22,8 @@ class AuthButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.surface,
+          backgroundColor: context.colors.primary,
+          foregroundColor: context.colors.onPrimary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15.r),
           ),
@@ -33,7 +34,9 @@ class AuthButton extends StatelessWidget {
                 height: 18.w,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.r,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.surface),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    context.colors.onPrimary,
+                  ),
                 ),
               )
             : Text(
@@ -41,7 +44,7 @@ class AuthButton extends StatelessWidget {
                 style: FontStyles.sansRegular(
                   context,
                   fontSize: 13.sp,
-                  color: AppColors.surface,
+                  color: context.colors.onPrimary,
                 ),
               ),
       ),

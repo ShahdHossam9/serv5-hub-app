@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:serv5_hub/core/navigation/app_routes.dart';
+import 'package:serv5_hub/core/theming/app_colors_extension.dart';
 import 'package:serv5_hub/core/theming/font_styles.dart';
 import 'package:serv5_hub/core/widgets/feedback/custom_snack_bar.dart';
 
@@ -105,12 +106,12 @@ class _LoginViewState extends State<LoginView> {
     final TextStyle labelStyle = FontStyles.sansBold(
       context,
       fontSize: 11.sp,
-      color: AppColors.textSecondary,
+      color: context.colors.textSecondary,
     );
 
     final OutlineInputBorder inputBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(12.r),
-      borderSide: const BorderSide(color: AppColors.border),
+      borderSide: BorderSide(color: context.colors.border),
     );
 
     return Scaffold(
@@ -136,7 +137,7 @@ class _LoginViewState extends State<LoginView> {
                       style: FontStyles.sansBold(
                         context,
                         fontSize: 26.sp,
-                        color: AppColors.brandNavy,
+                        color: context.colors.onBackground,
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -147,7 +148,7 @@ class _LoginViewState extends State<LoginView> {
                       style: FontStyles.sansRegular(
                         context,
                         fontSize: 13.sp,
-                        color: AppColors.textSecondary,
+                        color: context.colors.textSecondary,
                         height: 1.45,
                       ),
                     ),
@@ -162,14 +163,14 @@ class _LoginViewState extends State<LoginView> {
                       style: FontStyles.sansRegular(
                         context,
                         fontSize: 13.sp,
-                        color: AppColors.textSecondary,
+                        color: context.colors.textSecondary,
                       ),
                       decoration: InputDecoration(
                         hintText: 'login.emailHint'.tr(),
                         hintStyle: FontStyles.sansRegular(
                           context,
                           fontSize: 13.sp,
-                          color: AppColors.textSecondary,
+                          color: context.colors.textSecondary,
                         ),
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 13.w,
@@ -179,7 +180,7 @@ class _LoginViewState extends State<LoginView> {
                         enabledBorder: inputBorder,
                         focusedBorder: inputBorder.copyWith(
                           borderSide: BorderSide(
-                            color: AppColors.primary,
+                            color: context.colors.primary,
                             width: 1.5.r,
                           ),
                         ),
@@ -196,14 +197,14 @@ class _LoginViewState extends State<LoginView> {
                       style: FontStyles.sansRegular(
                         context,
                         fontSize: 13.sp,
-                        color: AppColors.textPrimary,
+                        color: context.colors.textPrimary,
                       ),
                       decoration: InputDecoration(
                         hintText: 'login.passwordHint'.tr(),
                         hintStyle: FontStyles.sansRegular(
                           context,
                           fontSize: 13.sp,
-                          color: AppColors.textPrimary,
+                          color: context.colors.textPrimary,
                         ),
                         suffixIcon: TextButton(
                           onPressed: () => setState(
@@ -214,7 +215,7 @@ class _LoginViewState extends State<LoginView> {
                             style: FontStyles.sansBold(
                               context,
                               fontSize: 12.sp,
-                              color: AppColors.primary,
+                              color: context.colors.primary,
                             ),
                           ),
                         ),
@@ -226,7 +227,7 @@ class _LoginViewState extends State<LoginView> {
                         enabledBorder: inputBorder,
                         focusedBorder: inputBorder.copyWith(
                           borderSide: BorderSide(
-                            color: AppColors.primary,
+                            color: context.colors.primary,
                             width: 1.5.r,
                           ),
                         ),
@@ -249,7 +250,7 @@ class _LoginViewState extends State<LoginView> {
                     //       style: FontStyles.sansBold(
                     //         context,
                     //         fontSize: 12.sp,
-                    //         color: AppColors.primary,
+                    //         color: context.colors.primary,
                     //       ),
                     //     ),
                     //   ),
@@ -261,8 +262,8 @@ class _LoginViewState extends State<LoginView> {
                       child: ElevatedButton(
                         onPressed: isSubmitting ? null : _submit,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.surface,
+                          backgroundColor: context.colors.primary,
+                          foregroundColor: context.colors.onPrimary,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(15.r),
                           ),
@@ -274,7 +275,7 @@ class _LoginViewState extends State<LoginView> {
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2.r,
                                   valueColor: AlwaysStoppedAnimation<Color>(
-                                    AppColors.surface,
+                                    context.colors.onPrimary,
                                   ),
                                 ),
                               )
@@ -283,7 +284,7 @@ class _LoginViewState extends State<LoginView> {
                                 style: FontStyles.sansRegular(
                                   context,
                                   fontSize: 13.sp,
-                                  color: AppColors.surface,
+                                  color: context.colors.onPrimary,
                                 ),
                               ),
                       ),

@@ -82,7 +82,7 @@ class LeaveBalanceCard extends StatelessWidget {
                 style: FontStyles.sansBold(
                   context,
                   fontSize: 42.sp,
-                  color: colors.brandNavy,
+                  color: colors.onBackground,
                   height: 1,
                 ),
               ),
@@ -111,7 +111,7 @@ class LeaveBalanceCard extends StatelessWidget {
               value: progress,
               minHeight: 7.h,
               backgroundColor: colors.border,
-              valueColor: AlwaysStoppedAnimation<Color>(colors.brandNavy),
+              valueColor: AlwaysStoppedAnimation<Color>(colors.onBackground),
             ),
           ),
           SizedBox(height: 9.h),

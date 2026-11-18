@@ -149,7 +149,7 @@ class _TasksContent extends StatelessWidget {
     final TaskEntity? task = await showModalBottomSheet<TaskEntity>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: context.colors.surface,
+      backgroundColor: context.colors.surfaceElevated,
       builder: (BuildContext context) =>
           TaskCreateSheet(onCreate: cubit.createTask),
     );
@@ -189,7 +189,7 @@ class _TasksHeader extends StatelessWidget {
                 style: FontStyles.sansBold(
                   context,
                   fontSize: 30.sp,
-                  color: colors.brandNavy,
+                  color: colors.onBackground,
                   height: 1.15,
                 ),
               ),
@@ -205,7 +205,7 @@ class _TasksHeader extends StatelessWidget {
             tooltip: 'tasks.newTask'.tr(),
             style: IconButton.styleFrom(
               backgroundColor: colors.surface,
-              foregroundColor: colors.brandNavy,
+              foregroundColor: colors.onBackground,
               side: BorderSide(color: colors.border, width: 1),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(15.r),
@@ -260,7 +260,7 @@ class _TaskSummaryCard extends StatelessWidget {
             style: FontStyles.sansBold(
               context,
               fontSize: 23.sp,
-              color: valueColor ?? colors.brandNavy,
+              color: valueColor ?? colors.onBackground,
               height: 1.1,
             ),
           ),
@@ -324,7 +324,7 @@ class _TaskFilters extends StatelessWidget {
                     color: selected ? colors.aiTint : colors.surface,
                     borderRadius: BorderRadius.circular(14.r),
                     border: Border.all(
-                      color: selected ? const Color(0xFFD5E1F4) : colors.border,
+                      color: selected ? colors.selectedTint : colors.border,
                       width: selected ? 1.2 : 1,
                     ),
                   ),

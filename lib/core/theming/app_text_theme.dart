@@ -18,14 +18,14 @@ TextTheme buildAppTextTheme(AppColorsExtension colors, Locale locale) {
 
   return TextTheme(
     displaySmall: TextStyle(
-      color: colors.brandNavy,
+      color: colors.onBackground,
       fontFamily: fontFamily,
       fontSize: 30.sp,
       fontWeight: FontWeight.w700,
       height: 1.25,
     ),
     headlineSmall: TextStyle(
-      color: colors.brandNavy,
+      color: colors.onBackground,
       fontFamily: fontFamily,
       fontSize: 22.sp,
       fontWeight: FontWeight.w700,
@@ -64,7 +64,7 @@ TextTheme buildAppTextTheme(AppColorsExtension colors, Locale locale) {
       height: 1.45,
     ),
     labelLarge: TextStyle(
-      color: colors.surface,
+      color: colors.onPrimary,
       fontFamily: fontFamily,
       fontSize: 14.sp,
       fontWeight: FontWeight.w700,

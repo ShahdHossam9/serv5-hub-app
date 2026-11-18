@@ -16,14 +16,14 @@ class CustomSnackBar {
             children: [
               Icon(
                 isError ? Icons.error_outline : Icons.check_circle_outline,
-                color: Colors.white,
+                color: context.customColors.onPrimary,
               ),
               SizedBox(width: 12.w),
               Expanded(
                 child: Text(
                   message,
                   style: context.textTheme.bodyMedium?.copyWith(
-                    color: Colors.white,
+                    color: context.customColors.onPrimary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

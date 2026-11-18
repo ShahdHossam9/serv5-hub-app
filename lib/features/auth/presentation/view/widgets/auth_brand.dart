@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:serv5_hub/core/theming/app_colors_extension.dart';
 import 'package:serv5_hub/core/theming/font_styles.dart';
 
 class AuthBrand extends StatelessWidget {
@@ -16,7 +17,7 @@ class AuthBrand extends StatelessWidget {
           height: 49.w,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColors.brandNavy,
+            color: context.colors.brandNavy,
             borderRadius: BorderRadius.circular(16.r),
           ),
           child: Text(
@@ -24,7 +25,7 @@ class AuthBrand extends StatelessWidget {
             style: FontStyles.sansBold(
               context,
               fontSize: 18.sp,
-              color: AppColors.surface,
+              color: context.colors.onBrand,
               letterSpacing: -1,
             ),
           ),
@@ -35,7 +36,7 @@ class AuthBrand extends StatelessWidget {
           style: FontStyles.sansBold(
             context,
             fontSize: 22.sp,
-            color: AppColors.brandNavy,
+            color: context.colors.onBackground,
             letterSpacing: -1.2,
           ),
         ),

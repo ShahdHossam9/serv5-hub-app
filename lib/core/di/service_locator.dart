@@ -1,5 +1,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:serv5_hub/core/network/auth_session_manager.dart';
+import 'package:serv5_hub/core/theming/theme_cubit.dart';
+import 'package:serv5_hub/core/theming/theme_service.dart';
+import 'package:serv5_hub/core/utils/shared_prefrences_helper.dart';
 
 import '../../features/auth/data/datasource/auth_local_data_source.dart';
 import '../../features/auth/data/datasource/auth_remote_data_source.dart';
@@ -44,6 +47,22 @@ import '../../features/tasks/presentation/manager/task_details_cubit.dart';
 import '../../features/tasks/presentation/manager/tasks_cubit.dart';
 
 final getIt = GetIt.instance;
+
+void ensureThemeDependencies({SharedPrefsHelper? prefs}) {
+  if (prefs != null && !getIt.isRegistered<SharedPrefsHelper>()) {
+    getIt.registerSingleton<SharedPrefsHelper>(prefs);
+  }
+  if (!getIt.isRegistered<ThemeService>()) {
+    getIt.registerLazySingleton<ThemeService>(
+      () => ThemeService(getIt<SharedPrefsHelper>()),
+    );
+  }
+  if (!getIt.isRegistered<ThemeCubit>()) {
+    getIt.registerLazySingleton<ThemeCubit>(
+      () => ThemeCubit(getIt<ThemeService>()),
+    );
+  }
+}
 
 void registerAuthDependencies() {
   if (!getIt.isRegistered<AuthRemoteDataSource>()) {

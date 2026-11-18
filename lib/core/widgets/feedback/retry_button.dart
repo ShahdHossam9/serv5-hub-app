@@ -15,7 +15,7 @@ class RetryButton extends StatelessWidget {
       label: Text('Retry'.tr()),
       style: ElevatedButton.styleFrom(
         backgroundColor: context.customColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: context.customColors.onPrimary,
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
       ),

@@ -93,7 +93,7 @@ class _AttendanceCardState extends State<AttendanceCard> {
             right: -80.r,
             child: _DecorativeRing(
               size: 300.r,
-              color: colors.surface.withValues(alpha: 0.08),
+              color: colors.onBrand.withValues(alpha: 0.08),
               strokeWidth: 1.5.r,
             ),
           ),
@@ -102,7 +102,7 @@ class _AttendanceCardState extends State<AttendanceCard> {
             right: -54.r,
             child: _DecorativeRing(
               size: 248.r,
-              color: colors.surface.withValues(alpha: 0.1),
+              color: colors.onBrand.withValues(alpha: 0.1),
               strokeWidth: 1.5.r,
             ),
           ),
@@ -111,7 +111,7 @@ class _AttendanceCardState extends State<AttendanceCard> {
             right: -28.r,
             child: _DecorativeRing(
               size: 196.r,
-              color: colors.surface.withValues(alpha: 0.15),
+              color: colors.onBrand.withValues(alpha: 0.15),
               strokeWidth: 1.5.r,
             ),
           ),
@@ -145,7 +145,7 @@ class _AttendanceCardState extends State<AttendanceCard> {
                       style: FontStyles.sansBold(
                         context,
                         fontSize: 15.sp,
-                        color: colors.surface,
+                        color: colors.onBrand,
                       ),
                     ),
                   ],
@@ -163,7 +163,7 @@ class _AttendanceCardState extends State<AttendanceCard> {
                   style: FontStyles.sansRegular(
                     context,
                     fontSize: 13.sp,
-                    color: colors.surface.withValues(alpha: 0.88),
+                    color: colors.onBrand.withValues(alpha: 0.88),
                     height: 1.45,
                   ),
                 ),
@@ -180,7 +180,7 @@ class _AttendanceCardState extends State<AttendanceCard> {
                     style: FontStyles.sansBold(
                       context,
                       fontSize: 53.sp,
-                      color: colors.surface,
+                      color: colors.onBrand,
                       height: 1,
                       letterSpacing: -1.5,
                     ),
@@ -200,7 +200,7 @@ class _AttendanceCardState extends State<AttendanceCard> {
                   style: FontStyles.sansRegular(
                     context,
                     fontSize: 14.sp,
-                    color: colors.surface.withValues(alpha: 0.88),
+                    color: colors.onBrand.withValues(alpha: 0.88),
                   ),
                 ),
 
@@ -220,11 +220,11 @@ class _AttendanceCardState extends State<AttendanceCard> {
                         backgroundColor: widget.isCheckedIn
                             ? colors.secondary
                             : colors.primary,
-                        foregroundColor: colors.surface,
+                        foregroundColor: colors.onPrimary,
                         disabledBackgroundColor: widget.isCheckedIn
                             ? colors.secondary
                             : colors.primary,
-                        disabledForegroundColor: colors.surface,
+                        disabledForegroundColor: colors.onPrimary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16.r),
                         ),
@@ -235,7 +235,7 @@ class _AttendanceCardState extends State<AttendanceCard> {
                               height: 18.r,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2.r,
-                                color: colors.surface,
+                                color: colors.onPrimary,
                               ),
                             )
                           : Icon(
@@ -254,7 +254,7 @@ class _AttendanceCardState extends State<AttendanceCard> {
                         style: FontStyles.sansSemiBold(
                           context,
                           fontSize: 15.sp,
-                          color: colors.surface,
+                          color: colors.onPrimary,
                         ),
                       ),
                     ),

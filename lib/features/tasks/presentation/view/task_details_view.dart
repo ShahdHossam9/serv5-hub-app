@@ -95,7 +95,7 @@ class _TaskDetailsContent extends StatelessWidget {
                     style: FontStyles.sansBold(
                       context,
                       fontSize: 17.sp,
-                      color: colors.brandNavy,
+                      color: colors.onBackground,
                     ),
                   ),
                   SizedBox(height: 8.h),
@@ -122,9 +122,9 @@ class _TaskDetailsContent extends StatelessWidget {
                           ? SizedBox(
                               width: 20.r,
                               height: 20.r,
-                              child: const CircularProgressIndicator(
+                              child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: colors.onPrimary,
                               ),
                             )
                           : Text(
@@ -132,7 +132,7 @@ class _TaskDetailsContent extends StatelessWidget {
                               style: FontStyles.sansSemiBold(
                                 context,
                                 fontSize: 15.sp,
-                                color: colors.surface,
+                                color: colors.onPrimary,
                               ),
                             ),
                     ),
@@ -186,7 +186,7 @@ class _DetailsHeader extends StatelessWidget {
                   context,
                   fontSize: 26.sp,
                   height: 1.15,
-                  color: colors.brandNavy,
+                  color: colors.onBackground,
                 ),
               ),
             ],
@@ -201,7 +201,7 @@ class _DetailsHeader extends StatelessWidget {
             tooltip: 'tasks.back'.tr(),
             style: IconButton.styleFrom(
               backgroundColor: colors.surface,
-              foregroundColor: colors.brandNavy,
+              foregroundColor: colors.onBackground,
               side: BorderSide(color: colors.border),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(15.r),
@@ -248,7 +248,7 @@ class _TaskSummary extends StatelessWidget {
               context,
               fontSize: 20.sp,
               height: 1.25,
-              color: colors.brandNavy,
+              color: colors.onBackground,
             ),
           ),
           SizedBox(height: 9.h),
@@ -340,7 +340,7 @@ class _InformationRow extends StatelessWidget {
               style: FontStyles.sansBold(
                 context,
                 fontSize: 13.sp,
-                color: colors.brandNavy,
+                color: colors.onBackground,
               ),
             ),
           ),
@@ -431,7 +431,7 @@ class _ActivityRow extends StatelessWidget {
                   style: FontStyles.sansBold(
                     context,
                     fontSize: 14.sp,
-                    color: colors.brandNavy,
+                    color: colors.onBackground,
                   ),
                 ),
                 SizedBox(height: 3.h),
@@ -462,7 +462,7 @@ class _ActivityRow extends StatelessWidget {
                   fontSize: 11.sp,
                   color: badge == 'tasks.current'.tr()
                       ? colors.aiAccent
-                      : const Color(0xFF527261),
+                      : colors.successStrong,
                 ),
               ),
             ),

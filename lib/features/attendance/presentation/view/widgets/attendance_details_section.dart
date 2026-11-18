@@ -244,7 +244,7 @@ class _DetailRow extends StatelessWidget {
                   fontSize: 12.sp,
                   color: value == 'home.notStarted'.tr()
                       ? colors.textSecondary
-                      : colors.brandNavy,
+                      : colors.onBackground,
                 ),
               ),
             ),

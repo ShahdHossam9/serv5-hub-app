@@ -46,7 +46,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
               primary: colors.brandNavy,
-              onPrimary: Colors.white,
+              onPrimary: colors.onBrand,
               surface: colors.surface,
               onSurface: colors.textPrimary,
             ),
@@ -76,7 +76,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
           data: Theme.of(context).copyWith(
             colorScheme: ColorScheme.light(
               primary: colors.brandNavy,
-              onPrimary: Colors.white,
+              onPrimary: colors.onBrand,
               surface: colors.surface,
               onSurface: colors.textPrimary,
             ),
@@ -252,7 +252,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
               style: FontStyles.sansBold(
                 context,
                 fontSize: 26.sp,
-                color: colors.brandNavy,
+                color: colors.onBackground,
                 letterSpacing: -0.5,
               ),
             ),
@@ -270,7 +270,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
             ),
             child: Icon(
               Icons.chevron_left_rounded,
-              color: colors.brandNavy,
+              color: colors.onBackground,
               size: 26.sp,
             ),
           ),
@@ -461,7 +461,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
         onPressed: state.isSubmitting ? null : onSubmit,
         style: ElevatedButton.styleFrom(
           backgroundColor: colors.brandNavy,
-          foregroundColor: Colors.white,
+          foregroundColor: colors.onBrand,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14.r),
@@ -471,9 +471,9 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
             ? SizedBox(
                 width: 22.r,
                 height: 22.r,
-                child: const CircularProgressIndicator(
+                child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: Colors.white,
+                  color: colors.onBrand,
                 ),
               )
             : Text(
@@ -481,7 +481,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
                 style: FontStyles.sansSemiBold(
                   context,
                   fontSize: 16.sp,
-                  color: Colors.white,
+                  color: colors.onBrand,
                 ),
               ),
       ),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'app_colors_extension.dart';
 import 'app_text_theme.dart';
+import 'app_theme_mode.dart';
 
 abstract class AppTheme {
   AppTheme._();
@@ -22,6 +24,42 @@ abstract class AppTheme {
     locale: locale,
   );
 
+  static ThemeData themeFor(
+    AppThemeMode mode,
+    Brightness platformBrightness,
+    Locale locale,
+  ) {
+    return mode.resolvedIsDark(platformBrightness)
+        ? darkForLocale(locale)
+        : lightForLocale(locale);
+  }
+
+  static SystemUiOverlayStyle overlayStyleFor(
+    AppThemeMode mode,
+    Brightness platformBrightness,
+  ) {
+    final AppColorsExtension colors = mode.resolvedIsDark(platformBrightness)
+        ? AppColorsExtension.dark
+        : AppColorsExtension.light;
+    return systemOverlayStyle(colors);
+  }
+
+  static SystemUiOverlayStyle systemOverlayStyle(AppColorsExtension colors) {
+    final Brightness iconBrightness = colors.isDark
+        ? Brightness.light
+        : Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: iconBrightness,
+      statusBarBrightness: iconBrightness == Brightness.light
+          ? Brightness.dark
+          : Brightness.light,
+      systemNavigationBarColor: colors.background,
+      systemNavigationBarIconBrightness: iconBrightness,
+      systemNavigationBarDividerColor: colors.divider,
+    );
+  }
+
   static ThemeData _buildTheme({
     required Brightness brightness,
     required AppColorsExtension colors,
@@ -37,34 +75,34 @@ abstract class AppTheme {
       colorScheme: ColorScheme(
         brightness: brightness,
         primary: colors.primary,
-        onPrimary: colors.surface,
+        onPrimary: colors.onPrimary,
         secondary: colors.secondary,
-        onSecondary: colors.surface,
+        onSecondary: colors.onSecondary,
         error: colors.error,
-        onError: colors.surface,
+        onError: colors.onPrimary,
         surface: colors.surface,
         onSurface: colors.textPrimary,
         outline: colors.border,
-        outlineVariant: colors.border,
+        outlineVariant: colors.divider,
         primaryContainer: colors.aiTint,
         onPrimaryContainer: colors.aiAccent,
         secondaryContainer: colors.warningTint,
         onSecondaryContainer: colors.warning,
-        surfaceContainerHighest: colors.background,
+        surfaceContainerHighest: colors.surfaceHighest,
       ),
 
       extensions: <ThemeExtension<dynamic>>[colors],
 
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
-        foregroundColor: colors.brandNavy,
+        foregroundColor: colors.onBackground,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         surfaceTintColor: Colors.transparent,
-        iconTheme: IconThemeData(color: colors.brandNavy),
+        iconTheme: IconThemeData(color: colors.onBackground),
         titleTextStyle: TextStyle(
-          color: colors.brandNavy,
+          color: colors.onBackground,
           fontSize: 20,
           fontWeight: FontWeight.w700,
           fontFamily: AppFonts.forLocale(locale),
@@ -72,8 +110,11 @@ abstract class AppTheme {
       ),
 
       cardTheme: CardThemeData(
-        color: colors.surface,
+        color: colors.surfaceElevated,
         elevation: 0,
+        shadowColor: colors.shadow.withValues(
+          alpha: colors.isDark ? 0.28 : 0.08,
+        ),
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
@@ -81,17 +122,30 @@ abstract class AppTheme {
         ),
       ),
 
-      dividerTheme: DividerThemeData(color: colors.border, thickness: 1),
+      dividerTheme: DividerThemeData(color: colors.divider, thickness: 1),
 
       iconTheme: IconThemeData(color: colors.iconColor),
 
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: colors.buttonColor,
-          foregroundColor: colors.surface,
+          foregroundColor: colors.onPrimary,
           disabledBackgroundColor: colors.disabledColor,
           disabledForegroundColor: colors.textSecondary,
           elevation: 0,
+          shadowColor: colors.primary.withValues(alpha: 0.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      ),
+
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: colors.buttonColor,
+          foregroundColor: colors.onPrimary,
+          disabledBackgroundColor: colors.disabledColor,
+          disabledForegroundColor: colors.textSecondary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
@@ -146,7 +200,7 @@ abstract class AppTheme {
       ),
 
       dialogTheme: DialogThemeData(
-        backgroundColor: colors.surface,
+        backgroundColor: colors.surfaceElevated,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         titleTextStyle: TextStyle(
@@ -164,9 +218,9 @@ abstract class AppTheme {
       ),
 
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: colors.surface,
+        backgroundColor: colors.surfaceElevated,
         surfaceTintColor: Colors.transparent,
-        modalBackgroundColor: colors.surface,
+        modalBackgroundColor: colors.surfaceElevated,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
@@ -175,10 +229,16 @@ abstract class AppTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: colors.brandNavy,
         contentTextStyle: TextStyle(
-          color: colors.surface,
+          color: colors.onBrand,
           fontFamily: AppFonts.forLocale(locale),
         ),
         behavior: SnackBarBehavior.floating,
+      ),
+
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colors.primary,
+        circularTrackColor: colors.progressTrack,
+        linearTrackColor: colors.progressTrack,
       ),
 
       checkboxTheme: CheckboxThemeData(
@@ -187,14 +247,14 @@ abstract class AppTheme {
               ? colors.primary
               : colors.surface,
         ),
-        checkColor: WidgetStateProperty.all(colors.surface),
+        checkColor: WidgetStateProperty.all(colors.onPrimary),
         side: BorderSide(color: colors.border),
       ),
 
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith<Color?>(
           (states) => states.contains(WidgetState.selected)
-              ? colors.surface
+              ? colors.onPrimary
               : colors.textSecondary,
         ),
         trackColor: WidgetStateProperty.resolveWith<Color?>(
@@ -202,6 +262,19 @@ abstract class AppTheme {
               ? colors.primary
               : colors.border,
         ),
+      ),
+
+      listTileTheme: ListTileThemeData(
+        iconColor: colors.iconColor,
+        textColor: colors.textPrimary,
+        selectedColor: colors.primary,
+        selectedTileColor: colors.selectedTint.withValues(alpha: 0.3),
+      ),
+
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: colors.surfaceElevated,
+        selectedItemColor: colors.primary,
+        unselectedItemColor: colors.textSecondary,
       ),
 
       textTheme: buildAppTextTheme(colors, locale),

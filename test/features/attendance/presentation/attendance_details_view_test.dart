@@ -111,6 +111,7 @@ void main() {
     );
     getIt.registerSingleton<ApiService>(apiService);
     registerAuthDependencies();
+    ensureThemeDependencies(prefs: prefsHelper);
     ensureAttendanceDependencies();
     ensureHomeDependencies();
     AppRouter.router.go(AppRoutes.attendanceDetails);

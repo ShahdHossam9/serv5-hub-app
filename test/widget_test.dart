@@ -98,6 +98,7 @@ void main() {
         _FakeAttendanceDeviceService();
     getIt.registerSingleton<AttendanceDeviceService>(deviceService);
     registerAuthDependencies();
+    ensureThemeDependencies(prefs: prefsHelper);
     ensureAttendanceDependencies();
     ensureHomeDependencies();
     ensureRequestsDependencies();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:serv5_hub/core/theming/app_colors_extension.dart';
 import 'package:serv5_hub/core/theming/font_styles.dart';
 
 class ResetSteps extends StatelessWidget {
@@ -9,11 +10,11 @@ class ResetSteps extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        const _Step(number: '1', label: 'Verify', active: true),
-        const Expanded(child: Divider(color: AppColors.border, thickness: 1)),
-        const _Step(number: '2', label: 'New password', active: true),
-        const Expanded(child: Divider(color: AppColors.border, thickness: 1)),
-        const _Step(number: '3', label: 'Done', active: false),
+        _Step(number: '1', label: 'Verify', active: true),
+        Expanded(child: Divider(color: context.colors.border, thickness: 1)),
+        _Step(number: '2', label: 'New password', active: true),
+        Expanded(child: Divider(color: context.colors.border, thickness: 1)),
+        _Step(number: '3', label: 'Done', active: false),
       ],
     );
   }
@@ -41,7 +42,9 @@ class _Step extends StatelessWidget {
             height: 21.w,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: active ? AppColors.primary : const Color(0xFFE9EEEB),
+              color: active
+                  ? context.colors.primary
+                  : context.colors.mutedSurface,
               borderRadius: BorderRadius.circular(7.r),
             ),
             child: Text(
@@ -49,7 +52,9 @@ class _Step extends StatelessWidget {
               style: FontStyles.sansRegular(
                 context,
                 fontSize: 12.sp,
-                color: active ? AppColors.surface : AppColors.textSecondary,
+                color: active
+                    ? context.colors.onPrimary
+                    : context.colors.textSecondary,
               ),
             ),
           ),
@@ -59,7 +64,9 @@ class _Step extends StatelessWidget {
             style: FontStyles.sansBold(
               context,
               fontSize: 10.sp,
-              color: active ? AppColors.primary : AppColors.textSecondary,
+              color: active
+                  ? context.colors.primary
+                  : context.colors.textSecondary,
             ),
           ),
         ],

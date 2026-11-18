@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/theming/app_colors_extension.dart';
+import '../../../../core/theming/app_theme_mode.dart';
 import '../../../../core/theming/font_styles.dart';
+import '../../../../core/theming/theme_cubit.dart';
 import '../../../../core/utils/extensions/context_extension.dart';
 import '../../../../core/widgets/feedback/custom_confirmation_dialog.dart';
 import '../../../auth/domain/entities/current_user.dart';
@@ -24,10 +26,43 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<ProfileView> {
+  final GlobalKey _themeButtonKey = GlobalKey();
+
   void _showPictureMessage() {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text('profile.pictureUnavailable'.tr())));
+  }
+
+  String _themeLabel(AppThemeMode mode) => switch (mode) {
+    AppThemeMode.light => 'profile.themeLight'.tr(),
+    AppThemeMode.dark => 'profile.themeDark'.tr(),
+    AppThemeMode.system => 'profile.themeSystem'.tr(),
+  };
+
+  void _changeTheme() {
+    final ThemeCubit cubit = context.read<ThemeCubit>();
+
+    final Brightness platform = MediaQuery.platformBrightnessOf(context);
+
+    final bool currentIsDark = cubit.state.resolvedIsDark(platform);
+
+    final AppThemeMode targetMode = currentIsDark
+        ? AppThemeMode.light
+        : AppThemeMode.dark;
+
+    final RenderObject? renderObject = _themeButtonKey.currentContext
+        ?.findRenderObject();
+
+    Offset? origin;
+
+    if (renderObject is RenderBox && renderObject.hasSize) {
+      origin = renderObject.localToGlobal(
+        renderObject.size.center(Offset.zero),
+      );
+    }
+
+    cubit.setMode(targetMode, transitionOffset: origin);
   }
 
   @override
@@ -87,6 +122,7 @@ class _ProfileViewState extends State<ProfileView> {
               'profile.language',
               () => showLanguagePicker(context),
             ),
+
             _menuTile(
               context,
               Icons.notifications_none_rounded,
@@ -142,7 +178,36 @@ class _ProfileViewState extends State<ProfileView> {
     );
     if (widget.embedded) return content;
     return Scaffold(
-      appBar: AppBar(title: Text('profile.title'.tr())),
+      appBar: AppBar(
+        title: Text('profile.title'.tr()),
+        actions: <Widget>[
+          BlocBuilder<ThemeCubit, AppThemeMode>(
+            builder: (BuildContext context, AppThemeMode mode) {
+              final Brightness platform = MediaQuery.platformBrightnessOf(
+                context,
+              );
+              final bool currentIsDark = mode.resolvedIsDark(platform);
+              final AppThemeMode targetMode = currentIsDark
+                  ? AppThemeMode.light
+                  : AppThemeMode.dark;
+              final AppColorsExtension colors = context.colors;
+              return IconButton(
+                key: _themeButtonKey,
+                tooltip: 'profile.themeSwitchTo'.tr(
+                  namedArgs: <String, String>{'mode': _themeLabel(targetMode)},
+                ),
+                icon: Icon(
+                  currentIsDark
+                      ? Icons.dark_mode_rounded
+                      : Icons.light_mode_rounded,
+                  color: colors.onBackground,
+                ),
+                onPressed: _changeTheme,
+              );
+            },
+          ),
+        ],
+      ),
       body: content,
     );
   }
@@ -155,7 +220,7 @@ class _ProfileViewState extends State<ProfileView> {
           context.gapH(8),
           Container(
             decoration: BoxDecoration(
-              color: context.colors.surface,
+              color: context.colors.surfaceElevated,
               border: Border.all(color: context.colors.border),
               borderRadius: BorderRadius.circular(18.r),
             ),
@@ -172,11 +237,13 @@ class _ProfileViewState extends State<ProfileView> {
     BuildContext context,
     IconData icon,
     String label,
-    VoidCallback onTap,
-  ) => ListTile(
+    VoidCallback onTap, {
+    Widget? subtitle,
+  }) => ListTile(
     contentPadding: EdgeInsets.symmetric(horizontal: 14.w),
     leading: Icon(icon, color: context.colors.primary),
     title: Text(label.tr(), style: FontStyles.cardTitle(context)),
+    subtitle: subtitle,
     trailing: Icon(
       Icons.chevron_right_rounded,
       color: context.colors.textSecondary,
@@ -184,78 +251,6 @@ class _ProfileViewState extends State<ProfileView> {
     onTap: onTap,
   );
 }
-
-// class _ProfileDetails extends StatelessWidget {
-//   const _ProfileDetails({required this.user});
-
-//   final CurrentUser? user;
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final CurrentUserProfile? profile = user?.profile;
-//     return Container(
-//       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-//       decoration: BoxDecoration(
-//         color: context.colors.surface,
-//         border: Border.all(color: context.colors.border),
-//         borderRadius: BorderRadius.circular(18.r),
-//       ),
-//       child: Material(
-//         color: Colors.transparent,
-//         child: Column(
-//           children: <Widget>[
-//             _value(
-//               context,
-//               'profile.phone',
-//               profile?.phone,
-//               Icons.phone_outlined,
-//             ),
-//             Divider(height: 1.h),
-//             _value(
-//               context,
-//               'profile.company',
-//               profile?.company?.name,
-//               Icons.business_outlined,
-//             ),
-//             Divider(height: 1.h),
-//             _value(
-//               context,
-//               'profile.branch',
-//               profile?.branch?.name,
-//               Icons.location_on_outlined,
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-
-//   Widget _value(
-//     BuildContext context,
-//     String label,
-//     String? value,
-//     IconData icon,
-//   ) => ListTile(
-//     contentPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-//     leading: Container(
-//       width: 38.r,
-//       height: 38.r,
-//       decoration: BoxDecoration(
-//         color: context.colors.primary.withValues(alpha: .1),
-//         shape: BoxShape.circle,
-//       ),
-//       child: Icon(icon, color: context.colors.primary, size: 19.r),
-//     ),
-//     title: Text(label.tr(), style: FontStyles.caption(context)),
-//     subtitle: Padding(
-//       padding: EdgeInsets.only(top: 3.h),
-//       child: Text(
-//         value?.trim().isNotEmpty == true ? value! : '-',
-//         style: FontStyles.cardTitle(context),
-//       ),
-//     ),
-//   );
-// }
 
 class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({
@@ -299,7 +294,7 @@ class _ProfileHeader extends StatelessWidget {
                   style: FontStyles.sansBold(
                     context,
                     fontSize: 20.sp,
-                    color: colors.surface,
+                    color: colors.onPrimary,
                   ),
                 ),
               ),
@@ -311,7 +306,7 @@ class _ProfileHeader extends StatelessWidget {
                   icon: Icon(
                     Icons.camera_alt_rounded,
                     size: 16.r,
-                    color: colors.surface,
+                    color: colors.onSecondary,
                   ),
                   style: IconButton.styleFrom(
                     backgroundColor: colors.secondary,
@@ -331,7 +326,7 @@ class _ProfileHeader extends StatelessWidget {
                   style: FontStyles.sansBold(
                     context,
                     fontSize: 20.sp,
-                    color: colors.surface,
+                    color: colors.onBrand,
                   ),
                 ),
                 context.gapH(4),
@@ -340,7 +335,7 @@ class _ProfileHeader extends StatelessWidget {
                   style: FontStyles.sansRegular(
                     context,
                     fontSize: 13.sp,
-                    color: colors.surface.withValues(alpha: .8),
+                    color: colors.onBrand.withValues(alpha: .8),
                   ),
                 ),
                 context.gapH(10),
@@ -349,7 +344,7 @@ class _ProfileHeader extends StatelessWidget {
                   style: FontStyles.sansRegular(
                     context,
                     fontSize: 11.sp,
-                    color: colors.surface.withValues(alpha: .7),
+                    color: colors.onBrand.withValues(alpha: .7),
                   ),
                 ),
               ],

@@ -20,30 +20,35 @@ abstract class FontStyles {
   static TextStyle brandTitle(BuildContext context, {Color? color}) =>
       AppTextStyles.heading24Bold(
         isArabic: AppTextStyles.isArabic(context),
+        context: context,
         color: color ?? context.colors.primary,
       );
 
   static TextStyle brandSubtitle(BuildContext context, {Color? color}) =>
       AppTextStyles.heading16Bold(
         isArabic: AppTextStyles.isArabic(context),
+        context: context,
         color: color ?? context.colors.secondary,
       );
 
   static TextStyle brandTagline(BuildContext context, {Color? color}) =>
       AppTextStyles.body13Regular(
         isArabic: AppTextStyles.isArabic(context),
+        context: context,
         color: color ?? context.colors.textSecondary,
       );
 
   static TextStyle screenTitle(BuildContext context, {Color? color}) =>
       AppTextStyles.heading22Bold(
         isArabic: AppTextStyles.isArabic(context),
-        color: color ?? context.colors.brandNavy,
+        context: context,
+        color: color ?? context.colors.onBackground,
       );
 
   static TextStyle screenSubtitle(BuildContext context, {Color? color}) =>
       AppTextStyles.body13Regular(
         isArabic: AppTextStyles.isArabic(context),
+        context: context,
         color: color ?? context.colors.textSecondary,
       );
 
@@ -53,10 +58,11 @@ abstract class FontStyles {
     Color? color,
   }) => AppTextStyles.heading15Bold(
     isArabic: AppTextStyles.isArabic(context),
+    context: context,
     isSelected: isSelected,
     color:
         color ??
-        (isSelected ? context.colors.surface : context.colors.textPrimary),
+        (isSelected ? context.colors.onPrimary : context.colors.textPrimary),
   );
 
   static TextStyle cardSubtitle(
@@ -65,11 +71,12 @@ abstract class FontStyles {
     Color? color,
   }) => AppTextStyles.body12Regular(
     isArabic: AppTextStyles.isArabic(context),
+    context: context,
     isSelected: isSelected,
     color:
         color ??
         (isSelected
-            ? context.colors.surface.withValues(alpha: 0.85)
+            ? context.colors.onPrimary.withValues(alpha: 0.85)
             : context.colors.textSecondary),
   );
 
@@ -79,31 +86,36 @@ abstract class FontStyles {
     double? fontSize,
   }) => AppTextStyles.button15Bold(
     isArabic: AppTextStyles.isArabic(context),
-    color: color ?? context.colors.surface,
+    context: context,
+    color: color ?? context.colors.onPrimary,
     fontSize: fontSize,
   );
 
   static TextStyle inputHint(BuildContext context, {Color? color}) =>
       AppTextStyles.body13Regular(
         isArabic: AppTextStyles.isArabic(context),
+        context: context,
         color: color ?? context.colors.textSecondary,
       );
 
   static TextStyle linkText(BuildContext context, {Color? color}) =>
       AppTextStyles.link13SemiBold(
         isArabic: AppTextStyles.isArabic(context),
+        context: context,
         color: color ?? context.colors.primary,
       );
 
   static TextStyle body(BuildContext context, {Color? color}) =>
       AppTextStyles.body14Regular(
         isArabic: AppTextStyles.isArabic(context),
+        context: context,
         color: color ?? context.colors.textPrimary,
       );
 
   static TextStyle caption(BuildContext context, {Color? color}) =>
       AppTextStyles.caption11Medium(
         isArabic: AppTextStyles.isArabic(context),
+        context: context,
         color: color ?? context.colors.textSecondary,
       );
 
@@ -115,7 +127,7 @@ abstract class FontStyles {
     fontFamily: _font(context),
     fontSize: fontSize ?? 16.5,
     fontWeight: FontWeight.w700,
-    color: color ?? context.colors.brandNavy,
+    color: color ?? context.colors.onBackground,
     height: 1.2,
   );
 

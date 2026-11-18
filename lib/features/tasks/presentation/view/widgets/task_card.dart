@@ -42,7 +42,7 @@ class TaskCard extends StatelessWidget {
                       style: FontStyles.sansBold(
                         context,
                         fontSize: 16.sp,
-                        color: colors.brandNavy,
+                        color: colors.onBackground,
                         height: 1.25,
                       ),
                     ),

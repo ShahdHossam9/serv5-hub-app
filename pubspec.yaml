@@ -32,7 +32,7 @@ dependencies:
   android_id: ^0.6.0
   device_info_plus: ^13.3.0
   network_info_plus: ^8.2.1
-
+  animated_theme_switcher_plus: ^1.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

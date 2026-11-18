@@ -10,6 +10,13 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     required this.textSecondary,
     required this.background,
     required this.surface,
+    required this.surfaceElevated,
+    required this.surfaceHighest,
+    required this.onBackground,
+    required this.onPrimary,
+    required this.onSecondary,
+    required this.onBrand,
+    required this.brandNavy,
     required this.iconColor,
     required this.buttonColor,
     required this.disabledColor,
@@ -17,10 +24,17 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     required this.success,
     required this.warning,
     required this.border,
+    required this.divider,
+    required this.scrim,
+    required this.shadow,
     required this.successTint,
     required this.warningTint,
     required this.aiAccent,
     required this.aiTint,
+    required this.progressTrack,
+    required this.mutedSurface,
+    required this.successStrong,
+    required this.selectedTint,
   });
 
   final Color primary;
@@ -29,6 +43,13 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   final Color textSecondary;
   final Color background;
   final Color surface;
+  final Color surfaceElevated;
+  final Color surfaceHighest;
+  final Color onBackground;
+  final Color onPrimary;
+  final Color onSecondary;
+  final Color onBrand;
+  final Color brandNavy;
   final Color iconColor;
   final Color buttonColor;
   final Color disabledColor;
@@ -36,10 +57,17 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   final Color success;
   final Color warning;
   final Color border;
+  final Color divider;
+  final Color scrim;
+  final Color shadow;
   final Color successTint;
   final Color warningTint;
   final Color aiAccent;
   final Color aiTint;
+  final Color progressTrack;
+  final Color mutedSurface;
+  final Color successStrong;
+  final Color selectedTint;
 
   // Legacy aliases.
   Color get parchment => background;
@@ -57,8 +85,7 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
 
   bool get isDark => background.computeLuminance() < 0.5;
 
-  Color get brandNavy => AppColors.brandNavy;
-  Color get brandOrange => AppColors.secondary;
+  Color get brandOrange => secondary;
 
   Color get goldDark => secondary;
   Color get goldBorder => border;
@@ -82,6 +109,13 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     textSecondary: AppColors.textSecondary,
     background: AppColors.background,
     surface: AppColors.surface,
+    surfaceElevated: AppColors.surface,
+    surfaceHighest: AppColors.background,
+    onBackground: AppColors.onBackground,
+    onPrimary: AppColors.onPrimary,
+    onSecondary: AppColors.onSecondary,
+    onBrand: AppColors.onBrand,
+    brandNavy: AppColors.brandNavy,
     iconColor: AppColors.iconColor,
     buttonColor: AppColors.buttonColor,
     disabledColor: AppColors.disabledColor,
@@ -89,31 +123,51 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     success: AppColors.success,
     warning: AppColors.warning,
     border: AppColors.border,
+    divider: AppColors.divider,
+    scrim: AppColors.scrim,
+    shadow: AppColors.shadow,
     successTint: AppColors.successTint,
     warningTint: AppColors.warningTint,
     aiAccent: AppColors.aiAccent,
     aiTint: AppColors.aiTint,
+    progressTrack: AppColors.progressTrack,
+    mutedSurface: AppColors.mutedSurface,
+    successStrong: AppColors.successStrong,
+    selectedTint: AppColors.selectedTint,
   );
 
-  // Same approved palette, without introducing additional colors.
   static const AppColorsExtension dark = AppColorsExtension(
-    primary: AppColors.primary,
-    secondary: AppColors.secondary,
-    textPrimary: AppColors.textPrimary,
-    textSecondary: AppColors.textSecondary,
-    background: AppColors.background,
-    surface: AppColors.surface,
-    iconColor: AppColors.brandNavy,
-    buttonColor: AppColors.primary,
-    disabledColor: AppColors.border,
-    error: AppColors.warning,
-    success: AppColors.textSecondary,
-    warning: AppColors.warning,
-    border: AppColors.border,
-    successTint: AppColors.successTint,
-    warningTint: AppColors.warningTint,
-    aiAccent: AppColors.aiAccent,
-    aiTint: AppColors.aiTint,
+    primary: AppColors.darkPrimary,
+    secondary: AppColors.darkSecondary,
+    textPrimary: AppColors.darkTextPrimary,
+    textSecondary: AppColors.darkTextSecondary,
+    background: AppColors.darkBackground,
+    surface: AppColors.darkSurface,
+    surfaceElevated: AppColors.darkSurfaceElevated,
+    surfaceHighest: AppColors.darkSurfaceHighest,
+    onBackground: AppColors.darkOnBackground,
+    onPrimary: AppColors.darkOnPrimary,
+    onSecondary: AppColors.darkOnSecondary,
+    onBrand: AppColors.darkOnBrand,
+    brandNavy: AppColors.darkBrandNavy,
+    iconColor: AppColors.darkIconColor,
+    buttonColor: AppColors.darkPrimary,
+    disabledColor: AppColors.darkDisabled,
+    error: AppColors.darkError,
+    success: AppColors.darkSuccess,
+    warning: AppColors.darkWarning,
+    border: AppColors.darkBorder,
+    divider: AppColors.darkDivider,
+    scrim: AppColors.darkScrim,
+    shadow: AppColors.darkShadow,
+    successTint: AppColors.darkSuccessTint,
+    warningTint: AppColors.darkWarningTint,
+    aiAccent: AppColors.darkAiAccent,
+    aiTint: AppColors.darkAiTint,
+    progressTrack: AppColors.darkProgressTrack,
+    mutedSurface: AppColors.darkMutedSurface,
+    successStrong: AppColors.darkSuccessStrong,
+    selectedTint: AppColors.darkSelectedTint,
   );
 
   @override
@@ -124,6 +178,13 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     Color? textSecondary,
     Color? background,
     Color? surface,
+    Color? surfaceElevated,
+    Color? surfaceHighest,
+    Color? onBackground,
+    Color? onPrimary,
+    Color? onSecondary,
+    Color? onBrand,
+    Color? brandNavy,
     Color? iconColor,
     Color? buttonColor,
     Color? disabledColor,
@@ -131,10 +192,17 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     Color? success,
     Color? warning,
     Color? border,
+    Color? divider,
+    Color? scrim,
+    Color? shadow,
     Color? successTint,
     Color? warningTint,
     Color? aiAccent,
     Color? aiTint,
+    Color? progressTrack,
+    Color? mutedSurface,
+    Color? successStrong,
+    Color? selectedTint,
   }) {
     return AppColorsExtension(
       primary: primary ?? this.primary,
@@ -143,6 +211,13 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       textSecondary: textSecondary ?? this.textSecondary,
       background: background ?? this.background,
       surface: surface ?? this.surface,
+      surfaceElevated: surfaceElevated ?? this.surfaceElevated,
+      surfaceHighest: surfaceHighest ?? this.surfaceHighest,
+      onBackground: onBackground ?? this.onBackground,
+      onPrimary: onPrimary ?? this.onPrimary,
+      onSecondary: onSecondary ?? this.onSecondary,
+      onBrand: onBrand ?? this.onBrand,
+      brandNavy: brandNavy ?? this.brandNavy,
       iconColor: iconColor ?? this.iconColor,
       buttonColor: buttonColor ?? this.buttonColor,
       disabledColor: disabledColor ?? this.disabledColor,
@@ -150,10 +225,17 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       success: success ?? this.success,
       warning: warning ?? this.warning,
       border: border ?? this.border,
+      divider: divider ?? this.divider,
+      scrim: scrim ?? this.scrim,
+      shadow: shadow ?? this.shadow,
       successTint: successTint ?? this.successTint,
       warningTint: warningTint ?? this.warningTint,
       aiAccent: aiAccent ?? this.aiAccent,
       aiTint: aiTint ?? this.aiTint,
+      progressTrack: progressTrack ?? this.progressTrack,
+      mutedSurface: mutedSurface ?? this.mutedSurface,
+      successStrong: successStrong ?? this.successStrong,
+      selectedTint: selectedTint ?? this.selectedTint,
     );
   }
 
@@ -171,6 +253,13 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       background: Color.lerp(background, other.background, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
+      surfaceElevated: Color.lerp(surfaceElevated, other.surfaceElevated, t)!,
+      surfaceHighest: Color.lerp(surfaceHighest, other.surfaceHighest, t)!,
+      onBackground: Color.lerp(onBackground, other.onBackground, t)!,
+      onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
+      onSecondary: Color.lerp(onSecondary, other.onSecondary, t)!,
+      onBrand: Color.lerp(onBrand, other.onBrand, t)!,
+      brandNavy: Color.lerp(brandNavy, other.brandNavy, t)!,
       iconColor: Color.lerp(iconColor, other.iconColor, t)!,
       buttonColor: Color.lerp(buttonColor, other.buttonColor, t)!,
       disabledColor: Color.lerp(disabledColor, other.disabledColor, t)!,
@@ -178,10 +267,17 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       success: Color.lerp(success, other.success, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       border: Color.lerp(border, other.border, t)!,
+      divider: Color.lerp(divider, other.divider, t)!,
+      scrim: Color.lerp(scrim, other.scrim, t)!,
+      shadow: Color.lerp(shadow, other.shadow, t)!,
       successTint: Color.lerp(successTint, other.successTint, t)!,
       warningTint: Color.lerp(warningTint, other.warningTint, t)!,
       aiAccent: Color.lerp(aiAccent, other.aiAccent, t)!,
       aiTint: Color.lerp(aiTint, other.aiTint, t)!,
+      progressTrack: Color.lerp(progressTrack, other.progressTrack, t)!,
+      mutedSurface: Color.lerp(mutedSurface, other.mutedSurface, t)!,
+      successStrong: Color.lerp(successStrong, other.successStrong, t)!,
+      selectedTint: Color.lerp(selectedTint, other.selectedTint, t)!,
     );
   }
 }
