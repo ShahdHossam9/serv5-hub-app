@@ -14,7 +14,6 @@ import '../../../../core/navigation/navigation_context_extension.dart';
 import '../manager/home_cubit.dart';
 import '../manager/home_state.dart';
 import 'widgets/home_header.dart';
-import 'widgets/next_step_card.dart';
 import 'widgets/priorities_section.dart';
 
 class HomeView extends StatelessWidget {
@@ -107,10 +106,7 @@ class HomeView extends StatelessWidget {
                           ),
                         ),
                       SizedBox(height: 12.h),
-                      NextStepCard(
-                        isCheckedIn: state.isCheckedIn,
-                        isCheckedOut: state.isCheckedOut,
-                      ),
+
                       SizedBox(height: 16.h),
                       AttendanceDetailsSection(
                         hasAttendance: state.hasAttendance,

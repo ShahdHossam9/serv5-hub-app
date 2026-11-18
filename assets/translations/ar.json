@@ -331,6 +331,7 @@
     "generalTitle": "إعلان الشركة",
     "generalDescription": "دليل بيئة العمل المحدّث متاح الآن.",
     "attendanceReminderTitle": "تذكير بالحضور",
-    "attendanceReminderDescription": "تذكر تسجيل الحضور عند الوصول إلى الفرع."
+    "attendanceReminderDescription": "تذكر تسجيل الحضور عند الوصول إلى الفرع.",
+    "details": "التفاصيل"
   }
 }

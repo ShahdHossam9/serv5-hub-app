@@ -29,13 +29,22 @@ class HomeHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'home.date'.tr(),
+                DateFormat.yMMMMEEEEd(context.locale.languageCode)
+                    .format(DateTime.now()),
                 style: FontStyles.sansSemiBold(
                   context,
                   fontSize: 12.sp,
                   color: colors.textSecondary,
                 ),
               ),
+              // Text(
+              //   'home.date'.tr(),
+              //   style: FontStyles.sansSemiBold(
+              //     context,
+              //     fontSize: 12.sp,
+              //     color: colors.textSecondary,
+              //   ),
+              // ),
               SizedBox(height: 4.h),
               Text(
                 homeGreetingKey(greetingPeriod).tr(

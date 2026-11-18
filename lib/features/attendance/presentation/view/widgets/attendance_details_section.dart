@@ -44,6 +44,7 @@ class AttendanceDetailsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppColorsExtension colors = context.colors;
+
     final List<(String, String)> rows = hasAttendance
         ? <(String, String)>[
             ('home.schedule'.tr(), 'home.flexibleHours'.tr()),
@@ -127,7 +128,7 @@ class AttendanceDetailsSection extends StatelessWidget {
           children: <Widget>[
             HomeSectionHeading(
               title: 'home.attendanceDetails'.tr(),
-              trailing: 'home.today'.tr(),
+              trailing: 'home.details'.tr(),
             ),
             SizedBox(height: 8.h),
             Container(
