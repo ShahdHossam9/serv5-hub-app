@@ -15,6 +15,8 @@ abstract class AppRoutes {
   static const String profileName = 'profile';
   static const String attendanceDetailsName = 'attendanceDetails';
   static const String attendanceDetails = '/attendance-details';
+  static const String legacyWebsiteCheckIn = '/legacy-website-checkin';
+  static const String legacyWebsiteCheckInName = 'legacyWebsiteCheckIn';
   static const String forgotPassword = '/forgot-password';
   static const String resetPassword = '/reset-password';
   static const String profile = '/profile';

@@ -20,6 +20,7 @@
     "greetingAfternoon": "Good afternoon,\n{name}",
     "greetingEvening": "Good evening,\n{name}",
     "checkIn": "Check In",
+    "websiteCheckIn": "Website Check-in",
     "checkingIn": "Checking in...",
     "checkInSuccess": "Check-in recorded successfully.",
     "checkingOut": "Checking out...",
@@ -257,6 +258,10 @@
       "weekendDays": "Weekend",
       "totalWorkHours": "Work hours"
     }
+  },
+  "legacyWebsite": {
+    "title": "Legacy HR System",
+    "loadFailed": "Unable to load the website. Please try again."
   },
   "profile": {
     "title": "Profile",

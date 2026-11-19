@@ -31,6 +31,7 @@ import '../../features/attendance/presentation/manager/check_in_cubit.dart';
 import '../../features/attendance/presentation/manager/attendance_details_cubit.dart';
 import '../../features/attendance/presentation/manager/attendance_details_state.dart';
 import '../../features/home/presentation/manager/home_cubit.dart';
+import '../../features/legacy_website/presentation/manager/legacy_website_cubit.dart';
 import '../../features/requests/data/datasource/requests_remote_data_source.dart';
 import '../../features/requests/data/repo/requests_repository_impl.dart';
 import '../../features/requests/domain/repo/requests_repository.dart';
@@ -209,6 +210,12 @@ void ensureHomeDependencies() {
     getIt.registerFactory<HomeCubit>(
       () => HomeCubit(userName: _cachedHomeUserName()),
     );
+  }
+}
+
+void ensureLegacyWebsiteDependencies() {
+  if (!getIt.isRegistered<LegacyWebsiteCubit>()) {
+    getIt.registerFactory<LegacyWebsiteCubit>(LegacyWebsiteCubit.new);
   }
 }
 

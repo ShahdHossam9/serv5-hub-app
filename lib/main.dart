@@ -43,6 +43,7 @@ Future<void> main() async {
   ensureThemeDependencies(prefs: prefsHelper);
   ensureAttendanceDependencies();
   ensureHomeDependencies();
+  ensureLegacyWebsiteDependencies();
   ensureRequestsDependencies();
   ensureTasksDependencies();
 

@@ -101,6 +101,7 @@ void main() {
     ensureThemeDependencies(prefs: prefsHelper);
     ensureAttendanceDependencies();
     ensureHomeDependencies();
+    ensureLegacyWebsiteDependencies();
     ensureRequestsDependencies();
 
     await tester.pumpWidget(

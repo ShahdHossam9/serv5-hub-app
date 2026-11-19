@@ -13,6 +13,9 @@ import 'package:serv5_hub/features/attendance/presentation/view/widgets/attendan
 import '../../../../core/failure/failures.dart';
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/navigation/navigation_context_extension.dart';
+import '../../../../core/theming/app_colors_extension.dart';
+import '../../../../core/theming/font_styles.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../manager/home_cubit.dart';
 import '../manager/home_state.dart';
 import 'widgets/home_header.dart';
@@ -101,6 +104,25 @@ class HomeView extends StatelessWidget {
                         checkOutTime: state.checkOutTime,
                         branchName: attendance?.branch?.name,
                         checkoutMessage: checkoutMessage,
+                      ),
+                      SizedBox(height: 12.h),
+                      AppButton(
+                        key: const ValueKey<String>('website-checkin-action'),
+                        label: 'home.websiteCheckIn'.tr(),
+                        leadingIcon: Icon(
+                          Icons.language_rounded,
+                          size: 20.r,
+                          color: context.colors.gold,
+                        ),
+                        variant: AppButtonVariant.outlined,
+                        height: 48.h,
+                        textStyle: FontStyles.buttonText(
+                          context,
+                          color: context.colors.gold,
+                        ),
+                        onPressed: () => context.pushNamed(
+                          AppRoutes.legacyWebsiteCheckInName,
+                        ),
                       ),
                       if (checkInState is AttendanceLoadFailure)
                         Align(

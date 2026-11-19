@@ -25,6 +25,8 @@ import 'package:serv5_hub/features/attendance/presentation/manager/check_in_cubi
 import 'package:serv5_hub/features/home/presentation/manager/home_cubit.dart';
 import 'package:serv5_hub/features/attendance/presentation/view/attendance_details_view.dart';
 import 'package:serv5_hub/features/home/presentation/view/home_view.dart';
+import 'package:serv5_hub/features/legacy_website/presentation/manager/legacy_website_cubit.dart';
+import 'package:serv5_hub/features/legacy_website/presentation/view/legacy_website_view.dart';
 import 'package:serv5_hub/features/requests/presentation/view/requests_screen.dart';
 import 'package:serv5_hub/features/tasks/presentation/view/tasks_view.dart';
 import 'package:serv5_hub/features/tasks/presentation/view/task_details_view.dart';
@@ -369,6 +371,15 @@ abstract class AppRouter {
               child: const AttendanceDetailsView(),
             );
           },
+        ),
+        GoRoute(
+          path: AppRoutes.legacyWebsiteCheckIn,
+          name: AppRoutes.legacyWebsiteCheckInName,
+          builder: (BuildContext context, GoRouterState state) =>
+              BlocProvider<LegacyWebsiteCubit>(
+                create: (_) => getIt<LegacyWebsiteCubit>()..load(),
+                child: const LegacyWebsiteView(),
+              ),
         ),
         GoRoute(
           path: AppRoutes.forgotPassword,

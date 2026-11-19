@@ -20,6 +20,7 @@
     "greetingAfternoon": "طاب يومك،\n{name}",
     "greetingEvening": "مساء الخير،\n{name}",
     "checkIn": "تسجيل الحضور",
+    "websiteCheckIn": "تسجيل الحضور عبر الموقع",
     "checkingIn": "جارٍ تسجيل الحضور...",
     "checkInSuccess": "تم تسجيل الحضور بنجاح.",
     "checkingOut": "جارٍ تسجيل الانصراف...",
@@ -257,6 +258,10 @@
       "weekendDays": "أيام العطلات",
       "totalWorkHours": "ساعات العمل"
     }
+  },
+  "legacyWebsite": {
+    "title": "نظام الموارد البشرية القديم",
+    "loadFailed": "تعذر تحميل الموقع. يرجى المحاولة مرة أخرى."
   },
   "profile": {
     "title": "الملف الشخصي",
