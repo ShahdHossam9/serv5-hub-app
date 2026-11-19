@@ -22,17 +22,14 @@ class AttendanceHistoryDayCard extends StatelessWidget {
     final Color? statusColor = _serverColor(day.statusColor);
     final Color? statusBackground = _serverColor(day.statusBg);
     final String fallbackStatusColor = _fallbackStatus(context, day.status);
-    final String label = localizedAttendanceValue(
-      context,
-      day.statusLabel,
-      day.statusLabelAr,
-      null,
-      _statusLabel(context, day.status),
-    );
+    final String translatedStatus = _statusLabel(context, day.status);
+    final String label = translatedStatus == '—'
+        ? (day.statusLabel ?? '—')
+        : translatedStatus;
     final String dateLabel = localizedAttendanceValue(
       context,
       day.dayDateLabel,
-      day.dayDateLabelAr,
+      day.dayName,
       null,
       day.date ?? '—',
     );
@@ -110,6 +107,8 @@ class AttendanceHistoryDayCard extends StatelessWidget {
     switch (status) {
       case 'present':
         return 'attendance.present'.tr();
+      case 'late':
+        return 'attendance.late'.tr();
       case 'absent':
         return 'attendance.absent'.tr();
       case 'permission':
@@ -127,6 +126,8 @@ class AttendanceHistoryDayCard extends StatelessWidget {
     switch (status) {
       case 'absent':
         return '#F44336';
+      case 'late':
+        return '#F59E0B';
       case 'permission':
       case 'leave':
       case 'weekend':

@@ -23,6 +23,7 @@ class CheckInRemoteDataSourceImpl implements CheckInRemoteDataSource {
     return _submitAttendance(
       endpoint: ApisEndpoints.checkIn,
       defaultFailureMessage: 'Check-in failed.',
+      includeWifi: true,
     );
   }
 
@@ -31,17 +32,19 @@ class CheckInRemoteDataSourceImpl implements CheckInRemoteDataSource {
     return _submitAttendance(
       endpoint: ApisEndpoints.checkOut,
       defaultFailureMessage: 'Check-out failed.',
+      includeWifi: false,
     );
   }
 
   Future<AttendanceEntity> _submitAttendance({
     required String endpoint,
     required String defaultFailureMessage,
+    required bool includeWifi,
   }) async {
     final CheckInRequestModel request = await _deviceService.createRequest();
     final result = await _apiService.post(
       urlEndPoint: endpoint,
-      data: request.toJson(),
+      data: includeWifi ? request.toJson() : request.toCheckOutJson(),
     );
 
     return result.fold((Failure failure) => throw failure, (dynamic response) {

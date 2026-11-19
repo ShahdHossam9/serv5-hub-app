@@ -53,6 +53,32 @@ void main() {
       expect(cubit.state.workingDuration, const Duration(hours: 8));
     });
 
+    test('uses server working state and elapsed seconds', () {
+      final DateTime checkInTime = DateTime(2026, 11, 15, 9);
+      final HomeCubit cubit = HomeCubit(
+        now: () => checkInTime.add(const Duration(hours: 3, minutes: 42)),
+      );
+      addTearDown(cubit.close);
+
+      cubit.recordAttendance(
+        AttendanceEntity(
+          checkInTime: checkInTime,
+          isWorkingNow: true,
+          elapsedSeconds: 13338,
+          canCheckOut: false,
+          checkoutReason: 'minimum_work_duration_not_completed',
+        ),
+      );
+
+      expect(cubit.state.isCheckedIn, isTrue);
+      expect(cubit.state.workingDuration, const Duration(seconds: 13338));
+      expect(cubit.state.attendanceRecord?.canCheckOut, isFalse);
+      expect(
+        cubit.state.attendanceRecord?.checkoutReason,
+        'minimum_work_duration_not_completed',
+      );
+    });
+
     test('clears attendance when today has no record', () async {
       final HomeCubit cubit = HomeCubit();
       addTearDown(cubit.close);

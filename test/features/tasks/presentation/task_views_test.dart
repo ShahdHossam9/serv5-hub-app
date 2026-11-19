@@ -5,13 +5,37 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serv5_hub/core/di/service_locator.dart';
 import 'package:serv5_hub/core/theming/app_theme.dart';
+import 'package:serv5_hub/features/tasks/domain/entities/task_entity.dart';
+import 'package:serv5_hub/features/tasks/domain/repo/tasks_repository.dart';
 import 'package:serv5_hub/features/tasks/presentation/view/task_details_view.dart';
 import 'package:serv5_hub/features/tasks/presentation/view/tasks_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../fake_tasks_repository.dart';
+
 void main() {
   setUp(() async {
     await getIt.reset();
+    getIt.registerLazySingleton<TasksRepository>(
+      () => FakeTasksRepository(
+        tasks: <TaskEntity>[
+          TaskEntity(
+            id: 'payroll-report',
+            title: 'Prepare monthly payroll report',
+            description: 'Review payroll before submission',
+            team: 'Finance',
+            dueAt: DateTime.now().add(const Duration(days: 1)),
+            priority: TaskPriority.high,
+            status: TaskStatus.inProgress,
+            assignedBy: 'Omar',
+            assignedTo: 'You',
+            createdAt: DateTime.now(),
+            startedAt: DateTime.now(),
+            progress: 0.5,
+          ),
+        ],
+      ),
+    );
     ensureTasksDependencies();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await EasyLocalization.ensureInitialized();

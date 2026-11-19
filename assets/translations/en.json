@@ -30,6 +30,12 @@
     "checkedOutAt": "Checked out at {time}",
     "work": "Work",
     "checkOut": "Check Out",
+    "checkoutReasons": {
+      "notCheckedIn": "Check in before checking out.",
+      "alreadyCheckedOut": "You have already checked out today.",
+      "minimumDuration": "Check-out is available after completing the minimum work duration.",
+      "minimumDurationWithTime": "Check-out is available at {time}."
+    },
     "notCheckedIn": "Not checked in",
     "scheduledStartMessage": "Your scheduled start time is 09:00 AM",
     "scheduleStart": "Schedule start",
@@ -126,12 +132,16 @@
     "dueToday": "Due today",
     "needsAttention": "Needs attention",
     "allCount": "All · {count}",
+    "searchHint": "Search tasks",
+    "loadMore": "Load more",
     "filter": {
       "pending": "Pending",
       "inProgress": "In progress",
       "completed": "Completed"
     },
     "priority": {
+      "all": "All priorities",
+      "urgent": "Urgent",
       "high": "High",
       "medium": "Medium",
       "low": "Low"
@@ -157,8 +167,9 @@
     "taskCreated": "Task created.",
     "activity": "Activity",
     "assignedBy": "Assigned by",
+    "assignedToLabel": "Assigned to",
     "taskStarted": "Task started",
-    "assignedToOmar": "Assigned to Omar",
+    "createdBy": "Created by {name}",
     "taskCompleted": "Task completed",
     "current": "Current",
     "created": "Created",
@@ -196,6 +207,7 @@
     "history": "History",
     "noHistory": "No attendance history is available.",
     "present": "Present",
+    "late": "Late",
     "verified": "Verified",
     "inProgress": "In progress",
     "pending": "Pending",
@@ -231,7 +243,6 @@
     "permission": "Permission",
     "leave": "Leave",
     "weekend": "Weekend",
-    "date": "Date",
     "dateRange": "Date range",
     "clearFilters": "Clear filters",
     "loadingHistory": "Loading attendance history…",
@@ -244,8 +255,6 @@
       "permissionDays": "Permission",
       "leaveDays": "Leave",
       "weekendDays": "Weekend",
-      "totalDelayMinutes": "Delay minutes",
-      "totalWorkMinutes": "Work minutes",
       "totalWorkHours": "Work hours"
     }
   },

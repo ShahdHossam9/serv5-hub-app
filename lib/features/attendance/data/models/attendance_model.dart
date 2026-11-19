@@ -18,6 +18,14 @@ class AttendanceModel {
     this.createdAt,
     this.updatedAt,
     this.branch,
+    this.canCheckOut,
+    this.checkoutReason,
+    this.checkoutEligibleAt,
+    this.remainingSeconds,
+    this.isWorkingNow,
+    this.timerStart,
+    this.elapsedSeconds,
+    this.formattedElapsed,
   });
 
   factory AttendanceModel.fromJson(Map<String, dynamic> json) {
@@ -59,6 +67,30 @@ class AttendanceModel {
       branch: branch is Map
           ? BranchModel.fromJson(Map<String, dynamic>.from(branch))
           : _branchFromWorkingCard(workingCard),
+      canCheckOut:
+          _boolValue(_nestedValue(workingCard, 'can_check_out')) ??
+          _boolValue(json['can_check_out']),
+      checkoutReason:
+          _nestedString(workingCard, 'checkout_reason') ??
+          _stringValue(json['checkout_reason']),
+      checkoutEligibleAt:
+          _dateTimeValue(_nestedValue(workingCard, 'checkout_eligible_at')) ??
+          _dateTimeValue(json['checkout_eligible_at']),
+      remainingSeconds:
+          _integerValue(_nestedValue(workingCard, 'remaining_seconds')) ??
+          _integerValue(json['remaining_seconds']),
+      isWorkingNow:
+          _boolValue(_nestedValue(workingCard, 'is_working_now')) ??
+          _boolValue(json['is_working_now']),
+      timerStart:
+          _dateTimeValue(_nestedValue(workingCard, 'timer_start')) ??
+          _dateTimeValue(json['timer_start']),
+      elapsedSeconds:
+          _integerValue(_nestedValue(workingCard, 'elapsed_seconds')) ??
+          _integerValue(json['elapsed_seconds']),
+      formattedElapsed:
+          _nestedString(workingCard, 'formatted_elapsed') ??
+          _stringValue(json['formatted_elapsed']),
     );
   }
 
@@ -76,6 +108,14 @@ class AttendanceModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final BranchModel? branch;
+  final bool? canCheckOut;
+  final String? checkoutReason;
+  final DateTime? checkoutEligibleAt;
+  final int? remainingSeconds;
+  final bool? isWorkingNow;
+  final DateTime? timerStart;
+  final int? elapsedSeconds;
+  final String? formattedElapsed;
 
   AttendanceEntity toEntity({String? message}) => AttendanceEntity(
     message: message,
@@ -93,10 +133,20 @@ class AttendanceModel {
     createdAt: createdAt,
     updatedAt: updatedAt,
     branch: branch?.toEntity(),
+    canCheckOut: canCheckOut,
+    checkoutReason: checkoutReason,
+    checkoutEligibleAt: checkoutEligibleAt,
+    remainingSeconds: remainingSeconds,
+    isWorkingNow: isWorkingNow,
+    timerStart: timerStart,
+    elapsedSeconds: elapsedSeconds,
+    formattedElapsed: formattedElapsed,
   );
 }
 
 String? _stringValue(dynamic value) => value is String ? value : null;
+
+bool? _boolValue(dynamic value) => value is bool ? value : null;
 
 DateTime? _dateTimeValue(dynamic value) =>
     value is String ? DateTime.tryParse(value) : null;

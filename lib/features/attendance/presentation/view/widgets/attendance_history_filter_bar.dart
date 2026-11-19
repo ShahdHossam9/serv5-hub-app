@@ -5,57 +5,35 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import '../../../../../core/theming/app_colors_extension.dart';
 import '../../../../../core/theming/font_styles.dart';
 import '../../../../../core/widgets/dropdowns/app_dropdown_menu.dart';
-import '../../../domain/entities/attendance_history_entity.dart';
 import '../../manager/attendance_details_state.dart';
-import 'attendance_formatters.dart';
 
 class AttendanceHistoryFilterBar extends StatelessWidget {
   const AttendanceHistoryFilterBar({
-    required this.page,
     required this.state,
     required this.onMonthChanged,
     required this.onStatusChanged,
-    required this.onDateChanged,
     required this.onRangeChanged,
     required this.onClearFilters,
     super.key,
   });
 
-  final AttendanceHistoryPageEntity page;
   final AttendanceDetailsState state;
   final ValueChanged<String?> onMonthChanged;
   final ValueChanged<String> onStatusChanged;
-  final ValueChanged<String?> onDateChanged;
   final void Function(String? from, String? to) onRangeChanged;
   final VoidCallback onClearFilters;
 
   static const List<String> _statuses = <String>[
     'all',
     'present',
+    'late',
     'absent',
     'permission',
     'leave',
-    'weekend',
   ];
 
   @override
   Widget build(BuildContext context) {
-    final List<AppDropdownItem<String>> monthItems = <AppDropdownItem<String>>[
-      const AppDropdownItem<String>(value: 'all', label: 'All'),
-      ...page.availableMonths.map(
-        (AttendanceHistoryMonthEntity month) => AppDropdownItem<String>(
-          value: month.key,
-          label: localizedAttendanceValue(
-            context,
-            month.label,
-            month.labelAr,
-            month.labelEn,
-            month.key,
-          ),
-        ),
-      ),
-    ];
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -66,7 +44,7 @@ class AttendanceHistoryFilterBar extends StatelessWidget {
                 key: const ValueKey<String>('attendance-history-month'),
                 child: AppDropdownMenu<String>(
                   value: state.selectedHistoryMonth ?? 'all',
-                  items: monthItems,
+                  items: _monthItems(context),
                   onChanged: (String? value) =>
                       onMonthChanged(value == 'all' ? null : value),
                   hintLabel: 'attendance.all'.tr(),
@@ -76,20 +54,6 @@ class AttendanceHistoryFilterBar extends StatelessWidget {
               ),
             ),
             SizedBox(width: 10.w),
-            Expanded(
-              child: _FilterButton(
-                keyValue: 'attendance-history-date',
-                label: state.selectedHistoryDate ?? 'attendance.date'.tr(),
-                active: state.selectedHistoryDate != null,
-                icon: Icons.calendar_today_outlined,
-                onPressed: () => _pickDate(context),
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: 10.h),
-        Row(
-          children: <Widget>[
             Expanded(
               child: _FilterButton(
                 keyValue: 'attendance-history-range',
@@ -104,17 +68,18 @@ class AttendanceHistoryFilterBar extends StatelessWidget {
                 onPressed: () => _pickRange(context),
               ),
             ),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: _FilterButton(
-                keyValue: 'attendance-history-clear',
-                label: 'attendance.clearFilters'.tr(),
-                active: false,
-                icon: Icons.filter_alt_off_outlined,
-                onPressed: onClearFilters,
-              ),
-            ),
           ],
+        ),
+        SizedBox(height: 10.h),
+        SizedBox(
+          width: double.infinity,
+          child: _FilterButton(
+            keyValue: 'attendance-history-clear',
+            label: 'attendance.clearFilters'.tr(),
+            active: false,
+            icon: Icons.filter_alt_off_outlined,
+            onPressed: onClearFilters,
+          ),
         ),
         SizedBox(height: 12.h),
         SingleChildScrollView(
@@ -139,17 +104,33 @@ class AttendanceHistoryFilterBar extends StatelessWidget {
     );
   }
 
-  Future<void> _pickDate(BuildContext context) async {
+  List<AppDropdownItem<String>> _monthItems(BuildContext context) {
     final DateTime now = DateTime.now();
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      locale: context.locale,
-      initialDate: DateTime.tryParse(state.selectedHistoryDate ?? '') ?? now,
-      firstDate: DateTime(now.year - 1),
-      lastDate: DateTime(now.year + 1),
+    final List<DateTime> months = List<DateTime>.generate(
+      12,
+      (int index) => DateTime(now.year, now.month - index),
     );
-    if (!context.mounted || picked == null) return;
-    onDateChanged(_formatDate(picked));
+    final DateTime? selected = _parseMonth(state.selectedHistoryMonth);
+    if (selected != null &&
+        !months.any(
+          (DateTime month) =>
+              month.year == selected.year && month.month == selected.month,
+        )) {
+      months.insert(0, selected);
+    }
+
+    return <AppDropdownItem<String>>[
+      AppDropdownItem<String>(value: 'all', label: 'attendance.all'.tr()),
+      ...months.map(
+        (DateTime month) => AppDropdownItem<String>(
+          value: _formatMonth(month),
+          label: DateFormat(
+            'MMMM yyyy',
+            context.locale.toString(),
+          ).format(month),
+        ),
+      ),
+    ];
   }
 
   Future<void> _pickRange(BuildContext context) async {
@@ -179,20 +160,35 @@ class AttendanceHistoryFilterBar extends StatelessWidget {
         '${date.day.toString().padLeft(2, '0')}';
   }
 
+  String _formatMonth(DateTime date) {
+    return '${date.year.toString().padLeft(4, '0')}-'
+        '${date.month.toString().padLeft(2, '0')}';
+  }
+
+  DateTime? _parseMonth(String? value) {
+    if (value == null) return null;
+    final List<String> parts = value.split('-');
+    if (parts.length != 2) return null;
+    final int? year = int.tryParse(parts[0]);
+    final int? month = int.tryParse(parts[1]);
+    if (year == null || month == null) return null;
+    return DateTime(year, month);
+  }
+
   String _statusLabel(BuildContext context, String status) {
     switch (status) {
       case 'all':
         return 'attendance.all'.tr();
       case 'present':
         return 'attendance.present'.tr();
+      case 'late':
+        return 'attendance.late'.tr();
       case 'absent':
         return 'attendance.absent'.tr();
       case 'permission':
         return 'attendance.permission'.tr();
       case 'leave':
         return 'attendance.leave'.tr();
-      case 'weekend':
-        return 'attendance.weekend'.tr();
       default:
         return status;
     }

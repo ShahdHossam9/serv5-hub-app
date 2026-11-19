@@ -49,9 +49,8 @@ class AttendanceDetailsCubit extends Cubit<AttendanceDetailsState> {
     try {
       final result = await getAttendanceHistoryUseCase(
         month: state.selectedHistoryMonth,
-        date: state.selectedHistoryDate,
-        fromDate: state.historyFromDate,
-        toDate: state.historyToDate,
+        from: state.historyFromDate,
+        to: state.historyToDate,
         status: state.selectedHistoryStatus,
         languageCode: languageCode,
       );
@@ -72,8 +71,6 @@ class AttendanceDetailsCubit extends Cubit<AttendanceDetailsState> {
               historyPage: page,
               hasLoadedHistory: true,
               clearHistoryErrorMessage: true,
-              selectedHistoryMonth:
-                  state.selectedHistoryMonth ?? page.header.selectedMonthKey,
             ),
           );
         },
@@ -99,7 +96,6 @@ class AttendanceDetailsCubit extends Cubit<AttendanceDetailsState> {
   }) async {
     final String? normalized = _normalizedFilter(month);
     if (normalized == state.selectedHistoryMonth &&
-        state.selectedHistoryDate == null &&
         state.historyFromDate == null &&
         state.historyToDate == null) {
       return;
@@ -108,7 +104,6 @@ class AttendanceDetailsCubit extends Cubit<AttendanceDetailsState> {
       state.copyWith(
         selectedHistoryMonth: normalized,
         clearSelectedHistoryMonth: normalized == null,
-        clearSelectedHistoryDate: true,
         clearHistoryFromDate: true,
         clearHistoryToDate: true,
       ),
@@ -125,29 +120,6 @@ class AttendanceDetailsCubit extends Cubit<AttendanceDetailsState> {
     await loadHistory(languageCode: languageCode);
   }
 
-  Future<void> selectHistoryDate(
-    String? date, {
-    required String languageCode,
-  }) async {
-    final String? normalized = _normalizedFilter(date);
-    if (normalized == state.selectedHistoryDate &&
-        state.selectedHistoryMonth == null &&
-        state.historyFromDate == null &&
-        state.historyToDate == null) {
-      return;
-    }
-    emit(
-      state.copyWith(
-        selectedHistoryDate: normalized,
-        clearSelectedHistoryDate: normalized == null,
-        clearSelectedHistoryMonth: true,
-        clearHistoryFromDate: true,
-        clearHistoryToDate: true,
-      ),
-    );
-    await loadHistory(languageCode: languageCode);
-  }
-
   Future<void> selectHistoryRange({
     String? from,
     String? to,
@@ -157,8 +129,7 @@ class AttendanceDetailsCubit extends Cubit<AttendanceDetailsState> {
     final String? normalizedTo = _normalizedFilter(to);
     if (normalizedFrom == state.historyFromDate &&
         normalizedTo == state.historyToDate &&
-        state.selectedHistoryMonth == null &&
-        state.selectedHistoryDate == null) {
+        state.selectedHistoryMonth == null) {
       return;
     }
     emit(
@@ -168,7 +139,6 @@ class AttendanceDetailsCubit extends Cubit<AttendanceDetailsState> {
         historyToDate: normalizedTo,
         clearHistoryToDate: normalizedTo == null,
         clearSelectedHistoryMonth: true,
-        clearSelectedHistoryDate: true,
       ),
     );
     await loadHistory(languageCode: languageCode);
@@ -179,7 +149,6 @@ class AttendanceDetailsCubit extends Cubit<AttendanceDetailsState> {
       state.copyWith(
         selectedHistoryStatus: 'all',
         clearSelectedHistoryMonth: true,
-        clearSelectedHistoryDate: true,
         clearHistoryFromDate: true,
         clearHistoryToDate: true,
       ),

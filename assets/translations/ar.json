@@ -30,6 +30,12 @@
     "checkedOutAt": "تم تسجيل الانصراف في {time}",
     "work": "العمل",
     "checkOut": "تسجيل الانصراف",
+    "checkoutReasons": {
+      "notCheckedIn": "سجّل الحضور قبل تسجيل الانصراف.",
+      "alreadyCheckedOut": "تم تسجيل الانصراف اليوم بالفعل.",
+      "minimumDuration": "يمكنك تسجيل الانصراف بعد استكمال الحد الأدنى لمدة العمل.",
+      "minimumDurationWithTime": "يمكنك تسجيل الانصراف الساعة {time}."
+    },
     "notCheckedIn": "لم يتم تسجيل الحضور",
     "scheduledStartMessage": "موعد بدء دوامك هو 09:00 صباحًا",
     "scheduleStart": "بداية الدوام",
@@ -126,12 +132,16 @@
     "dueToday": "مستحقة اليوم",
     "needsAttention": "تحتاج إلى متابعة",
     "allCount": "الكل · {count}",
+    "searchHint": "ابحث في المهام",
+    "loadMore": "عرض المزيد",
     "filter": {
       "pending": "قيد الانتظار",
       "inProgress": "قيد التنفيذ",
       "completed": "مكتملة"
     },
     "priority": {
+      "all": "كل الأولويات",
+      "urgent": "عاجلة",
       "high": "عالية",
       "medium": "متوسطة",
       "low": "منخفضة"
@@ -157,8 +167,9 @@
     "taskCreated": "تم إنشاء المهمة.",
     "activity": "النشاط",
     "assignedBy": "مسندة بواسطة",
+    "assignedToLabel": "مسندة إلى",
     "taskStarted": "بدأت المهمة",
-    "assignedToOmar": "مسندة إلى عمر",
+    "createdBy": "أنشئت بواسطة {name}",
     "taskCompleted": "اكتملت المهمة",
     "current": "الحالي",
     "created": "أُنشئت",
@@ -196,6 +207,7 @@
     "history": "السجل",
     "noHistory": "لا يتوفر سجل حضور سابق.",
     "present": "حاضر",
+    "late": "متأخر",
     "verified": "تم التحقق",
     "inProgress": "قيد التنفيذ",
     "pending": "بانتظار التسجيل",
@@ -231,7 +243,6 @@
     "permission": "استئذان",
     "leave": "إجازة",
     "weekend": "عطلة",
-    "date": "التاريخ",
     "dateRange": "مجال التواريخ",
     "clearFilters": "مسح الفلاتر",
     "loadingHistory": "جارٍ تحميل سجل الحضور…",
@@ -244,8 +255,6 @@
       "permissionDays": "أيام الاستئذان",
       "leaveDays": "أيام الإجازات",
       "weekendDays": "أيام العطلات",
-      "totalDelayMinutes": "دقائق التأخير",
-      "totalWorkMinutes": "دقائق العمل",
       "totalWorkHours": "ساعات العمل"
     }
   },

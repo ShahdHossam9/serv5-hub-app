@@ -85,23 +85,19 @@ void main() {
       expect(repository.calls.last['status'], 'absent');
       expect(repository.calls.last['month'], '2026-10');
 
-      await cubit.selectHistoryDate('2026-10-14', languageCode: 'ar');
-      expect(repository.calls.last['date'], '2026-10-14');
-      expect(repository.calls.last['month'], isNull);
-
       await cubit.selectHistoryRange(
         from: '2026-10-01',
         to: '2026-10-31',
         languageCode: 'ar',
       );
-      expect(repository.calls.last['fromDate'], '2026-10-01');
-      expect(repository.calls.last['toDate'], '2026-10-31');
-      expect(repository.calls.last['date'], isNull);
+      expect(repository.calls.last['from'], '2026-10-01');
+      expect(repository.calls.last['to'], '2026-10-31');
+      expect(repository.calls.last['month'], isNull);
 
       await cubit.clearHistoryFilters(languageCode: 'ar');
       expect(repository.calls.last['status'], 'all');
-      expect(repository.calls.last['fromDate'], isNull);
-      expect(repository.calls.last['toDate'], isNull);
+      expect(repository.calls.last['from'], isNull);
+      expect(repository.calls.last['to'], isNull);
     });
 
     test('exposes history failures without losing the current tab', () async {
@@ -137,23 +133,15 @@ class _FakeAttendanceHistoryRepository implements AttendanceHistoryRepository {
   @override
   Future<Either<Failure, AttendanceHistoryPageEntity>> getHistory({
     String? month,
-    int? year,
-    String? fromDate,
-    String? toDate,
     String? from,
     String? to,
-    String? date,
     String? status,
     required String languageCode,
   }) async {
     calls.add(<String, dynamic>{
       'month': month,
-      'year': year,
-      'fromDate': fromDate,
-      'toDate': toDate,
       'from': from,
       'to': to,
-      'date': date,
       'status': status,
       'languageCode': languageCode,
     });
@@ -162,10 +150,18 @@ class _FakeAttendanceHistoryRepository implements AttendanceHistoryRepository {
 }
 
 AttendanceHistoryPageEntity _page() {
-  return AttendanceHistoryPageEntity(
-    header: const AttendanceHistoryHeaderEntity(selectedMonthKey: '2026-11'),
-    availableMonths: const <AttendanceHistoryMonthEntity>[],
-    previousDays: const <AttendanceHistoryDayEntity>[
+  return const AttendanceHistoryPageEntity(
+    summary: AttendanceHistorySummaryEntity(
+      totalDays: 16,
+      presentDays: 14,
+      lateDays: 2,
+      absentDays: 0,
+      permissionDays: 0,
+      leaveDays: 1,
+      weekendDays: 4,
+      totalWorkHours: 85.3,
+    ),
+    records: <AttendanceHistoryDayEntity>[
       AttendanceHistoryDayEntity(
         date: '2026-11-14',
         dayDateLabel: '14 November 2026',
@@ -175,17 +171,5 @@ AttendanceHistoryPageEntity _page() {
         statusLabel: 'Present',
       ),
     ],
-    statistics: const AttendanceHistoryStatisticsEntity(
-      totalDays: 16,
-      presentDays: 14,
-      lateDays: 2,
-      absentDays: 0,
-      permissionDays: 0,
-      leaveDays: 1,
-      weekendDays: 4,
-      totalDelayMinutes: 35,
-      totalWorkMinutes: 5120,
-      totalWorkHours: 85.3,
-    ),
   );
 }

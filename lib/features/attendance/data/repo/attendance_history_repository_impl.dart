@@ -13,12 +13,8 @@ class AttendanceHistoryRepositoryImpl implements AttendanceHistoryRepository {
   @override
   Future<Either<Failure, AttendanceHistoryPageEntity>> getHistory({
     String? month,
-    int? year,
-    String? fromDate,
-    String? toDate,
     String? from,
     String? to,
-    String? date,
     String? status,
     required String languageCode,
   }) async {
@@ -26,12 +22,8 @@ class AttendanceHistoryRepositoryImpl implements AttendanceHistoryRepository {
       return Right<Failure, AttendanceHistoryPageEntity>(
         await _remoteDataSource.getHistory(
           month: month,
-          year: year,
-          fromDate: fromDate,
-          toDate: toDate,
           from: from,
           to: to,
-          date: date,
           status: status,
           languageCode: languageCode,
         ),

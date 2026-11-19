@@ -19,4 +19,20 @@ void main() {
       'wifi_bssid': null,
     });
   });
+
+  test('serializes the documented check-out payload', () {
+    const CheckInRequestModel request = CheckInRequestModel(
+      deviceId: 'device-id',
+      latitude: 30.04442,
+      longitude: 31.235712,
+      wifiSsid: 'Office',
+      wifiBssid: '00:14:22:01:23:45',
+    );
+
+    expect(request.toCheckOutJson(), <String, dynamic>{
+      'device_id': 'device-id',
+      'latitude': 30.04442,
+      'longitude': 31.235712,
+    });
+  });
 }

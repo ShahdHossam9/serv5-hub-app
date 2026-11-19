@@ -291,6 +291,11 @@ class _TaskInformation extends StatelessWidget {
             label: 'tasks.assignedBy'.tr(),
             value: task.assignedBy,
           ),
+          if (task.assignedTo != null && task.assignedTo!.isNotEmpty)
+            _InformationRow(
+              label: 'tasks.assignedToLabel'.tr(),
+              value: task.assignedTo!,
+            ),
           _InformationRow(
             label: 'tasks.team'.tr(),
             value: task.team,
@@ -371,14 +376,15 @@ class _TaskActivity extends StatelessWidget {
           if (startedAt != null)
             _ActivityRow(
               title: 'tasks.taskStarted'.tr(),
-              subtitle:
-                  '${'tasks.today'.tr()} · ${formatTaskTime(context, startedAt)}',
+              subtitle: formatTaskDueDateTime(context, startedAt),
               badge: task.status == TaskStatus.inProgress
                   ? 'tasks.current'.tr()
                   : null,
             ),
           _ActivityRow(
-            title: 'tasks.assignedToOmar'.tr(),
+            title: 'tasks.createdBy'.tr(
+              namedArgs: <String, String>{'name': task.assignedBy},
+            ),
             subtitle: formatTaskActivityDate(context, task.createdAt),
             badge: 'tasks.created'.tr(),
             last: completedAt == null,
@@ -386,8 +392,7 @@ class _TaskActivity extends StatelessWidget {
           if (completedAt != null)
             _ActivityRow(
               title: 'tasks.taskCompleted'.tr(),
-              subtitle:
-                  '${'tasks.today'.tr()} · ${formatTaskTime(context, completedAt)}',
+              subtitle: formatTaskDueDateTime(context, completedAt),
               badge: 'tasks.current'.tr(),
               last: true,
             ),

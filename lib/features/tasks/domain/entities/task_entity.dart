@@ -1,6 +1,6 @@
 enum TaskStatus { pending, inProgress, completed }
 
-enum TaskPriority { low, medium, high }
+enum TaskPriority { low, medium, high, urgent }
 
 class TaskEntity {
   const TaskEntity({
@@ -13,6 +13,7 @@ class TaskEntity {
     required this.status,
     required this.assignedBy,
     required this.createdAt,
+    this.assignedTo,
     this.startedAt,
     this.completedAt,
     this.progress = 0,
@@ -26,6 +27,7 @@ class TaskEntity {
   final TaskPriority priority;
   final TaskStatus status;
   final String assignedBy;
+  final String? assignedTo;
   final DateTime createdAt;
   final DateTime? startedAt;
   final DateTime? completedAt;
@@ -40,6 +42,7 @@ class TaskEntity {
     TaskPriority? priority,
     TaskStatus? status,
     String? assignedBy,
+    String? assignedTo,
     DateTime? createdAt,
     DateTime? startedAt,
     DateTime? completedAt,
@@ -56,6 +59,7 @@ class TaskEntity {
       priority: priority ?? this.priority,
       status: status ?? this.status,
       assignedBy: assignedBy ?? this.assignedBy,
+      assignedTo: assignedTo ?? this.assignedTo,
       createdAt: createdAt ?? this.createdAt,
       startedAt: clearStartedAt ? null : startedAt ?? this.startedAt,
       completedAt: clearCompletedAt ? null : completedAt ?? this.completedAt,

@@ -158,27 +158,6 @@ class AttendanceDetailsSection extends StatelessWidget {
                       badge: true,
                     ),
                   ],
-                  if (hasAttendance &&
-                      (branchLatitude == null || branchLongitude == null))
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(10.w, 10.h, 10.w, 12.h),
-                      child: Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.all(10.w),
-                        decoration: BoxDecoration(
-                          color: colors.warningTint,
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        child: Text(
-                          'home.branchCoordinatesMissing'.tr(),
-                          style: FontStyles.sansRegular(
-                            context,
-                            fontSize: 12.sp,
-                            color: colors.warning,
-                          ),
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),

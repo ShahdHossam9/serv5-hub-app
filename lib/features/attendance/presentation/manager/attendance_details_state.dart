@@ -13,7 +13,6 @@ class AttendanceDetailsState {
     this.hasLoadedHistory = false,
     this.selectedHistoryMonth,
     this.selectedHistoryStatus = 'all',
-    this.selectedHistoryDate,
     this.historyFromDate,
     this.historyToDate,
   });
@@ -29,7 +28,6 @@ class AttendanceDetailsState {
   final bool hasLoadedHistory;
   final String? selectedHistoryMonth;
   final String selectedHistoryStatus;
-  final String? selectedHistoryDate;
   final String? historyFromDate;
   final String? historyToDate;
 
@@ -45,8 +43,6 @@ class AttendanceDetailsState {
     String? selectedHistoryMonth,
     bool clearSelectedHistoryMonth = false,
     String? selectedHistoryStatus,
-    String? selectedHistoryDate,
-    bool clearSelectedHistoryDate = false,
     String? historyFromDate,
     bool clearHistoryFromDate = false,
     String? historyToDate,
@@ -69,9 +65,6 @@ class AttendanceDetailsState {
           : selectedHistoryMonth ?? this.selectedHistoryMonth,
       selectedHistoryStatus:
           selectedHistoryStatus ?? this.selectedHistoryStatus,
-      selectedHistoryDate: clearSelectedHistoryDate
-          ? null
-          : selectedHistoryDate ?? this.selectedHistoryDate,
       historyFromDate: clearHistoryFromDate
           ? null
           : historyFromDate ?? this.historyFromDate,
@@ -96,7 +89,6 @@ class AttendanceDetailsState {
           hasLoadedHistory == other.hasLoadedHistory &&
           selectedHistoryMonth == other.selectedHistoryMonth &&
           selectedHistoryStatus == other.selectedHistoryStatus &&
-          selectedHistoryDate == other.selectedHistoryDate &&
           historyFromDate == other.historyFromDate &&
           historyToDate == other.historyToDate;
 
@@ -113,7 +105,6 @@ class AttendanceDetailsState {
     hasLoadedHistory,
     selectedHistoryMonth,
     selectedHistoryStatus,
-    selectedHistoryDate,
     historyFromDate,
     historyToDate,
   );

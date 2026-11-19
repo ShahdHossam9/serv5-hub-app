@@ -7,29 +7,21 @@ import '../../../../../core/theming/font_styles.dart';
 import '../../../domain/entities/attendance_history_entity.dart';
 
 class AttendanceHistoryStatisticsCard extends StatelessWidget {
-  const AttendanceHistoryStatisticsCard({required this.statistics, super.key});
+  const AttendanceHistoryStatisticsCard({required this.summary, super.key});
 
-  final AttendanceHistoryStatisticsEntity statistics;
+  final AttendanceHistorySummaryEntity summary;
 
   @override
   Widget build(BuildContext context) {
     final List<_Statistic> statisticsList = <_Statistic>[
-      _Statistic('attendance.stats.totalDays', statistics.totalDays),
-      _Statistic('attendance.stats.presentDays', statistics.presentDays),
-      _Statistic('attendance.stats.lateDays', statistics.lateDays),
-      _Statistic('attendance.stats.absentDays', statistics.absentDays),
-      _Statistic('attendance.stats.permissionDays', statistics.permissionDays),
-      _Statistic('attendance.stats.leaveDays', statistics.leaveDays),
-      _Statistic('attendance.stats.weekendDays', statistics.weekendDays),
-      _Statistic(
-        'attendance.stats.totalDelayMinutes',
-        statistics.totalDelayMinutes,
-      ),
-      _Statistic(
-        'attendance.stats.totalWorkMinutes',
-        statistics.totalWorkMinutes,
-      ),
-      _Statistic('attendance.stats.totalWorkHours', statistics.totalWorkHours),
+      _Statistic('attendance.stats.totalDays', summary.totalDays),
+      _Statistic('attendance.stats.presentDays', summary.presentDays),
+      _Statistic('attendance.stats.lateDays', summary.lateDays),
+      _Statistic('attendance.stats.absentDays', summary.absentDays),
+      _Statistic('attendance.stats.permissionDays', summary.permissionDays),
+      _Statistic('attendance.stats.leaveDays', summary.leaveDays),
+      _Statistic('attendance.stats.weekendDays', summary.weekendDays),
+      _Statistic('attendance.stats.totalWorkHours', summary.totalWorkHours),
     ];
 
     return Container(
