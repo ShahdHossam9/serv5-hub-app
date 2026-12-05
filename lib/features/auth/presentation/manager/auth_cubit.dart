@@ -44,11 +44,7 @@ class AuthCubit extends Cubit<AuthState> {
         rememberMe: rememberMe,
       );
       if (!result.isAuthenticated) {
-        emit(
-          const AuthSignInFailure(
-            'Your email, employee ID, or password may be incorrect.',
-          ),
-        );
+        emit(const AuthSignInFailure('login.invalidCredentials'));
         return false;
       }
       emit(const AuthInitial());
@@ -62,8 +58,11 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<CurrentUser?> loadCurrentUser({bool forceRefresh = false}) async {
-    final CurrentUser? cached = _readCachedUser();
+  Future<CurrentUser?> loadCurrentUser({
+    bool forceRefresh = false,
+    bool useCachedUser = true,
+  }) async {
+    final CurrentUser? cached = useCachedUser ? _readCachedUser() : null;
     if (cached != null && !forceRefresh) {
       emit(AuthUserLoaded(cached));
       return cached;

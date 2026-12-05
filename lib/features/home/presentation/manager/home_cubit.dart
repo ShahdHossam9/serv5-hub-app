@@ -7,19 +7,22 @@ import 'package:serv5_hub/features/attendance/presentation/manager/check_in_stat
 import 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit({DateTime Function()? now, String? userName})
+  HomeCubit({DateTime Function()? now})
     : _now = now ?? DateTime.now,
       super(
-        HomeState(
-          userName: userName,
-          greetingPeriod: greetingPeriodFor((now ?? DateTime.now)()),
-        ),
+        HomeState(greetingPeriod: greetingPeriodFor((now ?? DateTime.now)())),
       );
 
   final DateTime Function() _now;
   Timer? _timer;
   Duration _elapsedBase = Duration.zero;
   DateTime? _elapsedCapturedAt;
+
+  void setUserName(String name) {
+    final String normalizedName = name.trim();
+    if (normalizedName.isEmpty || normalizedName == state.userName) return;
+    emit(state.copyWith(userName: normalizedName));
+  }
 
   void recordAttendance(
     AttendanceEntity? attendance, {

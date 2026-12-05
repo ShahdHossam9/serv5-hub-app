@@ -266,6 +266,12 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppColorsExtension colors = context.colors;
+    final String? userName = user?.name.trim();
+    final String? displayName = isLoading
+        ? 'profile.loading'.tr()
+        : (userName?.isNotEmpty ?? false)
+        ? userName
+        : null;
     final String identitySummary;
     if (isLoading) {
       identitySummary = 'profile.loading'.tr();
@@ -298,22 +304,6 @@ class _ProfileHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              Positioned(
-                right: -2.w,
-                bottom: -2.h,
-                child: IconButton(
-                  onPressed: onEditPicture,
-                  icon: Icon(
-                    Icons.camera_alt_rounded,
-                    size: 16.r,
-                    color: colors.onSecondary,
-                  ),
-                  style: IconButton.styleFrom(
-                    backgroundColor: colors.secondary,
-                    minimumSize: Size(30.r, 30.r),
-                  ),
-                ),
-              ),
             ],
           ),
           context.gapW(16),
@@ -321,14 +311,15 @@ class _ProfileHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  user?.name ?? 'Omar Abdullah',
-                  style: FontStyles.sansBold(
-                    context,
-                    fontSize: 20.sp,
-                    color: colors.onBrand,
+                if (displayName != null)
+                  Text(
+                    displayName,
+                    style: FontStyles.sansBold(
+                      context,
+                      fontSize: 20.sp,
+                      color: colors.onBrand,
+                    ),
                   ),
-                ),
                 context.gapH(4),
                 Text(
                   user?.role ?? 'profile.jobTitleValue'.tr(),

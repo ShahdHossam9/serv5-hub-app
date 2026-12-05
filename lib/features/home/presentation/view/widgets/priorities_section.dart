@@ -90,15 +90,13 @@ class _PriorityRow extends StatelessWidget {
             ),
           ),
           SizedBox(width: 8.w),
-          Flexible(
-            child: Text(
-              action,
-              textAlign: TextAlign.end,
-              style: FontStyles.sansBold(
-                context,
-                fontSize: 12.sp,
-                color: colors.primary,
-              ),
+          Text(
+            action,
+            textAlign: TextAlign.end,
+            style: FontStyles.sansBold(
+              context,
+              fontSize: 12.sp,
+              color: colors.primary,
             ),
           ),
         ],

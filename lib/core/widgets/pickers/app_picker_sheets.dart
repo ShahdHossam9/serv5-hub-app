@@ -190,15 +190,11 @@ class _AppOptionsSheet<T> extends StatelessWidget {
                   ],
                   Expanded(
                     child: Column(
-                      crossAxisAlignment: isArabic
-                          ? CrossAxisAlignment.end
-                          : CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
                           title,
-                          textAlign: isArabic
-                              ? TextAlign.right
-                              : TextAlign.left,
+                          textAlign: TextAlign.start,
                           style: isArabic
                               ? FontStyles.kufiBold(
                                   context,
@@ -213,9 +209,7 @@ class _AppOptionsSheet<T> extends StatelessWidget {
                         ),
                         Text(
                           subtitle,
-                          textAlign: isArabic
-                              ? TextAlign.right
-                              : TextAlign.left,
+                          textAlign: TextAlign.start,
                           style: FontStyles.sansRegular(
                             context,
                             fontSize: 9.5.sp,
@@ -277,15 +271,11 @@ class _AppOptionsSheet<T> extends StatelessWidget {
                               ],
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment: isArabic
-                                      ? CrossAxisAlignment.end
-                                      : CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
                                       option.label,
-                                      textAlign: isArabic
-                                          ? TextAlign.right
-                                          : TextAlign.left,
+                                      textAlign: TextAlign.start,
                                       style: isArabic
                                           ? FontStyles.kufiMedium(
                                               context,
@@ -301,9 +291,7 @@ class _AppOptionsSheet<T> extends StatelessWidget {
                                     if (option.secondaryLabel != null)
                                       Text(
                                         option.secondaryLabel!,
-                                        textAlign: isArabic
-                                            ? TextAlign.right
-                                            : TextAlign.left,
+                                        textAlign: TextAlign.start,
                                         style: FontStyles.sansRegular(
                                           context,
                                           fontSize: 8.5.sp,

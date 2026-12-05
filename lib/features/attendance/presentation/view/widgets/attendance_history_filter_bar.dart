@@ -37,39 +37,44 @@ class AttendanceHistoryFilterBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: KeyedSubtree(
-                key: const ValueKey<String>('attendance-history-month'),
-                child: AppDropdownMenu<String>(
-                  value: state.selectedHistoryMonth ?? 'all',
-                  items: _monthItems(context),
-                  onChanged: (String? value) =>
-                      onMonthChanged(value == 'all' ? null : value),
-                  hintLabel: 'attendance.all'.tr(),
-                  compact: true,
-                  active: state.selectedHistoryMonth != null,
-                ),
-              ),
-            ),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: _FilterButton(
-                keyValue: 'attendance-history-range',
-                label:
-                    state.historyFromDate != null && state.historyToDate != null
-                    ? '${state.historyFromDate} → ${state.historyToDate}'
-                    : 'attendance.dateRange'.tr(),
-                active:
-                    state.historyFromDate != null ||
-                    state.historyToDate != null,
-                icon: Icons.date_range_outlined,
-                onPressed: () => _pickRange(context),
-              ),
-            ),
-          ],
+         Row(
+  children: <Widget>[
+    Expanded(
+      child: SizedBox(
+        height: 48.h,
+        child: KeyedSubtree(
+          key: const ValueKey<String>('attendance-history-month'),
+          child: AppDropdownMenu<String>(
+            value: state.selectedHistoryMonth ?? 'all',
+            items: _monthItems(context),
+            onChanged: (String? value) =>
+                onMonthChanged(value == 'all' ? null : value),
+            hintLabel: 'attendance.all'.tr(),
+            compact: true,
+            active: state.selectedHistoryMonth != null,
+          ),
         ),
+      ),
+    ),
+    SizedBox(width: 10.w),
+    Expanded(
+      child: SizedBox(
+        height: 48.h,
+        child: _FilterButton(
+          keyValue: 'attendance-history-range',
+          label: state.historyFromDate != null &&
+                  state.historyToDate != null
+              ? '${state.historyFromDate} → ${state.historyToDate}'
+              : 'attendance.dateRange'.tr(),
+          active: state.historyFromDate != null ||
+              state.historyToDate != null,
+          icon: Icons.date_range_outlined,
+          onPressed: () => _pickRange(context),
+        ),
+      ),
+    ),
+  ],
+),
         SizedBox(height: 10.h),
         SizedBox(
           width: double.infinity,
@@ -88,7 +93,7 @@ class AttendanceHistoryFilterBar extends StatelessWidget {
             children: _statuses
                 .map(
                   (String status) => Padding(
-                    padding: EdgeInsets.only(right: 8.w),
+                    padding: EdgeInsetsDirectional.only(end: 8.w),
                     child: _StatusChip(
                       status: status,
                       label: _statusLabel(context, status),

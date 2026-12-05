@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -40,7 +41,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
     if (password.length < 8) {
       CustomSnackBar.show(
         context: context,
-        message: 'Password must be at least 8 characters.',
+        message: 'login.passwordTooShort'.tr(),
         isError: true,
       );
       return;
@@ -48,7 +49,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
     if (password != _confirmationController.text) {
       CustomSnackBar.show(
         context: context,
-        message: 'Passwords do not match.',
+        message: 'login.passwordMismatch'.tr(),
         isError: true,
       );
       return;
@@ -76,12 +77,15 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              const AuthBackBar(title: 'Back', action: 'Password recovery'),
+              AuthBackBar(
+                title: 'login.back'.tr(),
+                action: 'login.passwordRecovery'.tr(),
+              ),
               SizedBox(height: 51.h),
               const ResetSteps(),
               SizedBox(height: 32.h),
               Text(
-                'Create a new password',
+                'login.createPasswordTitle'.tr(),
                 style: FontStyles.sansBold(
                   context,
                   fontSize: 26.sp,
@@ -90,7 +94,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
               ),
               SizedBox(height: 8.h),
               Text(
-                'Choose a new password for your company account.',
+                'login.createPasswordDescription'.tr(),
                 style: FontStyles.sansRegular(
                   context,
                   fontSize: 13.sp,
@@ -98,39 +102,37 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                 ),
               ),
               SizedBox(height: 27.h),
-              const AuthLabel(label: 'New password'),
+              AuthLabel(label: 'login.newPasswordLabel'.tr()),
               SizedBox(height: 6.h),
               AuthTextField(
                 controller: _passwordController,
-                hint: 'Enter new password',
+                hint: 'login.newPasswordHint'.tr(),
                 obscureText: _obscurePassword,
                 onToggleVisibility: () =>
                     setState(() => _obscurePassword = !_obscurePassword),
               ),
               SizedBox(height: 14.h),
-              const AuthLabel(label: 'Confirm new password'),
+              AuthLabel(label: 'login.confirmPasswordLabel'.tr()),
               SizedBox(height: 6.h),
               AuthTextField(
                 controller: _confirmationController,
-                hint: 'Re-enter new password',
+                hint: 'login.confirmPasswordHint'.tr(),
                 obscureText: _obscureConfirmation,
                 onToggleVisibility: () => setState(
                   () => _obscureConfirmation = !_obscureConfirmation,
                 ),
               ),
               SizedBox(height: 14.h),
-              const AuthNotice(
-                text: 'Use the password requirements provided by your\norganization.',
-              ),
+              AuthNotice(text: 'login.passwordNotice'.tr()),
               SizedBox(height: 28.h),
               AuthButton(
-                label: 'Reset password',
+                label: 'login.resetPassword'.tr(),
                 isLoading: isSubmitting,
                 onPressed: _submit,
               ),
               SizedBox(height: 48.h),
               Text(
-                'Password requirements will be checked when you submit.',
+                'login.passwordRequirementsNotice'.tr(),
                 textAlign: TextAlign.center,
                 style: FontStyles.sansRegular(
                   context,

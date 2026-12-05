@@ -1,4 +1,4 @@
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -43,13 +43,13 @@ class _LoginViewState extends State<LoginView> {
       if (widget.showSessionExpired) {
         CustomSnackBar.show(
           context: context,
-          message: 'Your session expired. Please sign in again.',
+          message: 'login.sessionExpired'.tr(),
           isError: true,
         );
       } else if (widget.showResetSuccess) {
         CustomSnackBar.show(
           context: context,
-          message: 'Password updated successfully.',
+          message: 'login.passwordUpdated'.tr(),
         );
       }
     });
@@ -60,7 +60,7 @@ class _LoginViewState extends State<LoginView> {
         _passwordController.text.isEmpty) {
       CustomSnackBar.show(
         context: context,
-        message: 'Enter your email or employee ID and password.',
+        message: 'login.credentialsRequired'.tr(),
         isError: true,
       );
       return;
@@ -83,9 +83,12 @@ class _LoginViewState extends State<LoginView> {
 
     CustomSnackBar.show(
       context: context,
-      message: state is AuthFailure
-          ? state.message
-          : 'Your email, employee ID, or password may be incorrect.',
+      message: switch (state) {
+        AuthSignInFailure(message: 'login.invalidCredentials') =>
+          'login.invalidCredentials'.tr(),
+        AuthFailure(:final message) => message,
+        _ => 'login.invalidCredentials'.tr(),
+      },
       isError: true,
     );
   }
@@ -160,6 +163,7 @@ class _LoginViewState extends State<LoginView> {
                     TextField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
+                      textDirection: TextDirection.ltr,
                       style: FontStyles.sansRegular(
                         context,
                         fontSize: 13.sp,
@@ -194,6 +198,7 @@ class _LoginViewState extends State<LoginView> {
                     TextField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
+                      textDirection: TextDirection.ltr,
                       style: FontStyles.sansRegular(
                         context,
                         fontSize: 13.sp,
@@ -234,28 +239,7 @@ class _LoginViewState extends State<LoginView> {
                       ),
                     ),
 
-                    SizedBox(height: 12.h),
-
-                    // Align(
-                    //   alignment: AlignmentDirectional.centerEnd,
-                    //   child: TextButton(
-                    //     onPressed: () => context.go(AppRoutes.forgotPassword),
-                    //     style: TextButton.styleFrom(
-                    //       padding: EdgeInsets.zero,
-                    //       minimumSize: Size.zero,
-                    //       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    //     ),
-                    //     child: Text(
-                    //       'login.forgot'.tr(),
-                    //       style: FontStyles.sansBold(
-                    //         context,
-                    //         fontSize: 12.sp,
-                    //         color: context.colors.primary,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
-                    SizedBox(height: 24.h),
+                    SizedBox(height: 34.h),
 
                     SizedBox(
                       height: 51.h,

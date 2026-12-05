@@ -17,7 +17,10 @@ class AuthBackBar extends StatelessWidget {
       children: <Widget>[
         TextButton.icon(
           onPressed: () => context.go(AppRoutes.login),
-          icon: Icon(Icons.chevron_left, size: 22.r),
+          icon: IconTheme(
+            data: IconThemeData(size: 22.r),
+            child: const BackButtonIcon(),
+          ),
           label: Text(title),
           style: TextButton.styleFrom(
             foregroundColor: context.colors.primary,

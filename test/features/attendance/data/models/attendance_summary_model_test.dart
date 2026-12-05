@@ -29,7 +29,7 @@ void main() {
     expect(summary.todayAttendance?.checkOutTime, isNull);
     expect(
       summary.todayAttendance?.checkInTime,
-      DateTime.parse('2026-11-15T09:10:00+02:00'),
+      DateTime.parse('2026-11-15T09:10:00+02:00').toLocal(),
     );
   });
 

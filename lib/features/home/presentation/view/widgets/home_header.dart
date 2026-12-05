@@ -67,7 +67,7 @@ class HomeHeader extends StatelessWidget {
           height: 56.r,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: colors.brandNavy,
+            color: colors.isDark ? colors.primary : colors.brandNavy,
             borderRadius: BorderRadius.circular(20.r),
           ),
           child: Text(
@@ -77,7 +77,7 @@ class HomeHeader extends StatelessWidget {
             style: FontStyles.sansBold(
               context,
               fontSize: 17.sp,
-              color: colors.surface,
+              color: colors.isDark ? colors.onPrimary : colors.surface,
             ),
           ),
         ),

@@ -36,7 +36,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
     if (identifier.isEmpty) {
       CustomSnackBar.show(
         context: context,
-        message: 'Enter your email address or employee ID.',
+        message: 'login.identifierRequired'.tr(),
         isError: true,
       );
       return;
@@ -59,12 +59,12 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              const AuthBackBar(title: 'Back to sign in'),
+              AuthBackBar(title: 'login.backToSignIn'.tr()),
               SizedBox(height: 53.h),
               const AuthBrand(),
               SizedBox(height: 42.h),
               Text(
-                'Reset your password',
+                'login.resetTitle'.tr(),
                 style: FontStyles.sansBold(
                   context,
                   fontSize: 26.sp,
@@ -73,7 +73,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
               ),
               SizedBox(height: 8.h),
               Text(
-                'Enter the email address or employee ID linked to your\ncompany account. We’ll send the next steps if it’s\nregistered.',
+                'login.resetDescription'.tr(),
                 style: FontStyles.sansRegular(
                   context,
                   fontSize: 13.sp,
@@ -82,7 +82,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                 ),
               ),
               SizedBox(height: 27.h),
-              const AuthLabel(label: 'Email address or employee ID'),
+              AuthLabel(label: 'login.identifierLabel'.tr()),
               SizedBox(height: 6.h),
               AuthTextField(
                 controller: _emailController,
@@ -90,13 +90,13 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
               ),
               SizedBox(height: 27.h),
               AuthButton(
-                label: 'Send reset instructions',
+                label: 'login.sendResetInstructions'.tr(),
                 isLoading: isSubmitting,
                 onPressed: _submit,
               ),
               SizedBox(height: 48.h),
               Text(
-                'For security, we won’t reveal whether an account exists.',
+                'login.securityNotice'.tr(),
                 textAlign: TextAlign.center,
                 style: FontStyles.sansRegular(
                   context,

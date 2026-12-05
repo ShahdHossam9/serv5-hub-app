@@ -48,7 +48,7 @@ void main() {
       expect(response.attendance?.checkInLocation?.latitude, 30.04442);
       expect(
         response.attendance?.toEntity(message: response.message).checkInTime,
-        DateTime.parse('2026-11-14T09:12:00+02:00'),
+        DateTime.parse('2026-11-14T09:12:00+02:00').toLocal(),
       );
     });
 
@@ -83,7 +83,7 @@ void main() {
       expect(response.attendance?.date, DateTime.tryParse('2026-11-16'));
       expect(
         response.attendance?.checkInTime,
-        DateTime.parse('2026-11-16T09:07:00Z'),
+        DateTime.parse('2026-11-16T09:07:00Z').toLocal(),
       );
       expect(response.attendance?.checkOutTime, isNull);
       expect(response.attendance?.status, 'in_progress');
@@ -108,11 +108,31 @@ void main() {
 
       expect(
         response.attendance?.checkInTime,
-        DateTime.parse('2026-11-14T09:12:00+02:00'),
+        DateTime.parse('2026-11-14T09:12:00+02:00').toLocal(),
       );
       expect(
         response.attendance?.checkOutTime,
-        DateTime.parse('2026-11-14T17:00:00+02:00'),
+        DateTime.parse('2026-11-14T17:00:00+02:00').toLocal(),
+      );
+    });
+
+    test('normalizes UTC attendance timestamps to local time', () {
+      final CheckInResponseModel response = CheckInResponseModel.fromJson(
+        <String, dynamic>{
+          'success': true,
+          'data': <String, dynamic>{'check_in_time': '2026-11-16T09:07:00Z'},
+        },
+      );
+      final DateTime checkInTime = response.attendance!.checkInTime!;
+      final DateTime routedTime = DateTime.fromMillisecondsSinceEpoch(
+        checkInTime.millisecondsSinceEpoch,
+      );
+
+      expect(checkInTime.isUtc, isFalse);
+      expect(checkInTime.hour, routedTime.hour);
+      expect(
+        checkInTime.millisecondsSinceEpoch,
+        DateTime.parse('2026-11-16T09:07:00Z').millisecondsSinceEpoch,
       );
     });
 

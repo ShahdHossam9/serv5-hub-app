@@ -18,7 +18,6 @@ class AttendanceCard extends StatefulWidget {
     this.checkInTime,
     this.checkOutTime,
     this.branchName,
-    this.checkoutMessage,
     super.key,
   });
 
@@ -32,7 +31,6 @@ class AttendanceCard extends StatefulWidget {
   final DateTime? checkInTime;
   final DateTime? checkOutTime;
   final String? branchName;
-  final String? checkoutMessage;
 
   @override
   State<AttendanceCard> createState() => _AttendanceCardState();
@@ -90,27 +88,27 @@ class _AttendanceCardState extends State<AttendanceCard> {
           ),
 
           // الدوائر الزخرفية
-          Positioned(
+          PositionedDirectional(
             top: -148.r,
-            right: -80.r,
+            end: -80.r,
             child: _DecorativeRing(
               size: 300.r,
               color: colors.onBrand.withValues(alpha: 0.08),
               strokeWidth: 1.5.r,
             ),
           ),
-          Positioned(
+          PositionedDirectional(
             top: -122.r,
-            right: -54.r,
+            end: -54.r,
             child: _DecorativeRing(
               size: 248.r,
               color: colors.onBrand.withValues(alpha: 0.1),
               strokeWidth: 1.5.r,
             ),
           ),
-          Positioned(
+          PositionedDirectional(
             top: -96.r,
-            right: -28.r,
+            end: -28.r,
             child: _DecorativeRing(
               size: 196.r,
               color: colors.onBrand.withValues(alpha: 0.15),

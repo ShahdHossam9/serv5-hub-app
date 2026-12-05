@@ -120,11 +120,9 @@ void main() {
     );
 
     test('keeps greeting name and time period through attendance updates', () {
-      final HomeCubit cubit = HomeCubit(
-        now: () => DateTime(2026, 11, 17, 15),
-        userName: 'Ali Mohamed',
-      );
+      final HomeCubit cubit = HomeCubit(now: () => DateTime(2026, 11, 17, 15));
       addTearDown(cubit.close);
+      cubit.setUserName('Ali Mohamed');
 
       expect(cubit.state.userName, 'Ali Mohamed');
       expect(cubit.state.greetingPeriod, HomeGreetingPeriod.afternoon);

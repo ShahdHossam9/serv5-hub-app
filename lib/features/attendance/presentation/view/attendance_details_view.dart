@@ -5,21 +5,17 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/navigation/navigation_context_extension.dart';
-import '../../../../core/theming/app_colors_extension.dart';
 import '../manager/attendance_details_cubit.dart';
 import '../manager/attendance_details_state.dart';
 import 'widgets/attendance_details_components.dart';
 import 'widgets/attendance_history_content.dart';
 import 'widgets/attendance_today_widgets.dart';
-import '../../../home/presentation/view/widgets/home_bottom_navigation.dart';
 
 class AttendanceDetailsView extends StatelessWidget {
   const AttendanceDetailsView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final AppColorsExtension colors = context.colors;
-
     return BlocBuilder<AttendanceDetailsCubit, AttendanceDetailsState>(
       builder: (BuildContext context, AttendanceDetailsState state) {
         final AttendanceDetailsCubit cubit = context
@@ -53,19 +49,6 @@ class AttendanceDetailsView extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-          bottomNavigationBar: HomeBottomNavigation(
-            selectedIndex: 0,
-            colors: colors,
-            onSelected: (int index) {
-              const List<String> destinations = <String>[
-                AppRoutes.homeName,
-                AppRoutes.requestsName,
-                AppRoutes.tasksName,
-                AppRoutes.profileName,
-              ];
-              context.goNamed(destinations[index]);
-            },
           ),
         );
       },

@@ -1,6 +1,18 @@
 {
   "appTitle": "Serv5 Hub",
   "Retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "close": "إغلاق",
+  "loginRequiredTitle": "يلزم تسجيل الدخول",
+  "loginRequiredMessage": "يرجى تسجيل الدخول للمتابعة.",
+  "loginTitle": "تسجيل الدخول",
+  "noDataFound": "لا توجد بيانات.",
+  "somethingWentWrong": "حدث خطأ ما.",
+  "errors": {
+    "notFound": "الصفحة غير موجودة",
+    "pageNotFound": "تعذر العثور على الصفحة المطلوبة.",
+    "navigationFailed": "تعذر فتح هذه الصفحة."
+  },
   "login": {
     "welcome": "مرحبًا بعودتك",
     "subtitle": "سجل الدخول باستخدام حساب شركتك للوصول إلى يوم عملك.",
@@ -12,7 +24,35 @@
     "remember": "تذكرني",
     "forgot": "هل نسيت كلمة المرور؟",
     "signIn": "تسجيل الدخول",
-    "footer": "يمكن للموظفين الذين لديهم حساب شركة نشط تسجيل الدخول فقط."
+    "footer": "يمكن للموظفين الذين لديهم حساب شركة نشط تسجيل الدخول فقط.",
+    "sessionExpired": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى.",
+    "passwordUpdated": "تم تحديث كلمة المرور بنجاح.",
+    "credentialsRequired": "أدخل بريدك الإلكتروني أو رقمك الوظيفي وكلمة المرور.",
+    "invalidCredentials": "قد يكون البريد الإلكتروني أو الرقم الوظيفي أو كلمة المرور غير صحيحة.",
+    "identifierRequired": "أدخل بريدك الإلكتروني أو رقمك الوظيفي.",
+    "back": "رجوع",
+    "passwordTooShort": "يجب ألا تقل كلمة المرور عن 8 أحرف.",
+    "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+    "backToSignIn": "العودة إلى تسجيل الدخول",
+    "passwordRecovery": "استعادة كلمة المرور",
+    "resetTitle": "إعادة تعيين كلمة المرور",
+    "resetDescription": "أدخل البريد الإلكتروني أو الرقم الوظيفي المرتبط بحساب شركتك. سنرسل إليك الخطوات التالية إذا كان الحساب مسجلًا.",
+    "identifierLabel": "البريد الإلكتروني أو الرقم الوظيفي",
+    "sendResetInstructions": "إرسال تعليمات إعادة التعيين",
+    "securityNotice": "حرصًا على الأمان، لن نكشف ما إذا كان الحساب موجودًا.",
+    "createPasswordTitle": "إنشاء كلمة مرور جديدة",
+    "createPasswordDescription": "اختر كلمة مرور جديدة لحساب شركتك.",
+    "newPasswordLabel": "كلمة المرور الجديدة",
+    "newPasswordHint": "أدخل كلمة المرور الجديدة",
+    "confirmPasswordLabel": "تأكيد كلمة المرور الجديدة",
+    "confirmPasswordHint": "أعد إدخال كلمة المرور الجديدة",
+    "passwordNotice": "استخدم متطلبات كلمة المرور التي حددتها مؤسستك.",
+    "resetPassword": "إعادة تعيين كلمة المرور",
+    "passwordRequirementsNotice": "سيتم التحقق من متطلبات كلمة المرور عند الإرسال.",
+    "verifyStep": "التحقق",
+    "newPasswordStep": "كلمة مرور جديدة",
+    "doneStep": "تم",
+    "hide": "إخفاء"
   },
   "home": {
     "date": "الثلاثاء، 14 مايو 2024",
@@ -20,6 +60,7 @@
     "greetingAfternoon": "طاب يومك،\n{name}",
     "greetingEvening": "مساء الخير،\n{name}",
     "checkIn": "تسجيل الحضور",
+    "websiteCheckIn": "تسجيل الحضور عبر الموقع",
     "checkingIn": "جارٍ تسجيل الحضور...",
     "checkInSuccess": "تم تسجيل الحضور بنجاح.",
     "checkingOut": "جارٍ تسجيل الانصراف...",
@@ -30,11 +71,14 @@
     "checkedOutAt": "تم تسجيل الانصراف في {time}",
     "work": "العمل",
     "checkOut": "تسجيل الانصراف",
+    "checkoutStatus": "حالة تسجيل الانصراف",
     "checkoutReasons": {
       "notCheckedIn": "سجّل الحضور قبل تسجيل الانصراف.",
       "alreadyCheckedOut": "تم تسجيل الانصراف اليوم بالفعل.",
       "minimumDuration": "يمكنك تسجيل الانصراف بعد استكمال الحد الأدنى لمدة العمل.",
-      "minimumDurationWithTime": "يمكنك تسجيل الانصراف الساعة {time}."
+      "minimumDurationWithTime": "يمكنك تسجيل الانصراف الساعة {time}.",
+      "minimumDurationRemaining": "يمكنك تسجيل الانصراف بعد {duration}.",
+      "availableNow": "يمكنك تسجيل الانصراف الآن."
     },
     "notCheckedIn": "لم يتم تسجيل الحضور",
     "scheduledStartMessage": "موعد بدء دوامك هو 09:00 صباحًا",
@@ -115,7 +159,11 @@
     "permissionInfo": "سيظهر طلبك في طلباتي بعد إرساله.",
     "requiredFields": "يرجى استكمال جميع الحقول المطلوبة.",
     "invalidDateRange": "يجب أن يكون تاريخ النهاية في نفس تاريخ البداية أو بعده.",
+    "durationRequired": "أدخل مدة الإذن.",
     "invalidDuration": "يجب أن تكون المدة أكبر من صفر.",
+    "invalidReason": "لا يمكن أن يتكون السبب من مسافات فقط.",
+    "requestedDateRequired": "اختر التاريخ.",
+    "requestedTimeRequired": "اختر وقت الإذن.",
     "noLeaveTypes": "لا تتوفر أنواع إجازات يومية.",
     "requestSubmitted": "تم إرسال طلبك.",
     "loadMore": "عرض المزيد",
@@ -257,6 +305,10 @@
       "weekendDays": "أيام العطلات",
       "totalWorkHours": "ساعات العمل"
     }
+  },
+  "legacyWebsite": {
+    "title": "نظام الموارد البشرية القديم",
+    "loadFailed": "تعذر تحميل الموقع. يرجى المحاولة مرة أخرى."
   },
   "profile": {
     "title": "الملف الشخصي",

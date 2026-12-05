@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:serv5_hub/core/theming/app_colors_extension.dart';
@@ -44,6 +45,7 @@ class AuthTextField extends StatelessWidget {
     return TextField(
       controller: controller,
       obscureText: obscureText,
+      textDirection: TextDirection.ltr,
       style: FontStyles.sansRegular(
         context,
         fontSize: 13.sp,
@@ -61,7 +63,7 @@ class AuthTextField extends StatelessWidget {
             : TextButton(
                 onPressed: onToggleVisibility,
                 child: Text(
-                  obscureText ? 'Show' : 'Hide',
+                  obscureText ? 'login.show'.tr() : 'login.hide'.tr(),
                   style: FontStyles.sansBold(
                     context,
                     fontSize: 12.sp,

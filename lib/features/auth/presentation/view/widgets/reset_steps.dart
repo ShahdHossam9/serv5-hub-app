@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:serv5_hub/core/theming/app_colors_extension.dart';
@@ -10,11 +11,11 @@ class ResetSteps extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        _Step(number: '1', label: 'Verify', active: true),
+        _Step(number: '1', label: 'login.verifyStep'.tr(), active: true),
         Expanded(child: Divider(color: context.colors.border, thickness: 1)),
-        _Step(number: '2', label: 'New password', active: true),
+        _Step(number: '2', label: 'login.newPasswordStep'.tr(), active: true),
         Expanded(child: Divider(color: context.colors.border, thickness: 1)),
-        _Step(number: '3', label: 'Done', active: false),
+        _Step(number: '3', label: 'login.doneStep'.tr(), active: false),
       ],
     );
   }

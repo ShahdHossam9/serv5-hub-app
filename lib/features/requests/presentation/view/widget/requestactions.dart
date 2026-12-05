@@ -23,17 +23,17 @@ class _RequestActionsState extends State<RequestActions> {
   Future<void> _openRequest(int index) async {
     final RequestsCubit cubit = context.read<RequestsCubit>();
     setState(() => _selectedIndex = index);
-    final bool? submitted = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute<bool>(
-        builder: (_) => BlocProvider<RequestsCubit>.value(
-          value: cubit,
-          child: index == 0
-              ? const LeaveRequestScreen()
-              : const PermissionRequestScreen(),
-        ),
-      ),
-    );
+    final bool? submitted = await Navigator.of(context, rootNavigator: true)
+        .push<bool>(
+          MaterialPageRoute<bool>(
+            builder: (_) => BlocProvider<RequestsCubit>.value(
+              value: cubit,
+              child: index == 0
+                  ? const LeaveRequestScreen()
+                  : const PermissionRequestScreen(),
+            ),
+          ),
+        );
     if (!mounted) return;
     setState(() => _selectedIndex = null);
     if (submitted != true) return;
@@ -58,6 +58,7 @@ class _RequestActionsState extends State<RequestActions> {
             color: _selectedIndex == 0 ? colors.primary : colors.surface,
             borderRadius: BorderRadius.circular(20.r),
             child: InkWell(
+              key: const ValueKey<String>('request-action-leave'),
               onTap: () => _openRequest(0),
               borderRadius: BorderRadius.circular(20.r),
               child: Container(
@@ -108,6 +109,7 @@ class _RequestActionsState extends State<RequestActions> {
             color: _selectedIndex == 1 ? colors.primary : colors.surface,
             borderRadius: BorderRadius.circular(20.r),
             child: InkWell(
+              key: const ValueKey<String>('request-action-permission'),
               onTap: () => _openRequest(1),
               borderRadius: BorderRadius.circular(20.r),
               child: Container(

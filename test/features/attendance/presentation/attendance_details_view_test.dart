@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serv5_hub/app.dart';
@@ -10,6 +10,8 @@ import 'package:serv5_hub/core/network/api_service.dart';
 import 'package:serv5_hub/core/network/auth_session_manager.dart';
 import 'package:serv5_hub/core/network/tocken_storage_service.dart';
 import 'package:serv5_hub/core/utils/shared_prefrences_helper.dart';
+import 'package:serv5_hub/features/attendance/presentation/view/attendance_details_view.dart';
+import 'package:serv5_hub/core/widgets/dropdowns/app_dropdown_menu.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -119,6 +121,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Today’s attendance'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('bottom-navigation-0')),
+      findsNothing,
+    );
     expect(requests, isEmpty);
 
     await tester.tap(
@@ -146,6 +152,27 @@ void main() {
     expect(requests, hasLength(2));
     expect(requests.last.path, 'attendance/history');
     expect(requests.last.queryParameters['status'], 'absent');
+
+    tester.view.physicalSize = const Size(320, 640);
+    await tester
+        .element(find.byType(AttendanceDetailsView))
+        .setLocale(const Locale('ar'));
+    await tester.pumpAndSettle();
+    expect(find.text('سجل الحضور السابق'), findsOneWidget);
+    expect(
+      tester
+          .widget<Directionality>(
+            find
+                .descendant(
+                  of: find.byType(AppDropdownMenu<String>),
+                  matching: find.byType(Directionality),
+                )
+                .first,
+          )
+          .textDirection,
+      TextDirection.rtl,
+    );
+    expect(tester.takeException(), isNull);
   });
 }
 
