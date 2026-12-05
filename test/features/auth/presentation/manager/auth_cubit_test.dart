@@ -140,6 +140,43 @@ void main() {
     expect(cubit.state, isA<AuthUserLoaded>());
   });
 
+  test('loads profile from API without using a cached user', () async {
+    await sessionManager.updateCachedUser(
+      userJson: _flatUserJson(name: 'Cached User'),
+      userRole: 'employee',
+    );
+    final _FakeAuthRepo repo = _FakeAuthRepo(
+      currentUser: _user(name: 'API User'),
+    );
+    final AuthCubit cubit = buildCubit(repo);
+    addTearDown(cubit.close);
+
+    final CurrentUser? user = await cubit.loadCurrentUser(useCachedUser: false);
+
+    expect(repo.getCurrentUserCalls, 1);
+    expect(user?.name, 'API User');
+    expect(cubit.state, isA<AuthUserLoaded>());
+  });
+
+  test('does not expose cached profile when API-only loading fails', () async {
+    await sessionManager.updateCachedUser(
+      userJson: _flatUserJson(name: 'Cached User'),
+      userRole: 'employee',
+    );
+    final _FakeAuthRepo repo = _FakeAuthRepo(
+      error: const ServerFailure('Server unavailable'),
+    );
+    final AuthCubit cubit = buildCubit(repo);
+    addTearDown(cubit.close);
+
+    final CurrentUser? user = await cubit.loadCurrentUser(useCachedUser: false);
+
+    expect(repo.getCurrentUserCalls, 1);
+    expect(user, isNull);
+    expect(cubit.state, isA<AuthUserFailure>());
+    expect((cubit.state as AuthUserFailure).user, isNull);
+  });
+
   test(
     'fetches from the API when no cache exists and stores fresh data',
     () async {

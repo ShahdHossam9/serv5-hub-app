@@ -28,7 +28,7 @@ class AppDropdownMenu<T> extends StatelessWidget {
     this.height,
     this.compact = false,
     this.active = false,
-    this.textDirection = TextDirection.ltr,
+    this.textDirection,
   });
   final T? value;
   final List<AppDropdownItem<T>> items;
@@ -40,10 +40,11 @@ class AppDropdownMenu<T> extends StatelessWidget {
   final double? height;
   final bool compact;
   final bool active;
-  final TextDirection textDirection;
+  final TextDirection? textDirection;
 
   @override
   Widget build(BuildContext context) {
+    final TextDirection direction = textDirection ?? Directionality.of(context);
     final Color foreground = active
         ? context.colors.parchmentLight
         : context.colors.ink;
@@ -64,7 +65,7 @@ class AppDropdownMenu<T> extends StatelessWidget {
           ),
         ),
         child: Directionality(
-          textDirection: textDirection,
+          textDirection: direction,
           child: DropdownButtonHideUnderline(
             child: DropdownButton<T>(
               value: value,
@@ -88,7 +89,7 @@ class AppDropdownMenu<T> extends StatelessWidget {
                 label: hintLabel ?? '',
                 secondaryLabel: hintSecondaryLabel,
                 leading: leading,
-                textDirection: textDirection,
+                textDirection: direction,
                 primaryColor: foreground,
                 secondaryColor: secondaryForeground,
                 compact: compact,
@@ -100,7 +101,7 @@ class AppDropdownMenu<T> extends StatelessWidget {
                         label: item.label,
                         secondaryLabel: item.secondaryLabel,
                         leading: leading,
-                        textDirection: textDirection,
+                        textDirection: direction,
                         primaryColor: foreground,
                         secondaryColor: secondaryForeground,
                         compact: compact,
@@ -115,7 +116,7 @@ class AppDropdownMenu<T> extends StatelessWidget {
                       child: _DropdownLabel(
                         label: item.label,
                         secondaryLabel: item.secondaryLabel,
-                        textDirection: textDirection,
+                        textDirection: direction,
                         primaryColor: context.colors.ink,
                         secondaryColor: context.colors.inkSoft,
                         compact: compact,

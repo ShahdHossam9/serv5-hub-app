@@ -22,6 +22,9 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
   DateTime? _endDate;
   String? _validationError;
 
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey<FormFieldState<DateTime>> _endDateFieldKey =
+      GlobalKey<FormFieldState<DateTime>>();
   final TextEditingController _reasonController = TextEditingController();
 
   @override
@@ -34,12 +37,28 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
     BuildContext context,
     AppColorsExtension colors,
     bool isStartDate,
+    ValueChanged<DateTime> onSelected,
   ) async {
+    final DateTime today = DateUtils.dateOnly(DateTime.now());
+    final DateTime firstDate = DateUtils.dateOnly(
+      isStartDate ? today : (_startDate ?? today),
+    );
+    final DateTime lastDate = today.add(const Duration(days: 365));
+    final DateTime candidateInitialDate = DateUtils.dateOnly(
+      (isStartDate ? _startDate : _endDate) ?? firstDate,
+    );
+    // Fix: A selected date can fall outside the picker bounds after the other date changes.
+    final DateTime initialDate = candidateInitialDate.isBefore(firstDate)
+        ? firstDate
+        : candidateInitialDate.isAfter(lastDate)
+        ? lastDate
+        : candidateInitialDate;
+
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: (isStartDate ? _startDate : _endDate) ?? DateTime.now(),
-      firstDate: isStartDate ? DateTime.now() : (_startDate ?? DateTime.now()),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
@@ -55,17 +74,19 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
       },
     );
     if (picked == null || !mounted) return;
+    final bool clearEndDate =
+        isStartDate && _endDate != null && _endDate!.isBefore(picked);
     setState(() {
       if (isStartDate) {
         _startDate = picked;
-        if (_endDate != null && _endDate!.isBefore(picked)) {
-          _endDate = null;
-        }
+        if (clearEndDate) _endDate = null;
       } else {
         _endDate = picked;
       }
       _validationError = null;
     });
+    onSelected(picked);
+    if (clearEndDate) _endDateFieldKey.currentState?.didChange(null);
     if (!context.mounted) return;
     context.read<RequestsCubit>().clearSubmissionError();
   }
@@ -75,11 +96,19 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
     List<LeaveTypeEntity> leaveTypes,
     RequestsState state,
   ) {
+    final bool isFormValid = _formKey.currentState!.validate();
     final int? leaveTypeId =
         _selectedLeaveTypeId ??
         (leaveTypes.isEmpty ? null : leaveTypes.first.id);
-    if (leaveTypeId == null || _startDate == null || _endDate == null) {
-      setState(() => _validationError = 'requests.requiredFields'.tr());
+    if (leaveTypeId == null ||
+        _startDate == null ||
+        _endDate == null ||
+        !isFormValid) {
+      setState(
+        () => _validationError = leaveTypeId == null
+            ? 'requests.requiredFields'.tr()
+            : null,
+      );
       return;
     }
     if (_endDate!.isBefore(_startDate!)) {
@@ -142,102 +171,143 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
               horizontal: 20.w,
               vertical: 16.h,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                _buildHeader(context, colors, selectedType, isArabic),
-                SizedBox(height: 20.h),
-                if (bannerMessage != null)
-                  _buildInfoBanner(context, colors, bannerMessage),
-                if (bannerMessage != null) SizedBox(height: 20.h),
-                _buildFieldLabel(context, colors, 'requests.leaveType'),
-                SizedBox(height: 8.h),
-                _buildLeaveTypeDropdown(
-                  context,
-                  colors,
-                  leaveTypes,
-                  selectedType,
-                  isArabic,
-                ),
-                _buildServerFieldError(
-                  context,
-                  state.fieldErrors,
-                  const <String>['leave_type_id', 'leaveTypeId'],
-                ),
-                SizedBox(height: 20.h),
-                _buildFieldLabel(context, colors, 'requests.startDate'),
-                SizedBox(height: 8.h),
-                _buildClickableField(
-                  context: context,
-                  colors: colors,
-                  hintText: 'requests.selectDate'.tr(),
-                  value: _startDate == null ? null : _dateString(_startDate!),
-                  onTap: () => _pickDate(context, colors, true),
-                  icon: Icons.calendar_today_rounded,
-                ),
-                _buildServerFieldError(
-                  context,
-                  state.fieldErrors,
-                  const <String>['start_date', 'startDate'],
-                ),
-                SizedBox(height: 20.h),
-                _buildFieldLabel(context, colors, 'requests.endDate'),
-                SizedBox(height: 8.h),
-                _buildClickableField(
-                  context: context,
-                  colors: colors,
-                  hintText: 'requests.selectDate'.tr(),
-                  value: _endDate == null ? null : _dateString(_endDate!),
-                  onTap: () => _pickDate(context, colors, false),
-                  icon: Icons.calendar_today_rounded,
-                ),
-                _buildServerFieldError(
-                  context,
-                  state.fieldErrors,
-                  const <String>['end_date', 'endDate'],
-                ),
-                SizedBox(height: 20.h),
-                _buildFieldLabel(context, colors, 'requests.reasonOptional'),
-                SizedBox(height: 8.h),
-                _buildReasonField(context, colors),
-                if (state.fieldErrors.containsKey('reason'))
+            child: Form(
+              key: _formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _buildHeader(context, colors, selectedType, isArabic),
+                  SizedBox(height: 20.h),
+                  if (bannerMessage != null)
+                    _buildInfoBanner(context, colors, bannerMessage),
+                  if (bannerMessage != null) SizedBox(height: 20.h),
+                  _buildFieldLabel(context, colors, 'requests.leaveType'),
+                  SizedBox(height: 8.h),
+                  _buildLeaveTypeDropdown(
+                    context,
+                    colors,
+                    leaveTypes,
+                    selectedType,
+                    isArabic,
+                  ),
                   _buildServerFieldError(
                     context,
                     state.fieldErrors,
-                    const <String>['reason'],
+                    const <String>['leave_type_id', 'leaveTypeId'],
                   ),
-                SizedBox(height: 16.h),
-                if (leaveTypes.isEmpty)
-                  _buildErrorMessage(
-                    context,
-                    'requests.noLeaveTypes'.tr(),
-                    colors,
-                  ),
-                if (_validationError != null)
-                  _buildErrorMessage(context, _validationError!, colors),
-                if (state.submissionError != null)
-                  _buildErrorMessage(context, state.submissionError!, colors),
-                SizedBox(height: 8.h),
-                _buildSubmitButton(
-                  context,
-                  colors,
-                  state,
-                  () => _submit(context, leaveTypes, state),
-                ),
-                SizedBox(height: 16.h),
-                Center(
-                  child: Text(
-                    'requests.reviewStatus'.tr(),
-                    textAlign: TextAlign.center,
-                    style: FontStyles.sansRegular(
-                      context,
-                      fontSize: 12.sp,
-                      color: colors.textSecondary,
+                  SizedBox(height: 20.h),
+                  _buildFieldLabel(context, colors, 'requests.startDate'),
+                  SizedBox(height: 8.h),
+                  FormField<DateTime>(
+                    initialValue: _startDate,
+                    validator: (DateTime? value) => value == null
+                        ? 'requests.requestedDateRequired'.tr()
+                        : null,
+                    builder: (FormFieldState<DateTime> field) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        _buildClickableField(
+                          context: context,
+                          colors: colors,
+                          hintText: 'requests.selectDate'.tr(),
+                          value: field.value == null
+                              ? null
+                              : _dateString(field.value!),
+                          onTap: () =>
+                              _pickDate(context, colors, true, field.didChange),
+                          icon: Icons.calendar_today_rounded,
+                        ),
+                        if (field.errorText != null)
+                          _buildValidationFieldError(context, field.errorText!),
+                      ],
                     ),
                   ),
-                ),
-                SizedBox(height: 10.h),
-              ],
+                  _buildServerFieldError(
+                    context,
+                    state.fieldErrors,
+                    const <String>['start_date', 'startDate'],
+                  ),
+                  SizedBox(height: 20.h),
+                  _buildFieldLabel(context, colors, 'requests.endDate'),
+                  SizedBox(height: 8.h),
+                  FormField<DateTime>(
+                    key: _endDateFieldKey,
+                    initialValue: _endDate,
+                    validator: (DateTime? value) => value == null
+                        ? 'requests.requestedDateRequired'.tr()
+                        : null,
+                    builder: (FormFieldState<DateTime> field) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        _buildClickableField(
+                          context: context,
+                          colors: colors,
+                          hintText: 'requests.selectDate'.tr(),
+                          value: field.value == null
+                              ? null
+                              : _dateString(field.value!),
+                          onTap: () => _pickDate(
+                            context,
+                            colors,
+                            false,
+                            field.didChange,
+                          ),
+                          icon: Icons.calendar_today_rounded,
+                        ),
+                        if (field.errorText != null)
+                          _buildValidationFieldError(context, field.errorText!),
+                      ],
+                    ),
+                  ),
+                  _buildServerFieldError(
+                    context,
+                    state.fieldErrors,
+                    const <String>['end_date', 'endDate'],
+                  ),
+                  SizedBox(height: 20.h),
+                  _buildFieldLabel(context, colors, 'requests.reasonOptional'),
+                  SizedBox(height: 8.h),
+                  _buildReasonField(context, colors),
+                  if (state.fieldErrors.containsKey('reason'))
+                    _buildServerFieldError(
+                      context,
+                      state.fieldErrors,
+                      const <String>['reason'],
+                    ),
+                  SizedBox(height: 16.h),
+                  if (leaveTypes.isEmpty)
+                    _buildErrorMessage(
+                      context,
+                      'requests.noLeaveTypes'.tr(),
+                      colors,
+                    ),
+                  if (_validationError != null)
+                    _buildErrorMessage(context, _validationError!, colors),
+                  if (state.submissionError != null)
+                    _buildErrorMessage(context, state.submissionError!, colors),
+                  SizedBox(height: 8.h),
+                  _buildSubmitButton(
+                    context,
+                    colors,
+                    state,
+                    () => _submit(context, leaveTypes, state),
+                  ),
+                  SizedBox(height: 16.h),
+                  Center(
+                    child: Text(
+                      'requests.reviewStatus'.tr(),
+                      textAlign: TextAlign.center,
+                      style: FontStyles.sansRegular(
+                        context,
+                        fontSize: 12.sp,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 10.h),
+                ],
+              ),
             ),
           ),
         ),
@@ -293,10 +363,9 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
               color: colors.border.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(14.r),
             ),
-            child: Icon(
-              Icons.chevron_left_rounded,
-              color: colors.onBackground,
-              size: 26.sp,
+            child: IconTheme(
+              data: IconThemeData(color: colors.onBackground, size: 26.sp),
+              child: const BackButtonIcon(),
             ),
           ),
         ),
@@ -412,8 +481,9 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: colors.border, width: 1),
       ),
-      child: TextField(
+      child: TextFormField(
         controller: _reasonController,
+        validator: _validateOptionalReason,
         maxLines: 4,
         onChanged: (_) => context.read<RequestsCubit>().clearSubmissionError(),
         style: FontStyles.sansRegular(
@@ -433,6 +503,11 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
         ),
       ),
     );
+  }
+
+  String? _validateOptionalReason(String? value) {
+    if (value == null || value.isEmpty || value.trim().isNotEmpty) return null;
+    return 'requests.invalidReason'.tr();
   }
 
   Widget _buildSubmitButton(
@@ -551,6 +626,20 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
       }
     }
     return const SizedBox.shrink();
+  }
+
+  Widget _buildValidationFieldError(BuildContext context, String message) {
+    return Padding(
+      padding: EdgeInsets.only(top: 5.h),
+      child: Text(
+        message,
+        style: FontStyles.sansRegular(
+          context,
+          fontSize: 12.sp,
+          color: context.colors.error,
+        ),
+      ),
+    );
   }
 
   Widget _buildErrorMessage(

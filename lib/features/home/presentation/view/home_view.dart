@@ -73,109 +73,111 @@ class HomeView extends StatelessWidget {
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               body: SafeArea(
                 bottom: false,
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 20.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      HomeHeader(
-                        userName: state.userName,
-                        greetingPeriod: state.greetingPeriod,
-                      ),
-                      SizedBox(height: 12.h),
-                      AttendanceCard(
-                        isCheckedIn: state.isCheckedIn,
-                        isCheckedOut: state.isCheckedOut,
-                        isLoading: isLoading,
-                        loadingLabelKey: loadingLabelKey,
-                        canTakeAction:
-                            isReady && (!state.isCheckedIn || canCheckOut),
-                        workingDuration: state.workingDuration,
-                        onAttendancePressed: () {
-                          final CheckInCubit cubit = context
-                              .read<CheckInCubit>();
-                          if (state.isCheckedIn) {
-                            cubit.checkOut();
-                          } else {
-                            cubit.checkIn();
-                          }
-                        },
-                        checkInTime: state.checkInTime,
-                        checkOutTime: state.checkOutTime,
-                        branchName: attendance?.branch?.name,
-                        checkoutMessage: checkoutMessage,
-                      ),
-                      SizedBox(height: 12.h),
-                      AppButton(
-                        key: const ValueKey<String>('website-checkin-action'),
-                        label: 'home.websiteCheckIn'.tr(),
-                        leadingIcon: Icon(
-                          Icons.language_rounded,
-                          size: 20.r,
-                          color: context.colors.gold,
+                child: RefreshIndicator(
+                  onRefresh: context.read<CheckInCubit>().loadTodayAttendance,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 20.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        HomeHeader(
+                          userName: state.userName,
+                          greetingPeriod: state.greetingPeriod,
                         ),
-                        variant: AppButtonVariant.outlined,
-                        height: 48.h,
-                        textStyle: FontStyles.buttonText(
-                          context,
-                          color: context.colors.gold,
+                        SizedBox(height: 12.h),
+                        AttendanceCard(
+                          isCheckedIn: state.isCheckedIn,
+                          isCheckedOut: state.isCheckedOut,
+                          isLoading: isLoading,
+                          loadingLabelKey: loadingLabelKey,
+                          canTakeAction: isReady,
+                          workingDuration: state.workingDuration,
+                          onAttendancePressed: () => _handleAttendancePressed(
+                            context,
+                            isCheckedIn: state.isCheckedIn,
+                            canCheckOut: canCheckOut,
+                            checkoutMessage: checkoutMessage,
+                          ),
+                          checkInTime: state.checkInTime,
+                          checkOutTime: state.checkOutTime,
+                          branchName: attendance?.branch?.name,
                         ),
-                        onPressed: () => context.pushNamed(
-                          AppRoutes.legacyWebsiteCheckInName,
-                        ),
-                      ),
-                      if (checkInState is AttendanceLoadFailure)
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: TextButton.icon(
-                            onPressed: context
-                                .read<CheckInCubit>()
-                                .loadTodayAttendance,
-                            icon: const Icon(Icons.refresh_rounded),
-                            label: Text('home.retryAttendance'.tr()),
+                        SizedBox(height: 12.h),
+                        AppButton(
+                          borderRadius: BorderRadius.circular(14.r),
+                          key: const ValueKey<String>('website-checkin-action'),
+                          label: 'home.websiteCheckIn'.tr(),
+                          leadingIcon: Icon(
+                            Icons.language_rounded,
+                            size: 20.r,
+                            color: context.colors.gold,
+                          ),
+                          variant: AppButtonVariant.outlined,
+                          height: 48.h,
+                          textStyle: FontStyles.buttonText(
+                            context,
+                            color: context.colors.gold,
+                          ),
+                          onPressed: () => context.pushNamed(
+                            AppRoutes.legacyWebsiteCheckInName,
                           ),
                         ),
-                      SizedBox(height: 12.h),
+                        if (checkInState is AttendanceLoadFailure)
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: TextButton.icon(
+                              onPressed: context
+                                  .read<CheckInCubit>()
+                                  .loadTodayAttendance,
+                              icon: const Icon(Icons.refresh_rounded),
+                              label: Text('home.retryAttendance'.tr()),
+                            ),
+                          ),
+                        SizedBox(height: 12.h),
 
-                      SizedBox(height: 16.h),
-                      AttendanceDetailsSection(
-                        hasAttendance: state.hasAttendance,
-                        isCheckedIn: state.isCheckedIn,
-                        checkInTime: state.checkInTime,
-                        checkOutTime: state.checkOutTime,
-                        attendanceStatusLabel: attendance?.statusLabel,
-                        delayMinutes: attendance?.delayMinutes,
-                        checkInDistanceMeters:
-                            attendance?.checkInDistanceMeters,
-                        checkOutDistanceMeters:
-                            attendance?.checkOutDistanceMeters,
-                        branchName: attendance?.branch?.name,
-                        branchCode: attendance?.branch?.code,
-                        branchLatitude: attendance?.branch?.latitude,
-                        branchLongitude: attendance?.branch?.longitude,
-                        branchRadiusMeters: attendance?.branch?.radiusMeters,
-                        onTap: () => context.pushNamed(
-                          AppRoutes.attendanceDetailsName,
-                          queryParameters: <String, dynamic>{
-                            'checkedIn': state.isCheckedIn.toString(),
-                            if (state.checkInTime != null)
-                              'checkIn': state
-                                  .checkInTime!
-                                  .millisecondsSinceEpoch
+                        SizedBox(height: 16.h),
+                        AttendanceDetailsSection(
+                          hasAttendance: state.hasAttendance,
+                          isCheckedIn: state.isCheckedIn,
+                          checkInTime: state.checkInTime,
+                          checkOutTime: state.checkOutTime,
+                          attendanceStatusLabel: attendance?.statusLabel,
+                          delayMinutes: attendance?.delayMinutes,
+                          // checkInDistanceMeters:
+                          //     attendance?.checkInDistanceMeters,
+                          checkOutDistanceMeters:
+                              attendance?.checkOutDistanceMeters,
+                          branchName: attendance?.branch?.name,
+                          branchCode: attendance?.branch?.code,
+                          branchLatitude: attendance?.branch?.latitude,
+                          branchLongitude: attendance?.branch?.longitude,
+                          branchRadiusMeters: attendance?.branch?.radiusMeters,
+                          onTap: () => context.pushNamed(
+                            AppRoutes.attendanceDetailsName,
+                            queryParameters: <String, dynamic>{
+                              'checkedIn': state.isCheckedIn.toString(),
+                              if (state.checkInTime != null)
+                                'checkIn': state
+                                    .checkInTime!
+                                    .millisecondsSinceEpoch
+                                    .toString(),
+                              if (state.checkOutTime != null)
+                                'checkOut': state
+                                    .checkOutTime!
+                                    .millisecondsSinceEpoch
+                                    .toString(),
+                              'duration': state.workingDuration.inSeconds
                                   .toString(),
-                            if (state.checkOutTime != null)
-                              'checkOut': state
-                                  .checkOutTime!
-                                  .millisecondsSinceEpoch
-                                  .toString(),
-                            'duration': state.workingDuration.inSeconds
-                                .toString(),
-                          },
+                            },
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 16.h),
-                      const PrioritiesSection(),
-                    ],
+                        SizedBox(height: 16.h),
+                        const PrioritiesSection(),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -191,18 +193,30 @@ class HomeView extends StatelessWidget {
       'not_checked_in' => 'home.checkoutReasons.notCheckedIn'.tr(),
       'already_checked_out' => 'home.checkoutReasons.alreadyCheckedOut'.tr(),
       'minimum_work_duration_not_completed' => _minimumDurationMessage(
-        attendance?.checkoutEligibleAt,
+        remainingSeconds: attendance?.remainingSeconds,
+        eligibleAt: attendance?.checkoutEligibleAt,
       ),
       _ => null,
     };
   }
 
-  static String _minimumDurationMessage(DateTime? eligibleAt) {
-    if (eligibleAt == null) {
+  static String _minimumDurationMessage({
+    int? remainingSeconds,
+    DateTime? eligibleAt,
+  }) {
+    final Duration? remaining = remainingSeconds == null
+        ? eligibleAt?.difference(DateTime.now())
+        : Duration(seconds: remainingSeconds);
+    if (remaining == null || remaining.inSeconds <= 0) {
       return 'home.checkoutReasons.minimumDuration'.tr();
     }
-    return 'home.checkoutReasons.minimumDurationWithTime'.tr(
-      namedArgs: <String, String>{'time': formatAttendanceTime(eligibleAt)},
+    final int remainingMinutes = (remaining.inSeconds + 59) ~/ 60;
+    return 'home.checkoutReasons.minimumDurationRemaining'.tr(
+      namedArgs: <String, String>{
+        'duration': formatAttendanceDuration(
+          Duration(minutes: remainingMinutes),
+        ),
+      },
     );
   }
 
@@ -213,11 +227,56 @@ class HomeView extends StatelessWidget {
     if (failure.errorCode == 'MINIMUM_WORK_DURATION_NOT_COMPLETED') {
       final String? eligibleAtValue =
           failure.fieldErrors['checkout_eligible_at']?.first;
+      final String? remainingSecondsValue =
+          failure.fieldErrors['remaining_seconds']?.first;
       return _minimumDurationMessage(
-        eligibleAtValue == null ? null : DateTime.tryParse(eligibleAtValue),
+        remainingSeconds: int.tryParse(remainingSecondsValue ?? ''),
+        eligibleAt: eligibleAtValue == null
+            ? null
+            : DateTime.tryParse(eligibleAtValue)?.toLocal(),
       );
     }
     return failure.errorMessage;
+  }
+
+  static Future<void> _handleAttendancePressed(
+    BuildContext context, {
+    required bool isCheckedIn,
+    required bool canCheckOut,
+    required String? checkoutMessage,
+  }) async {
+    final CheckInCubit cubit = context.read<CheckInCubit>();
+    if (!isCheckedIn) {
+      cubit.checkIn();
+      return;
+    }
+
+    if (!canCheckOut) {
+      _showMessage(
+        context,
+        checkoutMessage ?? 'home.checkoutReasons.minimumDuration'.tr(),
+      );
+      return;
+    }
+
+    final bool? shouldCheckOut = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text('home.checkoutStatus'.tr()),
+        content: Text('home.checkoutReasons.availableNow'.tr()),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text('cancel'.tr()),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text('home.checkOut'.tr()),
+          ),
+        ],
+      ),
+    );
+    if (shouldCheckOut == true && context.mounted) cubit.checkOut();
   }
 
   static void _showMessage(BuildContext context, String message) {

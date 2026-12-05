@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serv5_hub/app.dart';
 import 'package:serv5_hub/core/di/service_locator.dart';
@@ -11,8 +12,10 @@ import 'package:serv5_hub/core/network/tocken_storage_service.dart';
 import 'package:serv5_hub/core/utils/shared_prefrences_helper.dart';
 import 'package:serv5_hub/features/attendance/data/datasource/attendance_device_service.dart';
 import 'package:serv5_hub/features/attendance/data/models/check_in_request_model.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/check_in_cubit.dart';
 import 'package:serv5_hub/features/auth/presentation/view/forgot_password_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/login_view.dart';
+import 'package:serv5_hub/features/home/presentation/view/home_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -49,17 +52,40 @@ void main() {
     final List<RequestOptions> requests = <RequestOptions>[];
     bool hasCheckedIn = false;
     bool hasCheckedOut = false;
+    bool canCheckOut = false;
     apiService.dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (RequestOptions options, RequestInterceptorHandler handler) {
           requests.add(options);
           final Map<String, dynamic> responseData;
-          if (options.path.endsWith('attendance/today')) {
+          if (options.path.endsWith('auth/me')) {
+            responseData = <String, dynamic>{
+              'success': true,
+              'message': 'Authenticated user.',
+              'data': <String, dynamic>{
+                'user': <String, dynamic>{
+                  'id': 42,
+                  'employee_id': 'EMP-42',
+                  'email': 'ali@serv5.com',
+                  'name': 'Ali Mohamed',
+                  'role': 'employee',
+                  'is_active': true,
+                },
+                'profile': <String, dynamic>{
+                  'phone': '+966500000000',
+                  'is_device_bound': false,
+                },
+              },
+            };
+          } else if (options.path.endsWith('attendance/today')) {
             responseData = <String, dynamic>{
               'success': true,
               'message': 'Attendance status.',
               'data': hasCheckedIn
-                  ? _attendanceData(checkedOut: hasCheckedOut)
+                  ? _attendanceData(
+                      checkedOut: hasCheckedOut,
+                      canCheckOut: canCheckOut,
+                    )
                   : <String, dynamic>{},
             };
           } else if (options.path.endsWith('attendance/check-in')) {
@@ -67,6 +93,7 @@ void main() {
             responseData = _attendanceResponse(
               message: 'Attendance recorded successfully.',
               checkedOut: false,
+              canCheckOut: canCheckOut,
             );
           } else if (options.path.endsWith('attendance/check-out')) {
             hasCheckedOut = true;
@@ -137,12 +164,22 @@ void main() {
     AppRouter.router.go('/home');
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('\nServ5'), findsOneWidget);
+    expect(find.textContaining('\nAli'), findsOneWidget);
+    expect(find.textContaining('\nServ5'), findsNothing);
     expect(find.text('Not checked in'), findsOneWidget);
-    expect(requests, hasLength(1));
-    expect(requests.single.method, 'GET');
-    expect(requests.single.path, 'attendance/today');
-    expect(requests.single.queryParameters, isEmpty);
+    expect(
+      requests.where((RequestOptions request) => request.path == 'auth/me'),
+      hasLength(1),
+    );
+    final List<RequestOptions> attendanceRequests = requests
+        .where(
+          (RequestOptions request) => request.path.startsWith('attendance/'),
+        )
+        .toList();
+    expect(attendanceRequests, hasLength(1));
+    expect(attendanceRequests.single.method, 'GET');
+    expect(attendanceRequests.single.path, 'attendance/today');
+    expect(attendanceRequests.single.queryParameters, isEmpty);
 
     final Finder attendanceAction = find.byKey(
       const ValueKey<String>('attendance-action'),
@@ -173,14 +210,22 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(requests, hasLength(3));
-    expect(requests[1].method, 'POST');
-    expect(requests[1].path, 'attendance/check-in');
-    expect(requests[2].method, 'GET');
-    expect(requests[2].path, 'attendance/today');
-    expect(requests[2].queryParameters, isEmpty);
-    expect(requests[1].headers['Authorization'], 'Bearer test-access-token');
-    expect(requests[1].data, <String, dynamic>{
+    final List<RequestOptions> afterCheckInRequests = requests
+        .where(
+          (RequestOptions request) => request.path.startsWith('attendance/'),
+        )
+        .toList();
+    expect(afterCheckInRequests, hasLength(3));
+    expect(afterCheckInRequests[1].method, 'POST');
+    expect(afterCheckInRequests[1].path, 'attendance/check-in');
+    expect(afterCheckInRequests[2].method, 'GET');
+    expect(afterCheckInRequests[2].path, 'attendance/today');
+    expect(afterCheckInRequests[2].queryParameters, isEmpty);
+    expect(
+      afterCheckInRequests[1].headers['Authorization'],
+      'Bearer test-access-token',
+    );
+    expect(afterCheckInRequests[1].data, <String, dynamic>{
       'device_id': 'test-device-id',
       'latitude': 30.04442,
       'longitude': 31.235712,
@@ -189,20 +234,58 @@ void main() {
     });
 
     await tester.tap(attendanceAction);
+    await tester.pumpAndSettle();
+    expect(find.text('You can check out in 2h 30m.'), findsOneWidget);
+    expect(
+      requests.where(
+        (RequestOptions request) => request.path.startsWith('attendance/'),
+      ),
+      hasLength(3),
+    );
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    canCheckOut = true;
+    await tester
+        .element(find.byType(HomeView))
+        .read<CheckInCubit>()
+        .loadTodayAttendance();
+    await tester.pumpAndSettle();
+    expect(
+      requests.where(
+        (RequestOptions request) => request.path.startsWith('attendance/'),
+      ),
+      hasLength(4),
+    );
+
+    await tester.tap(attendanceAction);
+    await tester.pumpAndSettle();
+    expect(find.text('You can check out now.'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Check Out'),
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(requests, hasLength(5));
-    expect(requests[3].path, 'attendance/check-out');
-    expect(requests[3].data, <String, dynamic>{
+    final List<RequestOptions> afterCheckOutRequests = requests
+        .where(
+          (RequestOptions request) => request.path.startsWith('attendance/'),
+        )
+        .toList();
+    expect(afterCheckOutRequests, hasLength(6));
+    expect(afterCheckOutRequests[4].path, 'attendance/check-out');
+    expect(afterCheckOutRequests[4].data, <String, dynamic>{
       'device_id': 'test-device-id',
       'latitude': 31.04442,
       'longitude': 32.235712,
       'wifi_ssid': 'Serv5_HQ_Office',
       'wifi_bssid': '00:14:22:01:23:45',
     });
-    expect(requests[4].method, 'GET');
-    expect(requests[4].path, 'attendance/today');
-    expect(requests[4].queryParameters, isEmpty);
+    expect(afterCheckOutRequests[5].method, 'GET');
+    expect(afterCheckOutRequests[5].path, 'attendance/today');
+    expect(afterCheckOutRequests[5].queryParameters, isEmpty);
     expect(
       find.byKey(const ValueKey<String>('attendance-action')),
       findsNothing,
@@ -223,7 +306,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('attendance-back')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('\nServ5'), findsOneWidget);
+    expect(find.textContaining('\nAli'), findsOneWidget);
 
     AppRouter.router.go('/login');
     await tester.pumpAndSettle();
@@ -238,7 +321,7 @@ void main() {
       requests.where(
         (RequestOptions request) => request.path == 'attendance/today',
       ),
-      hasLength(4),
+      hasLength(5),
     );
   });
 }
@@ -275,37 +358,44 @@ class _FakeAttendanceDeviceService implements AttendanceDeviceService {
 Map<String, dynamic> _attendanceResponse({
   required String message,
   required bool checkedOut,
+  bool? canCheckOut,
 }) => <String, dynamic>{
   'success': true,
   'message': message,
-  'data': _attendanceData(checkedOut: checkedOut),
+  'data': _attendanceData(checkedOut: checkedOut, canCheckOut: canCheckOut),
 };
 
-Map<String, dynamic> _attendanceData({required bool checkedOut}) =>
-    <String, dynamic>{
-      'uuid': 'c79fbe54-954a-44fe-932d-304a434c44a2',
-      'date': '2026-11-15',
-      'check_in_time': '2026-11-15T09:12:00+02:00',
-      'check_out_time': checkedOut ? '2026-11-15T17:00:00+02:00' : null,
-      'status': 'late',
-      'status_label': 'Late',
-      'delay_minutes': 12,
-      'check_in_location': <String, dynamic>{
-        'latitude': 30.04442,
-        'longitude': 31.235712,
-      },
-      'check_out_location': checkedOut
-          ? <String, dynamic>{'latitude': 30.04442, 'longitude': 31.235712}
-          : null,
-      'check_in_distance_meters': 178798.64,
-      'check_out_distance_meters': checkedOut ? 178798.64 : null,
-      'branch': <String, dynamic>{
-        'name': 'Cairo Main Branch',
-        'code': 'CAI-01',
-        'lat': null,
-        'lng': null,
-        'radius_meters': 200,
-      },
-      'created_at': null,
-      'updated_at': null,
-    };
+Map<String, dynamic> _attendanceData({
+  required bool checkedOut,
+  bool? canCheckOut,
+}) => <String, dynamic>{
+  'uuid': 'c79fbe54-954a-44fe-932d-304a434c44a2',
+  'date': '2026-11-15',
+  'check_in_time': '2026-11-15T09:12:00+02:00',
+  'check_out_time': checkedOut ? '2026-11-15T17:00:00+02:00' : null,
+  'status': 'late',
+  'status_label': 'Late',
+  'delay_minutes': 12,
+  'check_in_location': <String, dynamic>{
+    'latitude': 30.04442,
+    'longitude': 31.235712,
+  },
+  'check_out_location': checkedOut
+      ? <String, dynamic>{'latitude': 30.04442, 'longitude': 31.235712}
+      : null,
+  'check_in_distance_meters': 178798.64,
+  'check_out_distance_meters': checkedOut ? 178798.64 : null,
+  'branch': <String, dynamic>{
+    'name': 'Cairo Main Branch',
+    'code': 'CAI-01',
+    'lat': null,
+    'lng': null,
+    'radius_meters': 200,
+  },
+  'created_at': null,
+  'updated_at': null,
+  if (canCheckOut case final bool value) 'can_check_out': value,
+  if (!checkedOut && canCheckOut == false)
+    'checkout_reason': 'minimum_work_duration_not_completed',
+  if (!checkedOut && canCheckOut == false) 'remaining_seconds': 9000,
+};

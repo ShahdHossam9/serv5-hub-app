@@ -254,7 +254,7 @@ class _NotificationTile extends StatelessWidget {
               ),
               if (!isRead)
                 Padding(
-                  padding: EdgeInsets.only(top: 5.h, left: 8.w),
+                  padding: EdgeInsetsDirectional.only(top: 5.h, start: 8.w),
                   child: Container(
                     width: 8.r,
                     height: 8.r,

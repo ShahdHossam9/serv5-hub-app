@@ -50,7 +50,7 @@ class CustomErrorWidget extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        'login'.tr(),
+                        'login.signIn'.tr(),
                         style: context.textTheme.labelLarge?.copyWith(
                           color: context.customColors.onPrimary,
                           fontWeight: FontWeight.bold,

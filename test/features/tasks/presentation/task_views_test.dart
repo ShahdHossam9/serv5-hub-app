@@ -93,6 +93,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('task-filter-pending')));
     await tester.pumpAndSettle();
     expect(find.text('Prepare welcome packs'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(320, 640);
+    await tester.element(find.byType(TasksView)).setLocale(const Locale('ar'));
+    await tester.pumpAndSettle();
+    expect(find.text('مهامك'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
 

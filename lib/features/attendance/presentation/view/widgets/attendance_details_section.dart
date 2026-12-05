@@ -15,13 +15,13 @@ class AttendanceDetailsSection extends StatelessWidget {
     required this.checkOutTime,
     required this.attendanceStatusLabel,
     required this.delayMinutes,
-    required this.checkInDistanceMeters,
+    this.checkInDistanceMeters,
     required this.checkOutDistanceMeters,
     required this.branchName,
     required this.branchCode,
     required this.branchLatitude,
     required this.branchLongitude,
-    required this.branchRadiusMeters,
+    this.branchRadiusMeters,
     required this.onTap,
     super.key,
   });
@@ -149,12 +149,9 @@ class AttendanceDetailsSection extends StatelessWidget {
                     Divider(height: 1.h, color: colors.border),
                     _DetailRow(
                       label: 'home.attendanceStatus'.tr(),
-                      value: attendanceStatusLabel?.trim().isNotEmpty == true
-                          ? attendanceStatusLabel!
-                          : (isCheckedIn
-                                    ? 'attendance.inProgress'
-                                    : 'attendance.present')
-                                .tr(),
+                      value: checkInTime == null
+                          ? 'attendance.notStarted'.tr()
+                          : 'attendance.present'.tr(),
                       badge: true,
                     ),
                   ],
@@ -217,7 +214,7 @@ class _DetailRow extends StatelessWidget {
             Flexible(
               child: Text(
                 value,
-                textAlign: TextAlign.end,
+                textAlign: TextAlign.start,
                 style: FontStyles.sansBold(
                   context,
                   fontSize: 12.sp,

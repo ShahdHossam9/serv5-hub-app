@@ -148,8 +148,9 @@ String? _stringValue(dynamic value) => value is String ? value : null;
 
 bool? _boolValue(dynamic value) => value is bool ? value : null;
 
+// Fix: Keep parsed API timestamps consistent with local display and routing.
 DateTime? _dateTimeValue(dynamic value) =>
-    value is String ? DateTime.tryParse(value) : null;
+    value is String ? DateTime.tryParse(value)?.toLocal() : null;
 
 Map<String, dynamic>? _mapValue(dynamic value) =>
     value is Map ? Map<String, dynamic>.from(value) : null;

@@ -7,7 +7,6 @@ import 'package:serv5_hub/core/utils/shared_prefrences_helper.dart';
 
 import '../../features/auth/data/datasource/auth_local_data_source.dart';
 import '../../features/auth/data/datasource/auth_remote_data_source.dart';
-import '../../features/auth/data/models/current_user_model.dart';
 import '../../features/auth/data/repo/auth_repo_impl.dart';
 import '../../features/auth/domain/repo/auth_repo.dart';
 import '../../features/auth/domain/usecases/request_password_reset_usecase.dart';
@@ -196,20 +195,9 @@ void ensureAttendanceDependencies() {
   }
 }
 
-String? _cachedHomeUserName() {
-  if (!getIt.isRegistered<AuthSessionManager>()) return null;
-  final Map<String, dynamic>? cachedJson =
-      getIt<AuthSessionManager>().cachedUserJson;
-  if (cachedJson == null) return null;
-  final String name = CurrentUserModel.fromJson(cachedJson).name.trim();
-  return name.isEmpty ? null : name;
-}
-
 void ensureHomeDependencies() {
   if (!getIt.isRegistered<HomeCubit>()) {
-    getIt.registerFactory<HomeCubit>(
-      () => HomeCubit(userName: _cachedHomeUserName()),
-    );
+    getIt.registerFactory<HomeCubit>(HomeCubit.new);
   }
 }
 

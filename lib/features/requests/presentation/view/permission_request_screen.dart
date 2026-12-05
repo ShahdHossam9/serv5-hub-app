@@ -20,8 +20,8 @@ class PermissionRequestScreen extends StatefulWidget {
 class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
-  String? _validationError;
 
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _durationController = TextEditingController();
   final TextEditingController _reasonController = TextEditingController();
 
@@ -35,6 +35,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
   Future<void> _pickDate(
     BuildContext context,
     AppColorsExtension colors,
+    ValueChanged<DateTime> onSelected,
   ) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -58,8 +59,8 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
     if (picked == null || !mounted) return;
     setState(() {
       _selectedDate = picked;
-      _validationError = null;
     });
+    onSelected(picked);
     if (!context.mounted) return;
     context.read<RequestsCubit>().clearSubmissionError();
   }
@@ -67,6 +68,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
   Future<void> _pickTime(
     BuildContext context,
     AppColorsExtension colors,
+    ValueChanged<TimeOfDay> onSelected,
   ) async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
@@ -88,24 +90,22 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
     if (picked == null || !mounted) return;
     setState(() {
       _selectedTime = picked;
-      _validationError = null;
     });
+    onSelected(picked);
     if (!context.mounted) return;
     context.read<RequestsCubit>().clearSubmissionError();
   }
 
   void _submit(BuildContext context) {
+    final bool isFormValid = _formKey.currentState!.validate();
     final num? duration = num.tryParse(_durationController.text.trim());
-    if (_selectedDate == null || _selectedTime == null || duration == null) {
-      setState(() => _validationError = 'requests.requiredFields'.tr());
-      return;
-    }
-    if (duration <= 0) {
-      setState(() => _validationError = 'requests.invalidDuration'.tr());
+    if (!isFormValid ||
+        _selectedDate == null ||
+        _selectedTime == null ||
+        duration == null) {
       return;
     }
 
-    setState(() => _validationError = null);
     context.read<RequestsCubit>().createPermissionRequest(
       CreatePermissionRequestEntity(
         date: _dateString(_selectedDate!),
@@ -137,97 +137,166 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
               horizontal: 20.w,
               vertical: 16.h,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                _buildHeader(context, colors),
-                SizedBox(height: 28.h),
-                _buildFieldLabel(context, colors, 'requests.date'),
-                SizedBox(height: 8.h),
-                _buildClickableField(
-                  context: context,
-                  colors: colors,
-                  hintText: 'requests.selectDate'.tr(),
-                  value: _selectedDate == null
-                      ? null
-                      : _dateString(_selectedDate!),
-                  onTap: () => _pickDate(context, colors),
-                  icon: Icons.calendar_today_rounded,
-                ),
-                _buildServerFieldError(
-                  context,
-                  state.fieldErrors,
-                  const <String>['date'],
-                ),
-                SizedBox(height: 20.h),
-                _buildFieldLabel(context, colors, 'requests.requestedTime'),
-                SizedBox(height: 8.h),
-                _buildClickableField(
-                  context: context,
-                  colors: colors,
-                  hintText: 'requests.selectTime'.tr(),
-                  value: _selectedTime?.format(context),
-                  onTap: () => _pickTime(context, colors),
-                  icon: Icons.access_time_rounded,
-                ),
-                _buildServerFieldError(
-                  context,
-                  state.fieldErrors,
-                  const <String>['requested_time', 'requestedTime'],
-                ),
-                SizedBox(height: 20.h),
-                _buildFieldLabel(context, colors, 'requests.duration'),
-                SizedBox(height: 8.h),
-                _buildTextField(
-                  context,
-                  colors,
-                  controller: _durationController,
-                  hint: 'requests.enterDuration'.tr(),
-                  keyboardType: TextInputType.number,
-                  onChanged: () =>
-                      context.read<RequestsCubit>().clearSubmissionError(),
-                ),
-                _buildServerFieldError(
-                  context,
-                  state.fieldErrors,
-                  const <String>['duration'],
-                ),
-                SizedBox(height: 20.h),
-                _buildFieldLabel(context, colors, 'requests.reasonOptional'),
-                SizedBox(height: 8.h),
-                _buildTextField(
-                  context,
-                  colors,
-                  controller: _reasonController,
-                  hint: 'requests.addReason'.tr(),
-                  maxLines: 4,
-                  onChanged: () =>
-                      context.read<RequestsCubit>().clearSubmissionError(),
-                ),
-                _buildServerFieldError(
-                  context,
-                  state.fieldErrors,
-                  const <String>['reason'],
-                ),
-                SizedBox(height: 24.h),
-                _buildInfoBanner(context, colors),
-                SizedBox(height: 16.h),
-                if (_validationError != null)
-                  _buildErrorMessage(context, _validationError!, colors),
-                if (state.submissionError != null)
-                  _buildErrorMessage(context, state.submissionError!, colors),
-                _buildSubmitButton(
-                  context,
-                  colors,
-                  state,
-                  () => _submit(context),
-                ),
-              ],
+            child: Form(
+              key: _formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _buildHeader(context, colors),
+                  SizedBox(height: 28.h),
+                  _buildFieldLabel(context, colors, 'requests.date'),
+                  SizedBox(height: 8.h),
+                  FormField<DateTime>(
+                    initialValue: _selectedDate,
+                    validator: (DateTime? value) => value == null
+                        ? 'requests.requestedDateRequired'.tr()
+                        : null,
+                    builder: (FormFieldState<DateTime> field) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        _buildClickableField(
+                          context: context,
+                          colors: colors,
+                          hintText: 'requests.selectDate'.tr(),
+                          value: field.value == null
+                              ? null
+                              : _dateString(field.value!),
+                          onTap: () =>
+                              _pickDate(context, colors, field.didChange),
+                          icon: Icons.calendar_today_rounded,
+                        ),
+                        if (field.errorText != null)
+                          Padding(
+                            padding: EdgeInsets.only(top: 5.h),
+                            child: Text(
+                              field.errorText!,
+                              style: FontStyles.sansRegular(
+                                context,
+                                fontSize: 12.sp,
+                                color: colors.error,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  _buildServerFieldError(
+                    context,
+                    state.fieldErrors,
+                    const <String>['date'],
+                  ),
+                  SizedBox(height: 20.h),
+                  _buildFieldLabel(context, colors, 'requests.requestedTime'),
+                  SizedBox(height: 8.h),
+                  FormField<TimeOfDay>(
+                    initialValue: _selectedTime,
+                    validator: (TimeOfDay? value) => value == null
+                        ? 'requests.requestedTimeRequired'.tr()
+                        : null,
+                    builder: (FormFieldState<TimeOfDay> field) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        _buildClickableField(
+                          context: context,
+                          colors: colors,
+                          hintText: 'requests.selectTime'.tr(),
+                          value: field.value?.format(context),
+                          onTap: () =>
+                              _pickTime(context, colors, field.didChange),
+                          icon: Icons.access_time_rounded,
+                        ),
+                        if (field.errorText != null)
+                          Padding(
+                            padding: EdgeInsets.only(top: 5.h),
+                            child: Text(
+                              field.errorText!,
+                              style: FontStyles.sansRegular(
+                                context,
+                                fontSize: 12.sp,
+                                color: colors.error,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  _buildServerFieldError(
+                    context,
+                    state.fieldErrors,
+                    const <String>['requested_time', 'requestedTime'],
+                  ),
+                  SizedBox(height: 20.h),
+                  _buildFieldLabel(context, colors, 'requests.duration'),
+                  SizedBox(height: 8.h),
+                  _buildTextField(
+                    context,
+                    colors,
+                    controller: _durationController,
+                    hint: 'requests.enterDuration'.tr(),
+                    keyboardType: TextInputType.number,
+                    validator: _validateDuration,
+                    onChanged: () =>
+                        context.read<RequestsCubit>().clearSubmissionError(),
+                  ),
+                  _buildServerFieldError(
+                    context,
+                    state.fieldErrors,
+                    const <String>['duration'],
+                  ),
+                  SizedBox(height: 20.h),
+                  _buildFieldLabel(context, colors, 'requests.reasonOptional'),
+                  SizedBox(height: 8.h),
+                  _buildTextField(
+                    context,
+                    colors,
+                    controller: _reasonController,
+                    hint: 'requests.addReason'.tr(),
+                    maxLines: 4,
+                    validator: _validateOptionalReason,
+                    onChanged: () =>
+                        context.read<RequestsCubit>().clearSubmissionError(),
+                  ),
+                  _buildServerFieldError(
+                    context,
+                    state.fieldErrors,
+                    const <String>['reason'],
+                  ),
+                  SizedBox(height: 24.h),
+                  _buildInfoBanner(context, colors),
+                  SizedBox(height: 16.h),
+                  if (state.submissionError != null)
+                    _buildErrorMessage(context, state.submissionError!, colors),
+                  _buildSubmitButton(
+                    context,
+                    colors,
+                    state,
+                    () => _submit(context),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  String? _validateDuration(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'requests.durationRequired'.tr();
+    }
+
+    final num? duration = num.tryParse(value.trim());
+    if (duration == null || !duration.isFinite || duration <= 0) {
+      return 'requests.invalidDuration'.tr();
+    }
+    return null;
+  }
+
+  String? _validateOptionalReason(String? value) {
+    if (value == null || value.isEmpty || value.trim().isNotEmpty) return null;
+    return 'requests.invalidReason'.tr();
   }
 
   Widget _buildHeader(BuildContext context, AppColorsExtension colors) {
@@ -268,10 +337,9 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
               color: colors.border.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(14.r),
             ),
-            child: Icon(
-              Icons.chevron_left_rounded,
-              color: colors.onBackground,
-              size: 26.sp,
+            child: IconTheme(
+              data: IconThemeData(color: colors.onBackground, size: 26.sp),
+              child: const BackButtonIcon(),
             ),
           ),
         ),
@@ -370,6 +438,7 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
     required TextEditingController controller,
     required String hint,
     required VoidCallback onChanged,
+    String? Function(String?)? validator,
     int maxLines = 1,
     TextInputType? keyboardType,
   }) {
@@ -379,8 +448,9 @@ class _PermissionRequestScreenState extends State<PermissionRequestScreen> {
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: colors.border, width: 1),
       ),
-      child: TextField(
+      child: TextFormField(
         controller: controller,
+        validator: validator,
         keyboardType: keyboardType,
         maxLines: maxLines,
         onChanged: (_) => onChanged(),

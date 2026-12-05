@@ -207,7 +207,10 @@ class _DetailsHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(15.r),
               ),
             ),
-            icon: Icon(Icons.arrow_back_ios_new_rounded, size: 16.r),
+            icon: IconTheme(
+              data: IconThemeData(size: 16.r),
+              child: const BackButtonIcon(),
+            ),
           ),
         ),
       ],

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +8,7 @@ import 'package:serv5_hub/core/navigation/app_extra_codec.dart';
 import 'package:serv5_hub/core/navigation/app_routes.dart';
 import 'package:serv5_hub/core/network/auth_session_manager.dart';
 import 'package:serv5_hub/features/auth/presentation/manager/auth_cubit.dart';
+import 'package:serv5_hub/features/auth/presentation/manager/auth_state.dart';
 import 'package:serv5_hub/features/auth/presentation/view/forgot_password_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/login_view.dart';
 import 'package:serv5_hub/features/auth/presentation/view/reset_password_view.dart';
@@ -270,6 +272,7 @@ abstract class AppRouter {
                     }
                   },
                   child: Scaffold(
+                    // Fix: Keep the active shell branch visible.
                     body: navigationShell,
                     bottomNavigationBar: HomeBottomNavigation(
                       selectedIndex: selectedIndex,
@@ -296,12 +299,31 @@ abstract class AppRouter {
                           BlocProvider<HomeCubit>(
                             create: (_) => getIt<HomeCubit>(),
                           ),
+                          BlocProvider<AuthCubit>(
+                            create: (_) =>
+                                getIt<AuthCubit>()
+                                  ..loadCurrentUser(useCachedUser: false),
+                          ),
                           BlocProvider<CheckInCubit>(
                             create: (_) =>
                                 getIt<CheckInCubit>()..loadTodayAttendance(),
                           ),
                         ],
-                        child: const HomeView(),
+                        child: BlocListener<AuthCubit, AuthState>(
+                          listener: (BuildContext context, AuthState state) {
+                            if (state is AuthUserLoaded) {
+                              // Fix: Use the name returned by the API, not a cached value.
+                              context.read<HomeCubit>().setUserName(
+                                state.user.name,
+                              );
+                            } else if (state is AuthUserFailure) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(state.message)),
+                              );
+                            }
+                          },
+                          child: const HomeView(),
+                        ),
                       ),
                 ),
               ],
@@ -343,7 +365,9 @@ abstract class AppRouter {
                   name: AppRoutes.profileName,
                   builder: (BuildContext context, GoRouterState state) =>
                       BlocProvider<AuthCubit>(
-                        create: (_) => getIt<AuthCubit>()..loadCurrentUser(),
+                        create: (_) =>
+                            getIt<AuthCubit>()
+                              ..loadCurrentUser(useCachedUser: false),
                         child: const ProfileView(),
                       ),
                 ),
@@ -435,10 +459,12 @@ abstract class AppRouter {
         ),
       ],
       errorBuilder: (BuildContext context, GoRouterState state) => Scaffold(
-        appBar: AppBar(title: const Text('Not Found')),
+        appBar: AppBar(title: Text('errors.notFound'.tr())),
         body: Center(
           child: Text(
-            state.error?.toString() ?? 'Page not found: ${state.uri}',
+            state.error == null
+                ? 'errors.pageNotFound'.tr()
+                : 'errors.navigationFailed'.tr(),
           ),
         ),
       ),

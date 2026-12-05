@@ -17,32 +17,33 @@ class AttendanceDetailsHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                'attendance.eyebrow'.tr(),
-                style: FontStyles.sansSemiBold(
-                  context,
-                  fontSize: 13.sp,
-                  color: colors.textSecondary,
-                ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'attendance.eyebrow'.tr(),
+              style: FontStyles.sansSemiBold(
+                context,
+                fontSize: 13.sp,
+                color: colors.textSecondary,
               ),
-              SizedBox(height: 3.h),
-              Text(
-                'attendance.title'.tr(),
-                style: FontStyles.sansBold(
-                  context,
-                  fontSize: 32.sp,
-                  color: colors.onBackground,
-                  height: 1.1,
-                  letterSpacing: -0.5,
-                ),
+            ),
+            SizedBox(height: 3.h),
+            Text(
+              'attendance.title'.tr(),
+              style: FontStyles.sansBold(
+                context,
+                fontSize: 32.sp,
+                color: colors.onBackground,
+                height: 1.1,
+                letterSpacing: -0.5,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+
+        const Spacer(),
+
         Semantics(
           button: true,
           label: 'attendance.back'.tr(),
@@ -59,10 +60,9 @@ class AttendanceDetailsHeader extends StatelessWidget {
               child: SizedBox(
                 width: 52.r,
                 height: 52.r,
-                child: Icon(
-                  Icons.chevron_left_rounded,
-                  color: colors.onBackground,
-                  size: 25.r,
+                child: IconTheme(
+                  data: IconThemeData(color: colors.onBackground, size: 25.r),
+                  child: const BackButtonIcon(),
                 ),
               ),
             ),

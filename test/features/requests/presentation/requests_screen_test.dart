@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart' as su;
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -14,7 +15,11 @@ import 'package:serv5_hub/core/theming/app_colors_extension.dart';
 import 'package:serv5_hub/core/theming/app_theme.dart';
 import 'package:serv5_hub/core/utils/shared_prefrences_helper.dart';
 import 'package:serv5_hub/features/home/presentation/view/widgets/home_bottom_navigation.dart';
+import 'package:serv5_hub/features/requests/presentation/manager/requests_cubit.dart';
+import 'package:serv5_hub/features/requests/presentation/view/leave_request_screen.dart';
+import 'package:serv5_hub/features/requests/presentation/view/permission_request_screen.dart';
 import 'package:serv5_hub/features/requests/presentation/view/requests_screen.dart';
+import 'package:serv5_hub/features/requests/presentation/view/widget/requestactions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -72,6 +77,116 @@ void main() {
         .setLocale(const Locale('en'));
     await tester.pumpAndSettle();
   });
+
+  testWidgets(
+    'request forms hide shell navigation and validate permission fields',
+    (WidgetTester tester) async {
+      await _configureRequestsDependencies();
+      addTearDown(getIt.reset);
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await EasyLocalization.ensureInitialized();
+      final GoRouter router = GoRouter(
+        initialLocation: '/request-actions',
+        routes: <RouteBase>[
+          GoRoute(
+            path: '/request-actions',
+            builder: (BuildContext context, GoRouterState state) =>
+                const _RequestActionShellProbe(),
+          ),
+        ],
+      );
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        router.dispose();
+      });
+
+      await tester.pumpWidget(_NavigationTestApp(router: router));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey<String>('bottom-navigation-0')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('request-action-leave')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(LeaveRequestScreen), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('bottom-navigation-0')),
+        findsNothing,
+      );
+      final Finder leaveReasonField = find.byType(TextFormField).first;
+      await tester.ensureVisible(leaveReasonField);
+      await tester.enterText(leaveReasonField, '   ');
+      await tester.pumpAndSettle();
+      expect(find.text('A reason cannot contain only spaces.'), findsOneWidget);
+      await tester.enterText(leaveReasonField, '');
+      await tester.pumpAndSettle();
+      expect(find.text('A reason cannot contain only spaces.'), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('request-action-permission')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PermissionRequestScreen), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('bottom-navigation-0')),
+        findsNothing,
+      );
+      final Finder durationField = find.byType(TextFormField).first;
+      await tester.ensureVisible(durationField);
+      await tester.enterText(durationField, 'NaN');
+      final Finder submitButton = find.text('Submit request');
+      await tester.ensureVisible(submitButton);
+      await tester.tap(submitButton);
+      await tester.pumpAndSettle();
+      expect(find.text('Duration must be greater than zero.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      final Finder permissionReasonField = find.byType(TextFormField).last;
+      await tester.ensureVisible(permissionReasonField);
+      await tester.enterText(permissionReasonField, '   ');
+      await tester.pumpAndSettle();
+      expect(find.text('A reason cannot contain only spaces.'), findsOneWidget);
+      await tester.enterText(permissionReasonField, '');
+      await tester.pumpAndSettle();
+      expect(find.text('A reason cannot contain only spaces.'), findsNothing);
+      await tester.enterText(durationField, '2');
+      await tester.tap(submitButton);
+      await tester.pumpAndSettle();
+      expect(find.text('Select a requested time.'), findsOneWidget);
+      final Finder requestedTimeField = find.byIcon(Icons.access_time_rounded);
+      await tester.ensureVisible(requestedTimeField);
+      await tester.tap(requestedTimeField);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.text('Select a requested time.'), findsNothing);
+      expect(find.text('Select a date.'), findsOneWidget);
+      final Finder requestedDateField = find.byIcon(
+        Icons.calendar_today_rounded,
+      );
+      await tester.ensureVisible(requestedDateField);
+      await tester.tap(requestedDateField);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.text('Select a date.'), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('bottom-navigation-0')),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('all bottom navigation branches switch and preserve Home', (
     WidgetTester tester,
@@ -255,6 +370,31 @@ class _NavigationTestApp extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _RequestActionShellProbe extends StatelessWidget {
+  const _RequestActionShellProbe();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<RequestsCubit>(
+      create: (_) => getIt<RequestsCubit>(),
+      child: Scaffold(
+        body: Navigator(
+          onGenerateRoute: (RouteSettings settings) => MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) =>
+                const Scaffold(body: Center(child: RequestActions())),
+          ),
+        ),
+        bottomNavigationBar: HomeBottomNavigation(
+          selectedIndex: 1,
+          colors: context.colors,
+          onSelected: (_) {},
+        ),
       ),
     );
   }
