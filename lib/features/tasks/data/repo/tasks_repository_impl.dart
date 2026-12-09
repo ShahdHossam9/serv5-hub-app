@@ -19,6 +19,7 @@ class TasksRepositoryImpl implements TasksRepository {
     String? search,
     required int page,
     required int perPage,
+    String? teamId,
   }) async {
     try {
       final TaskPageEntity taskPage = await _dataSource.getTasks(
@@ -27,6 +28,7 @@ class TasksRepositoryImpl implements TasksRepository {
         search: search,
         page: page,
         perPage: perPage,
+        teamId: teamId,
       );
       return Right<Failure, TaskPageEntity>(taskPage);
     } on Failure catch (failure) {
@@ -54,6 +56,8 @@ class TasksRepositoryImpl implements TasksRepository {
     required TaskPriority priority,
     String? description,
     String? team,
+    String? teamId,
+    required List<int> assigneeIds,
   }) async {
     try {
       await _dataSource.createTask(
@@ -63,6 +67,8 @@ class TasksRepositoryImpl implements TasksRepository {
           priority: priority,
           description: description,
           team: team,
+          teamId: teamId,
+          assigneeIds: assigneeIds,
         ),
       );
       return const Right<Failure, void>(null);
@@ -80,6 +86,21 @@ class TasksRepositoryImpl implements TasksRepository {
   ) async {
     try {
       await _dataSource.updateTaskStatus(id, status);
+      return const Right<Failure, void>(null);
+    } on Failure catch (failure) {
+      return Left<Failure, void>(failure);
+    } on Exception catch (exception) {
+      return Left<Failure, void>(ServerFailure(exception.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> reassignAbsentTasks(
+    String employeeId, {
+    String? reason,
+  }) async {
+    try {
+      await _dataSource.reassignAbsentTasks(employeeId, reason: reason);
       return const Right<Failure, void>(null);
     } on Failure catch (failure) {
       return Left<Failure, void>(failure);

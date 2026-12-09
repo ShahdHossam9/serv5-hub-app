@@ -41,7 +41,7 @@ class TaskDetailsCubit extends Cubit<TaskDetailsState> {
     final TaskStatus nextStatus = switch (current.status) {
       TaskStatus.pending => TaskStatus.inProgress,
       TaskStatus.inProgress => TaskStatus.completed,
-      TaskStatus.completed => TaskStatus.inProgress,
+      TaskStatus.completed || TaskStatus.cancelled => TaskStatus.inProgress,
     };
 
     emit(state.copyWith(isSaving: true, clearErrorMessage: true));

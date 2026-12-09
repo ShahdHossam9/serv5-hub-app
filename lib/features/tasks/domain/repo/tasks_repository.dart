@@ -11,6 +11,7 @@ abstract interface class TasksRepository {
     String? search,
     required int page,
     required int perPage,
+    String? teamId,
   });
 
   Future<Either<Failure, TaskEntity>> getTask(String id);
@@ -21,7 +22,14 @@ abstract interface class TasksRepository {
     required TaskPriority priority,
     String? description,
     String? team,
+    String? teamId,
+    required List<int> assigneeIds,
   });
 
   Future<Either<Failure, void>> updateTaskStatus(String id, TaskStatus status);
+
+  Future<Either<Failure, void>> reassignAbsentTasks(
+    String employeeId, {
+    String? reason,
+  });
 }

@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:serv5_hub/core/network/api_service.dart';
 import 'package:serv5_hub/core/network/auth_session_manager.dart';
+import 'package:serv5_hub/core/services/persistent_device_id_service.dart';
 import 'package:serv5_hub/core/theming/theme_cubit.dart';
 import 'package:serv5_hub/core/theming/theme_service.dart';
 import 'package:serv5_hub/core/utils/shared_prefrences_helper.dart';
@@ -18,16 +19,21 @@ import '../../features/auth/presentation/manager/auth_cubit.dart';
 import '../../features/attendance/data/datasource/check_in_remote_data_source.dart';
 import '../../features/attendance/data/datasource/attendance_device_service.dart';
 import '../../features/attendance/data/datasource/attendance_history_remote_data_source.dart';
+import '../../features/attendance/data/datasource/absences_remote_data_source.dart';
 import '../../features/attendance/data/repo/check_in_repository_impl.dart';
 import '../../features/attendance/data/repo/attendance_history_repository_impl.dart';
+import '../../features/attendance/data/repo/absences_repository_impl.dart';
 import '../../features/attendance/domain/repo/check_in_repository.dart';
 import '../../features/attendance/domain/repo/attendance_history_repository.dart';
+import '../../features/attendance/domain/repo/absences_repository.dart';
 import '../../features/attendance/domain/usecases/check_in_usecase.dart';
 import '../../features/attendance/domain/usecases/check_out_usecase.dart';
 import '../../features/attendance/domain/usecases/get_attendance_history_usecase.dart';
+import '../../features/attendance/domain/usecases/get_absences_usecase.dart';
 import '../../features/attendance/domain/usecases/get_today_attendance_usecase.dart';
 import '../../features/attendance/presentation/manager/check_in_cubit.dart';
 import '../../features/attendance/presentation/manager/attendance_details_cubit.dart';
+import '../../features/attendance/presentation/manager/absences_cubit.dart';
 import '../../features/attendance/presentation/manager/attendance_details_state.dart';
 import '../../features/home/presentation/manager/home_cubit.dart';
 import '../../features/legacy_website/presentation/manager/legacy_website_cubit.dart';
@@ -45,6 +51,7 @@ import '../../features/tasks/domain/usecases/create_task_usecase.dart';
 import '../../features/tasks/domain/usecases/get_task_usecase.dart';
 import '../../features/tasks/domain/usecases/get_tasks_usecase.dart';
 import '../../features/tasks/domain/usecases/update_task_usecase.dart';
+import '../../features/tasks/domain/usecases/reassign_absent_tasks_usecase.dart';
 import '../../features/tasks/presentation/manager/task_details_cubit.dart';
 import '../../features/tasks/presentation/manager/tasks_cubit.dart';
 
@@ -67,6 +74,11 @@ void ensureThemeDependencies({SharedPrefsHelper? prefs}) {
 }
 
 void registerAuthDependencies() {
+  if (!getIt.isRegistered<PersistentDeviceIdService>()) {
+    getIt.registerLazySingleton<PersistentDeviceIdService>(
+      () => PersistentDeviceIdService(getIt<SharedPrefsHelper>()),
+    );
+  }
   if (!getIt.isRegistered<AuthRemoteDataSource>()) {
     getIt.registerLazySingleton<AuthRemoteDataSource>(
       () => AuthRemoteDataSourceImpl(getIt(), getIt()),
@@ -82,6 +94,7 @@ void registerAuthDependencies() {
       () => AuthRepoImpl(
         getIt<AuthLocalDataSource>(),
         getIt<AuthRemoteDataSource>(),
+        deviceIdService: getIt<PersistentDeviceIdService>(),
       ),
     );
   }
@@ -125,6 +138,29 @@ void registerAuthDependencies() {
 }
 
 void ensureAttendanceDependencies() {
+  if (!getIt.isRegistered<AbsencesRemoteDataSource>()) {
+    getIt.registerLazySingleton<AbsencesRemoteDataSource>(
+      () => AbsencesRemoteDataSourceImpl(getIt<ApiService>()),
+    );
+  }
+  if (!getIt.isRegistered<AbsencesRepository>()) {
+    getIt.registerLazySingleton<AbsencesRepository>(
+      () => AbsencesRepositoryImpl(getIt<AbsencesRemoteDataSource>()),
+    );
+  }
+  if (!getIt.isRegistered<GetAbsencesUseCase>()) {
+    getIt.registerLazySingleton<GetAbsencesUseCase>(
+      () => GetAbsencesUseCase(getIt<AbsencesRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<AbsencesCubit>()) {
+    getIt.registerFactory<AbsencesCubit>(
+      () => AbsencesCubit(
+        getAbsencesUseCase: getIt<GetAbsencesUseCase>(),
+        sessionManager: getIt<AuthSessionManager>(),
+      ),
+    );
+  }
   if (!getIt.isRegistered<AttendanceDeviceService>()) {
     getIt.registerLazySingleton<AttendanceDeviceService>(
       AttendanceDeviceServiceImpl.new,
@@ -273,6 +309,11 @@ void ensureTasksDependencies() {
   if (!getIt.isRegistered<UpdateTaskUseCase>()) {
     getIt.registerLazySingleton<UpdateTaskUseCase>(
       () => UpdateTaskUseCase(getIt<TasksRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<ReassignAbsentTasksUseCase>()) {
+    getIt.registerLazySingleton<ReassignAbsentTasksUseCase>(
+      () => ReassignAbsentTasksUseCase(getIt<TasksRepository>()),
     );
   }
   if (!getIt.isRegistered<TasksCubit>()) {

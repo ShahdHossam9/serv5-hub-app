@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
+import '../../../../core/di/service_locator.dart';
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/navigation/navigation_context_extension.dart';
+import '../../../../core/network/auth_session_manager.dart';
 import '../manager/attendance_details_cubit.dart';
 import '../manager/attendance_details_state.dart';
+import 'widgets/history_absences_entry.dart';
 import 'widgets/attendance_details_components.dart';
 import 'widgets/attendance_history_content.dart';
 import 'widgets/attendance_today_widgets.dart';
@@ -97,6 +100,10 @@ class AttendanceDetailsView extends StatelessWidget {
       key: const ValueKey<String>('attendance-history'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
+        if (getIt.isRegistered<AuthSessionManager>()) ...<Widget>[
+          const HistoryAbsencesEntry(),
+          SizedBox(height: 14.h),
+        ],
         AttendanceSectionTitle(title: 'attendance.pastAttendance'.tr()),
         SizedBox(height: 8.h),
         AttendanceHistoryContent(

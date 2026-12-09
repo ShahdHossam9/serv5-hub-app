@@ -1,4 +1,5 @@
 import 'package:serv5_hub/core/failure/failures.dart';
+import 'package:serv5_hub/core/services/persistent_device_id_service.dart';
 
 import '../../domain/entities/auth_result.dart';
 import '../../domain/entities/current_user.dart';
@@ -7,10 +8,15 @@ import '../datasource/auth_local_data_source.dart';
 import '../datasource/auth_remote_data_source.dart';
 
 class AuthRepoImpl implements AuthRepo {
-  const AuthRepoImpl(this._localDataSource, this._remoteDataSource);
+  const AuthRepoImpl(
+    this._localDataSource,
+    this._remoteDataSource, {
+    this._deviceIdService,
+  });
 
   final AuthLocalDataSource _localDataSource;
   final AuthRemoteDataSource _remoteDataSource;
+  final PersistentDeviceIdService? _deviceIdService;
 
   @override
   Future<AuthResult> signIn({
@@ -19,9 +25,15 @@ class AuthRepoImpl implements AuthRepo {
     required bool rememberMe,
   }) async {
     try {
+      final PersistentDeviceIdService? deviceIdService = _deviceIdService;
+      if (deviceIdService == null) {
+        throw const ServerFailure('Login device ID service is unavailable.');
+      }
       return await _remoteDataSource.signIn(
         identifier: identifier,
         password: password,
+        rememberMe: rememberMe,
+        deviceId: await deviceIdService.getDeviceId(),
       );
     } on Failure {
       rethrow;

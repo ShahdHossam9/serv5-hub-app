@@ -13,6 +13,8 @@ abstract class AuthRemoteDataSource {
   Future<AuthResult> signIn({
     required String identifier,
     required String password,
+    required bool rememberMe,
+    required String deviceId,
   });
 
   Future<CurrentUser> getCurrentUser();
@@ -30,10 +32,17 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<AuthResult> signIn({
     required String identifier,
     required String password,
+    required bool rememberMe,
+    required String deviceId,
   }) async {
     final result = await _apiService.post(
       urlEndPoint: ApisEndpoints.login,
-      data: <String, dynamic>{'email': identifier, 'password': password},
+      data: <String, dynamic>{
+        'identifier': identifier,
+        'password': password,
+        'remember_me': true,
+        'device_id': deviceId,
+      },
       options: Options(
         headers: <String, String>{
           'Accept': 'application/json',
@@ -66,8 +75,15 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           expiresInSeconds: authResult.expiresInSeconds,
         ),
         refreshExpiresAt: authResult.refreshExpiresAt,
-        userRole: authResult.employee?['role']?.toString(),
-        userJson: authResult.employee,
+        userRole:
+            authResult.user?['role']?.toString() ??
+            AuthSessionManager.extractRoleFromUserJson(authResult.user) ??
+            authResult.employee?['role']?.toString(),
+        userJson: authResult.user == null
+            ? authResult.employee
+            : CurrentUserModel.fromJson(<String, dynamic>{
+                'data': <String, dynamic>{'user': authResult.user},
+              }).toJson(),
       );
       return authResult;
     });

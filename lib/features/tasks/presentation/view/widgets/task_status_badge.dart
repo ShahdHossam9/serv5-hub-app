@@ -47,6 +47,9 @@ class TaskStatusBadge extends StatelessWidget {
         case TaskStatus.completed:
           foreground = colors.successStrong;
           background = colors.successTint;
+        case TaskStatus.cancelled:
+          foreground = colors.textSecondary;
+          background = colors.background;
       }
     }
 

@@ -162,46 +162,58 @@ class ApiService {
               await _sessionManager!.ensureInitialized();
             }
 
-            if (_refreshCompleter != null &&
-                options.extra[skipAuthRefreshExtraKey] != true) {
-              await _refreshCompleter!.future;
-            }
-
-            Future<String?> resolveToken() async {
-              final String? sessionToken = _sessionManager?.accessToken?.trim();
-              if (sessionToken != null &&
-                  sessionToken.isNotEmpty &&
-                  sessionToken != 'none') {
-                return sessionToken;
+            // Once an initialized manager has invalidated the session, never
+            // fall back to a possibly stale token still present in storage.
+            if (_sessionManager == null || _sessionManager!.isAuthenticated) {
+              if (_refreshCompleter != null &&
+                  options.extra[skipAuthRefreshExtraKey] != true) {
+                await _refreshCompleter!.future;
               }
-              final String? diskToken = await tokenService.getAccessToken();
-              final String? trimmedDisk = diskToken?.trim();
-              if (trimmedDisk != null &&
-                  trimmedDisk.isNotEmpty &&
-                  trimmedDisk != 'none') {
-                return trimmedDisk;
+
+              Future<String?> resolveToken() async {
+                if (_sessionManager != null &&
+                    _sessionManager!.isInitialized &&
+                    !_sessionManager!.isAuthenticated) {
+                  return null;
+                }
+                final String? sessionToken = _sessionManager?.accessToken
+                    ?.trim();
+                if (sessionToken != null &&
+                    sessionToken.isNotEmpty &&
+                    sessionToken != 'none') {
+                  return sessionToken;
+                }
+                final String? diskToken = await tokenService.getAccessToken();
+                final String? trimmedDisk = diskToken?.trim();
+                if (trimmedDisk != null &&
+                    trimmedDisk.isNotEmpty &&
+                    trimmedDisk != 'none') {
+                  return trimmedDisk;
+                }
+                return null;
               }
-              return null;
-            }
 
-            String? savedToken = await resolveToken();
+              String? savedToken = await resolveToken();
 
-            final bool isExpired = await tokenService.isAccessTokenExpired();
-            if ((savedToken == null || isExpired) &&
-                options.extra[skipAuthRefreshExtraKey] != true &&
-                await tokenService.hasRefreshToken()) {
-              final _RefreshOutcome outcome = await _coordinateTokenRefresh();
-              if (outcome.isSuccess) {
-                savedToken = outcome.accessToken?.trim();
-              } else {
-                savedToken = await resolveToken();
+              final bool isExpired = await tokenService.isAccessTokenExpired();
+              if ((savedToken == null || isExpired) &&
+                  options.extra[skipAuthRefreshExtraKey] != true &&
+                  (_sessionManager == null ||
+                      _sessionManager!.isAuthenticated) &&
+                  await tokenService.hasRefreshToken()) {
+                final _RefreshOutcome outcome = await _coordinateTokenRefresh();
+                if (outcome.isSuccess) {
+                  savedToken = outcome.accessToken?.trim();
+                } else {
+                  savedToken = await resolveToken();
+                }
               }
-            }
 
-            if (savedToken != null &&
-                savedToken.isNotEmpty &&
-                savedToken != 'none') {
-              options.headers['Authorization'] = 'Bearer $savedToken';
+              if (savedToken != null &&
+                  savedToken.isNotEmpty &&
+                  savedToken != 'none') {
+                options.headers['Authorization'] = 'Bearer $savedToken';
+              }
             }
           }
 
@@ -232,6 +244,9 @@ class ApiService {
 
           if (statusCode != 401 ||
               !hadAuthHeader ||
+              (_sessionManager != null &&
+                  _sessionManager!.isInitialized &&
+                  !_sessionManager!.isAuthenticated) ||
               requestOptions.extra[_retriedExtraKey] == true ||
               requestOptions.extra[skipAuthRefreshExtraKey] == true ||
               _isPublicOrAuthEndpoint(requestOptions.path) ||

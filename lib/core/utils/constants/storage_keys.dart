@@ -12,4 +12,5 @@ abstract class StorageKeys {
   static const String hasSelectedLanguage = 'hasSelectedLanguage';
   static const String isGuestSession = 'isGuestSession';
   static const String themeMode = 'themeMode';
+  static const String loginDeviceId = 'login_device_id';
 }

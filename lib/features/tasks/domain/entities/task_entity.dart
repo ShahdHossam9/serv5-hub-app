@@ -1,4 +1,4 @@
-enum TaskStatus { pending, inProgress, completed }
+enum TaskStatus { pending, inProgress, completed, cancelled }
 
 enum TaskPriority { low, medium, high, urgent }
 
@@ -17,6 +17,11 @@ class TaskEntity {
     this.startedAt,
     this.completedAt,
     this.progress = 0,
+    this.uuid,
+    this.isOverdue = false,
+    this.statusLabel,
+    this.priorityLabel,
+    this.teamId,
   });
 
   final String id;
@@ -32,6 +37,11 @@ class TaskEntity {
   final DateTime? startedAt;
   final DateTime? completedAt;
   final double progress;
+  final String? uuid;
+  final bool isOverdue;
+  final String? statusLabel;
+  final String? priorityLabel;
+  final String? teamId;
 
   TaskEntity copyWith({
     String? id,
@@ -47,6 +57,11 @@ class TaskEntity {
     DateTime? startedAt,
     DateTime? completedAt,
     double? progress,
+    String? uuid,
+    bool? isOverdue,
+    String? statusLabel,
+    String? priorityLabel,
+    String? teamId,
     bool clearStartedAt = false,
     bool clearCompletedAt = false,
   }) {
@@ -64,6 +79,11 @@ class TaskEntity {
       startedAt: clearStartedAt ? null : startedAt ?? this.startedAt,
       completedAt: clearCompletedAt ? null : completedAt ?? this.completedAt,
       progress: progress ?? this.progress,
+      uuid: uuid ?? this.uuid,
+      isOverdue: isOverdue ?? this.isOverdue,
+      statusLabel: statusLabel ?? this.statusLabel,
+      priorityLabel: priorityLabel ?? this.priorityLabel,
+      teamId: teamId ?? this.teamId,
     );
   }
 }

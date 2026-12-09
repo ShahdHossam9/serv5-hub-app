@@ -15,6 +15,8 @@ class CreateTaskUseCase {
     required TaskPriority priority,
     String? description,
     String? team,
+    String? teamId,
+    required List<int> assigneeIds,
   }) {
     return _repository.createTask(
       title: title,
@@ -22,6 +24,8 @@ class CreateTaskUseCase {
       priority: priority,
       description: description,
       team: team,
+      teamId: teamId,
+      assigneeIds: assigneeIds,
     );
   }
 }

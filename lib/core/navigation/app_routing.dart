@@ -26,6 +26,8 @@ import 'package:serv5_hub/features/attendance/presentation/manager/attendance_de
 import 'package:serv5_hub/features/attendance/presentation/manager/check_in_cubit.dart';
 import 'package:serv5_hub/features/home/presentation/manager/home_cubit.dart';
 import 'package:serv5_hub/features/attendance/presentation/view/attendance_details_view.dart';
+import 'package:serv5_hub/features/attendance/presentation/view/absences_view.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/absences_cubit.dart';
 import 'package:serv5_hub/features/home/presentation/view/home_view.dart';
 import 'package:serv5_hub/features/legacy_website/presentation/manager/legacy_website_cubit.dart';
 import 'package:serv5_hub/features/legacy_website/presentation/view/legacy_website_view.dart';
@@ -137,11 +139,17 @@ abstract class AppRouter {
       AppRoutes.privacyPolicy,
       AppRoutes.termsAndConditions,
       AppRoutes.notifications,
+      AppRoutes.absences,
     };
     if (!manager.isAuthenticated &&
         (protectedRoutes.contains(matchedLocation) ||
             matchedLocation.startsWith('${AppRoutes.tasks}/'))) {
       return AppRoutes.login;
+    }
+    if (matchedLocation == AppRoutes.absences &&
+        manager.isAuthenticated &&
+        manager.userRole != 'admin') {
+      return AppRoutes.home;
     }
 
     return null;
@@ -395,6 +403,15 @@ abstract class AppRouter {
               child: const AttendanceDetailsView(),
             );
           },
+        ),
+        GoRoute(
+          path: AppRoutes.absences,
+          name: AppRoutes.absencesName,
+          builder: (BuildContext context, GoRouterState state) =>
+              BlocProvider<AbsencesCubit>(
+                create: (_) => getIt<AbsencesCubit>(),
+                child: const AbsencesView(),
+              ),
         ),
         GoRoute(
           path: AppRoutes.legacyWebsiteCheckIn,

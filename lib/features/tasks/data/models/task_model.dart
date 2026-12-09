@@ -15,15 +15,22 @@ class TaskModel extends TaskEntity {
     super.startedAt,
     super.completedAt,
     super.progress,
+    super.uuid,
+    super.isOverdue,
+    super.statusLabel,
+    super.priorityLabel,
+    super.teamId,
   });
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {
-    final DateTime? dueAt = _dateTimeValue(json['due_at']);
-    final DateTime? createdAt = _dateTimeValue(json['created_at']);
+    final DateTime? dueAt = _dateTimeValue(json['due_at'] ?? json['due_date']);
+    final DateTime createdAt =
+        _dateTimeValue(json['created_at']) ??
+        DateTime.fromMillisecondsSinceEpoch(0);
     final String? id = _stringValue(json['id']);
     final String? title = _stringValue(json['title']);
 
-    if (id == null || title == null || dueAt == null || createdAt == null) {
+    if (id == null || title == null || dueAt == null) {
       throw const FormatException('Invalid task response.');
     }
 
@@ -41,6 +48,11 @@ class TaskModel extends TaskEntity {
       startedAt: _dateTimeValue(json['started_at']),
       completedAt: _dateTimeValue(json['completed_at']),
       progress: _doubleValue(json['progress']) ?? 0,
+      uuid: _stringValue(json['uuid']),
+      isOverdue: json['is_overdue'] == true,
+      statusLabel: _stringValue(json['status_label']),
+      priorityLabel: _stringValue(json['priority_label']),
+      teamId: _stringValue(json['team_id']),
     );
   }
 
@@ -59,6 +71,11 @@ class TaskModel extends TaskEntity {
       startedAt: task.startedAt,
       completedAt: task.completedAt,
       progress: task.progress,
+      uuid: task.uuid,
+      isOverdue: task.isOverdue,
+      statusLabel: task.statusLabel,
+      priorityLabel: task.priorityLabel,
+      teamId: task.teamId,
     );
   }
 
@@ -76,6 +93,11 @@ class TaskModel extends TaskEntity {
     startedAt: startedAt,
     completedAt: completedAt,
     progress: progress,
+    uuid: uuid,
+    isOverdue: isOverdue,
+    statusLabel: statusLabel,
+    priorityLabel: priorityLabel,
+    teamId: teamId,
   );
 }
 
@@ -93,6 +115,7 @@ TaskStatus _statusValue(dynamic value) {
   return switch (_stringValue(value)) {
     'in_progress' => TaskStatus.inProgress,
     'completed' => TaskStatus.completed,
+    'cancelled' => TaskStatus.cancelled,
     _ => TaskStatus.pending,
   };
 }

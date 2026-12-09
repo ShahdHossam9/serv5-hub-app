@@ -13,6 +13,8 @@ typedef CreateTaskCallback = Future<bool> Function({
   required String team,
   required DateTime dueAt,
   required TaskPriority priority,
+  required List<int> assigneeIds,
+  String? teamId,
 });
 
 class TaskCreateSheet extends StatefulWidget {
@@ -29,6 +31,8 @@ class _TaskCreateSheetState extends State<TaskCreateSheet> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _teamController = TextEditingController();
+  final TextEditingController _teamIdController = TextEditingController();
+  final TextEditingController _assigneeIdsController = TextEditingController();
   late DateTime _dueAt;
   TaskPriority _priority = TaskPriority.medium;
   bool _isSaving = false;
@@ -45,6 +49,8 @@ class _TaskCreateSheetState extends State<TaskCreateSheet> {
     _titleController.dispose();
     _descriptionController.dispose();
     _teamController.dispose();
+    _teamIdController.dispose();
+    _assigneeIdsController.dispose();
     super.dispose();
   }
 
@@ -106,14 +112,26 @@ class _TaskCreateSheetState extends State<TaskCreateSheet> {
                       : null,
                 ),
                 SizedBox(height: 12.h),
+                _field(label: 'tasks.team'.tr(), controller: _teamController),
+                SizedBox(height: 12.h),
                 _field(
-                  label: 'tasks.team'.tr(),
-                  controller: _teamController,
-                  maxLength: 100,
-                  validator: (String? value) =>
-                      value == null || value.trim().isEmpty
-                      ? 'tasks.requiredField'.tr()
-                      : null,
+                  label: 'tasks.teamId'.tr(),
+                  controller: _teamIdController,
+                  validator: (String? value) {
+                    if (value == null || value.trim().isEmpty) return null;
+                    return int.tryParse(value.trim()) == null
+                        ? 'tasks.invalidNumericId'.tr()
+                        : null;
+                  },
+                ),
+                SizedBox(height: 12.h),
+                _field(
+                  label: 'tasks.assigneeIds'.tr(),
+                  controller: _assigneeIdsController,
+                  validator: (String? value) {
+                    final List<int> ids = _parseIds(value ?? '');
+                    return ids.isEmpty ? 'tasks.requiredField'.tr() : null;
+                  },
                 ),
                 SizedBox(height: 12.h),
                 Row(
@@ -224,9 +242,13 @@ class _TaskCreateSheetState extends State<TaskCreateSheet> {
     final bool created = await widget.onCreate(
       title: _titleController.text,
       description: _descriptionController.text,
-      team: _teamController.text,
+      team: _teamController.text.trim(),
       dueAt: _dueAt,
       priority: _priority,
+      assigneeIds: _parseIds(_assigneeIdsController.text),
+      teamId: _teamIdController.text.trim().isEmpty
+          ? null
+          : _teamIdController.text.trim(),
     );
     if (!mounted) return;
     setState(() => _isSaving = false);
@@ -237,4 +259,10 @@ class _TaskCreateSheetState extends State<TaskCreateSheet> {
           .showSnackBar(SnackBar(content: Text('tasks.createFailed'.tr())));
     }
   }
+
+  List<int> _parseIds(String value) => value
+      .split(',')
+      .map((String item) => int.tryParse(item.trim()))
+      .whereType<int>()
+      .toList();
 }

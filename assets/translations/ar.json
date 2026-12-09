@@ -185,19 +185,22 @@
     "filter": {
       "pending": "قيد الانتظار",
       "inProgress": "قيد التنفيذ",
-      "completed": "مكتملة"
+      "completed": "مكتملة",
+      "cancelled": "ملغاة"
     },
     "priority": {
       "all": "كل الأولويات",
       "urgent": "عاجلة",
       "high": "عالية",
       "medium": "متوسطة",
-      "low": "منخفضة"
+      "low": "منخفضة",
+      "urgent": "عاجلة"
     },
     "status": {
       "pending": "قيد الانتظار",
       "inProgress": "قيد التنفيذ",
-      "completed": "مكتملة"
+      "completed": "مكتملة",
+      "cancelled": "ملغاة"
     },
     "dueTomorrow": "مستحقة غدًا",
     "dueOn": "مستحقة في {date}",
@@ -208,6 +211,9 @@
     "taskTitle": "عنوان المهمة",
     "description": "الوصف",
     "team": "الفريق",
+    "assigneeIds": "أرقام الموظفين المسند إليهم (مفصولة بفواصل)",
+    "teamId": "رقم الفريق (اختياري)",
+    "invalidNumericId": "أدخل رقمًا صحيحًا.",
     "dueDate": "تاريخ الاستحقاق",
     "requiredField": "هذا الحقل مطلوب.",
     "createTask": "إنشاء مهمة",
@@ -254,6 +260,20 @@
     "today": "اليوم",
     "history": "السجل",
     "noHistory": "لا يتوفر سجل حضور سابق.",
+    "absences": {
+      "entry": "غياب الموظفين",
+      "title": "الغياب",
+      "selectDate": "اختر التاريخ",
+      "total": "إجمالي حالات الغياب: {count}",
+      "empty": "لا توجد حالات غياب في هذا التاريخ.",
+      "loadMore": "تحميل المزيد",
+      "employeeNumber": "الرقم الوظيفي",
+      "role": "الدور الوظيفي",
+      "branch": "الفرع",
+      "sessionExpired": "انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.",
+      "forbidden": "ليس لديك صلاحية لعرض حالات الغياب.",
+      "retry": "إعادة المحاولة"
+    },
     "present": "حاضر",
     "late": "متأخر",
     "verified": "تم التحقق",

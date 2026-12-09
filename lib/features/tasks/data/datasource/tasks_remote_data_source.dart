@@ -14,6 +14,7 @@ abstract class TasksRemoteDataSource {
     String? search,
     required int page,
     required int perPage,
+    String? teamId,
   });
 
   Future<TaskEntity> getTask(String id);
@@ -21,6 +22,8 @@ abstract class TasksRemoteDataSource {
   Future<void> createTask(TaskCreateRequestModel request);
 
   Future<void> updateTaskStatus(String id, TaskStatus status);
+
+  Future<void> reassignAbsentTasks(String employeeId, {String? reason});
 }
 
 class TasksRemoteDataSourceImpl implements TasksRemoteDataSource {
@@ -35,13 +38,15 @@ class TasksRemoteDataSourceImpl implements TasksRemoteDataSource {
     String? search,
     required int page,
     required int perPage,
+    String? teamId,
   }) async {
     final Map<String, dynamic> queryParameters = <String, dynamic>{
-      'status': ?_filterValue(status),
-      'priority': ?_filterValue(priority),
+      'status': status == null || status.isEmpty ? 'all' : status,
+      'priority': priority == null || priority.isEmpty ? 'all' : priority,
       if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
       'page': page,
       'per_page': perPage,
+      if (teamId != null && teamId.trim().isNotEmpty) 'team_id': teamId,
     };
 
     final result = await _apiService.get(
@@ -103,7 +108,24 @@ class TasksRemoteDataSourceImpl implements TasksRemoteDataSource {
     );
 
     result.fold((Failure failure) => throw failure, (dynamic response) {
-      _throwIfFailed(_responseMap(response), 'Unable to update task status.');
+      if (response is Map) {
+        _throwIfFailed(_responseMap(response), 'Unable to update task status.');
+      }
+    });
+  }
+
+  @override
+  Future<void> reassignAbsentTasks(String employeeId, {String? reason}) async {
+    final result = await _apiService.post(
+      urlEndPoint: ApisEndpoints.reassignAbsentTasks(employeeId),
+      data: reason == null || reason.trim().isEmpty
+          ? null
+          : <String, dynamic>{'reason': reason.trim()},
+    );
+    result.fold((Failure failure) => throw failure, (dynamic response) {
+      if (response is Map) {
+        _throwIfFailed(_responseMap(response), 'Unable to reassign tasks.');
+      }
     });
   }
 }
@@ -125,13 +147,11 @@ void _throwIfFailed(Map<String, dynamic> json, String fallbackMessage) {
   );
 }
 
-String? _filterValue(String? value) {
-  if (value == null || value.isEmpty || value == 'all') return null;
-  return value;
-}
-
 String _statusValue(TaskStatus status) => switch (status) {
-  TaskStatus.pending => 'pending',
   TaskStatus.inProgress => 'in_progress',
   TaskStatus.completed => 'completed',
+  TaskStatus.cancelled => 'cancelled',
+  TaskStatus.pending => throw const ServerFailure(
+    'Pending is not a valid task status update.',
+  ),
 };

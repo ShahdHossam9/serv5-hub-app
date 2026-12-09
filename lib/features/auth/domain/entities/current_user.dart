@@ -7,6 +7,11 @@ class CurrentUser {
     required this.role,
     required this.isActive,
     required this.profile,
+    this.numericId,
+    this.managedTeams = const <dynamic>[],
+    this.permissions = const <String, dynamic>{},
+    this.teamId,
+    this.team,
   });
 
   final String id;
@@ -16,6 +21,11 @@ class CurrentUser {
   final String role;
   final bool isActive;
   final CurrentUserProfile profile;
+  final int? numericId;
+  final List<dynamic> managedTeams;
+  final Map<String, dynamic> permissions;
+  final String? teamId;
+  final Map<String, dynamic>? team;
 }
 
 class CurrentUserProfile {
