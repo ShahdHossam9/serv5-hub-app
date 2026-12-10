@@ -307,12 +307,32 @@ class AuthSessionManager extends ChangeNotifier {
     _cachedUserJson = null;
     _isInitialized = true;
 
-    await _tokenStorage.clearTokens();
-    await _prefsHelper.setBool(StorageKeys.isLoggedIn, false);
-    await _prefsHelper.remove(StorageKeys.userRole);
-    await _prefsHelper.remove(StorageKeys.cachedUser);
-    await _prefsHelper.remove(StorageKeys.isGuestSession);
+    Object? firstError;
+    StackTrace? firstStackTrace;
+
+    Future<void> attemptCleanup(Future<void> Function() cleanup) async {
+      try {
+        await cleanup();
+      } catch (error, stackTrace) {
+        firstError ??= error;
+        firstStackTrace ??= stackTrace;
+      }
+    }
+
+    await attemptCleanup(_tokenStorage.clearTokens);
+    await attemptCleanup(
+      () => _prefsHelper.setBool(StorageKeys.isLoggedIn, false),
+    );
+    await attemptCleanup(() => _prefsHelper.remove(StorageKeys.userRole));
+    await attemptCleanup(() => _prefsHelper.remove(StorageKeys.cachedUser));
+    await attemptCleanup(() => _prefsHelper.remove(StorageKeys.isGuestSession));
+
+    // Notify routing/UI even when one or more persistent cleanup operations fail.
     notifyListeners();
+
+    if (firstError != null) {
+      Error.throwWithStackTrace(firstError!, firstStackTrace!);
+    }
   }
 
   Map<String, dynamic>? _decodeUserJson(String? raw) {

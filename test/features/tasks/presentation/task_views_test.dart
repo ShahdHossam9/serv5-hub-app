@@ -4,10 +4,14 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:serv5_hub/core/di/service_locator.dart';
+import 'package:serv5_hub/core/network/auth_session_manager.dart';
+import 'package:serv5_hub/core/network/tocken_storage_service.dart';
+import 'package:serv5_hub/core/utils/shared_prefrences_helper.dart';
 import 'package:serv5_hub/core/theming/app_theme.dart';
 import 'package:serv5_hub/features/tasks/domain/entities/task_entity.dart';
 import 'package:serv5_hub/features/tasks/domain/repo/tasks_repository.dart';
 import 'package:serv5_hub/features/tasks/presentation/view/task_details_view.dart';
+import 'package:serv5_hub/features/tasks/presentation/view/widgets/task_create_sheet.dart';
 import 'package:serv5_hub/features/tasks/presentation/view/tasks_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -38,6 +42,30 @@ void main() {
     );
     ensureTasksDependencies();
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
+    final SharedPrefsHelper prefsHelper = SharedPrefsHelper(
+      sharedPreferences: preferences,
+    );
+    getIt.registerSingleton<AuthSessionManager>(
+      AuthSessionManager(
+        tokenStorage: TokenStorageService(),
+        prefsHelper: prefsHelper,
+      ),
+    );
+    await getIt<AuthSessionManager>().updateCachedUser(
+      userJson: <String, dynamic>{
+        'user': <String, dynamic>{
+          'id': 'admin-1',
+          'email': 'admin@example.com',
+          'name': 'Admin',
+          'role': 'admin',
+          'is_active': true,
+          'permissions': <String, dynamic>{'can_create_task': true},
+        },
+        'profile': <String, dynamic>{},
+      },
+      userRole: 'admin',
+    );
     await EasyLocalization.ensureInitialized();
   });
 
@@ -84,13 +112,21 @@ void main() {
     await tester.enterText(fields.at(0), 'Prepare welcome packs');
     await tester.enterText(fields.at(1), 'Pack new employee materials');
     await tester.enterText(fields.at(2), 'People team');
+    await tester.enterText(fields.at(4), '4');
     await tester.tap(find.text('Create task'));
     await tester.pumpAndSettle();
+    if (find.byType(TaskCreateSheet).evaluate().isNotEmpty) {
+      await tester.tapAt(const Offset(15, 15));
+      await tester.pumpAndSettle();
+    }
 
-    await tester.ensureVisible(
-      find.byKey(const ValueKey<String>('task-filter-pending')),
+    final Finder pendingFilter = find.byKey(
+      const ValueKey<String>('task-filter-pending'),
     );
-    await tester.tap(find.byKey(const ValueKey<String>('task-filter-pending')));
+    await tester.ensureVisible(pendingFilter);
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.tap(pendingFilter, warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(find.text('Prepare welcome packs'), findsOneWidget);
 
@@ -99,6 +135,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('مهامك'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hides add button when authenticated user lacks permission', (
+    WidgetTester tester,
+  ) async {
+    await getIt<AuthSessionManager>().updateCachedUser(
+      userJson: <String, dynamic>{
+        'user': <String, dynamic>{
+          'id': 'employee-1',
+          'email': 'employee@example.com',
+          'name': 'Employee',
+          'role': 'employee',
+          'is_active': true,
+          'permissions': <String, dynamic>{'can_create_task': false},
+        },
+        'profile': <String, dynamic>{},
+      },
+      userRole: 'employee',
+    );
+    final GoRouter router = _createRouter();
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      router.dispose();
+    });
+    await _pumpTasks(tester, router);
+    expect(find.byKey(const ValueKey<String>('add-task-button')), findsNothing);
   });
 }
 

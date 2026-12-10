@@ -150,7 +150,7 @@ class _TaskDetailsContent extends StatelessWidget {
   static String _actionLabel(TaskStatus status) => switch (status) {
     TaskStatus.pending => 'tasks.startTask',
     TaskStatus.inProgress => 'tasks.markComplete',
-    TaskStatus.completed => 'tasks.reopenTask',
+    TaskStatus.completed || TaskStatus.cancelled => 'tasks.reopenTask',
   };
 }
 
@@ -491,7 +491,7 @@ class _StatusHint extends StatelessWidget {
     final String hint = switch (status) {
       TaskStatus.pending => 'tasks.pendingHint',
       TaskStatus.inProgress => 'tasks.statusHint',
-      TaskStatus.completed => 'tasks.completedHint',
+      TaskStatus.completed || TaskStatus.cancelled => 'tasks.completedHint',
     };
     return Container(
       width: double.infinity,

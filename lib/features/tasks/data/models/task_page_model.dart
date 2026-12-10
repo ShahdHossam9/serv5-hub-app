@@ -11,7 +11,9 @@ class TaskPageModel {
     final Map<String, dynamic> meta = json['meta'] is Map
         ? Map<String, dynamic>.from(json['meta'] as Map)
         : <String, dynamic>{};
-    final Map<String, dynamic> pagination = meta['pagination'] is Map
+    final Map<String, dynamic> pagination = json['pagination'] is Map
+        ? Map<String, dynamic>.from(json['pagination'] as Map)
+        : meta['pagination'] is Map
         ? Map<String, dynamic>.from(meta['pagination'] as Map)
         : <String, dynamic>{};
 

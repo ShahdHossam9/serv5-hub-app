@@ -39,6 +39,7 @@ class TasksCubit extends Cubit<TasksState> {
       search: state.search,
       page: page,
       perPage: _perPage,
+      teamId: null,
     );
     if (isClosed) return;
 
@@ -95,11 +96,15 @@ class TasksCubit extends Cubit<TasksState> {
     required String team,
     required DateTime dueAt,
     required TaskPriority priority,
+    required List<int> assigneeIds,
+    String? teamId,
   }) async {
     final result = await _createTaskUseCase(
       title: title.trim(),
       description: description.trim(),
       team: team.trim(),
+      teamId: teamId,
+      assigneeIds: assigneeIds,
       dueAt: dueAt,
       priority: priority,
     );
@@ -123,6 +128,7 @@ String? _statusValue(TaskFilter filter) => switch (filter) {
   TaskFilter.pending => 'pending',
   TaskFilter.inProgress => 'in_progress',
   TaskFilter.completed => 'completed',
+  TaskFilter.cancelled => 'cancelled',
 };
 
 String? _priorityValue(TaskPriorityFilter filter) => switch (filter) {
@@ -130,4 +136,5 @@ String? _priorityValue(TaskPriorityFilter filter) => switch (filter) {
   TaskPriorityFilter.low => 'low',
   TaskPriorityFilter.medium => 'medium',
   TaskPriorityFilter.high => 'high',
+  TaskPriorityFilter.urgent => 'urgent',
 };

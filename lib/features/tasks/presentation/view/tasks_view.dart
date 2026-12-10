@@ -4,11 +4,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../../core/di/service_locator.dart';
+import '../../../../core/network/auth_session_manager.dart';
 import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/navigation/navigation_context_extension.dart';
 import '../../../../core/theming/app_colors_extension.dart';
 import '../../../../core/theming/font_styles.dart';
 import '../../domain/entities/task_entity.dart';
+import '../../../auth/data/models/current_user_model.dart';
+import '../../../auth/domain/entities/current_user.dart';
 import '../manager/tasks_cubit.dart';
 import '../manager/tasks_state.dart';
 import 'widgets/task_card.dart';
@@ -89,7 +92,10 @@ class _TasksContent extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    _TasksHeader(onAddPressed: () => _showCreateTask(context)),
+                    _TasksHeader(
+                      showAdd: _canCreateTasks(),
+                      onAddPressed: () => _showCreateTask(context),
+                    ),
                     SizedBox(height: 24.h),
                     Row(
                       children: <Widget>[
@@ -197,12 +203,29 @@ class _TasksContent extends StatelessWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text('tasks.taskCreated'.tr())));
   }
+
+  bool _canCreateTasks() {
+    final AuthSessionManager? sessionManager =
+        getIt.isRegistered<AuthSessionManager>()
+        ? getIt<AuthSessionManager>()
+        : null;
+    if (sessionManager == null) return false;
+    final Map<String, dynamic>? userJson = sessionManager.cachedUserJson;
+    if (userJson == null) return false;
+    try {
+      final CurrentUser user = CurrentUserModel.fromJson(userJson);
+      return user.permissions['can_create_task'] == true;
+    } on FormatException {
+      return false;
+    }
+  }
 }
 
 class _TasksHeader extends StatelessWidget {
-  const _TasksHeader({required this.onAddPressed});
+  const _TasksHeader({required this.onAddPressed, required this.showAdd});
 
   final VoidCallback onAddPressed;
+  final bool showAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -235,24 +258,25 @@ class _TasksHeader extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(
-          width: 42.r,
-          height: 42.r,
-          child: IconButton(
-            key: const ValueKey<String>('add-task-button'),
-            onPressed: onAddPressed,
-            tooltip: 'tasks.newTask'.tr(),
-            style: IconButton.styleFrom(
-              backgroundColor: colors.surface,
-              foregroundColor: colors.onBackground,
-              side: BorderSide(color: colors.border, width: 1),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15.r),
+        if (showAdd)
+          SizedBox(
+            width: 42.r,
+            height: 42.r,
+            child: IconButton(
+              key: const ValueKey<String>('add-task-button'),
+              onPressed: onAddPressed,
+              tooltip: 'tasks.newTask'.tr(),
+              style: IconButton.styleFrom(
+                backgroundColor: colors.surface,
+                foregroundColor: colors.onBackground,
+                side: BorderSide(color: colors.border, width: 1),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15.r),
+                ),
               ),
+              icon: Icon(Icons.add_rounded, size: 25.r),
             ),
-            icon: Icon(Icons.add_rounded, size: 25.r),
           ),
-        ),
       ],
     );
   }

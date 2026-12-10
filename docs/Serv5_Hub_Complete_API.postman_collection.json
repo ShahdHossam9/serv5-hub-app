@@ -1,0 +1,2739 @@
+{
+  "info": {
+    "_postman_id": "serv5-hub-complete-api-v2-2026",
+    "name": "Serv5 Hub — Complete System API v2 (محدّث وشامل)",
+    "description": "المجموعة الكاملة والمحدّثة لجميع مسارات نظام Serv5 Hub (المصادقة، الحضور والانصراف، المهام، الفرق، الإجازات والاستئذانات، الشركات، الفروع، لوحة التحكم والتقارير، وصفحات الويب).\n\n- Base URL: https://hub.serv5group.com/api/v1\n- الأدوار المعتمدة: admin | employee\n- اللغة: عدّل متغير {{lang}} بين ar و en\n- حسابات الاختبار:\n  • Admin: admin@serv5.com / Serv5Admin2026!\n  • Admin (Heba): hebaabdelhamid@gmail.com / 123456789\n  • Employee (Ali): ali5553754@gmail.com / 12345678\n- إحداثيات مقر المنصورة (HQ): lat=31.0537236, lon=31.4091538 (النطاق المسموح: 350m)\n- قاعدة الانصراف: مرور 5 ساعات عمل (300 دقيقة) أو وجود إذن معتمد.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://hub.serv5group.com/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "webUrl",
+      "value": "https://hub.serv5group.com",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lang",
+      "value": "ar",
+      "type": "string"
+    },
+    {
+      "key": "device_id",
+      "value": "DEVICE-ANDROID-UUID-9988",
+      "type": "string"
+    },
+    {
+      "key": "company_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "branch_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "team_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "task_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "leave_request_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "employee_id",
+      "value": "4",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00. System Health & Info",
+      "item": [
+        {
+          "name": "1. API Health Check & Endpoints Map",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "فحص حالة API v1 وإرجاع خريطة المسارات الأساسية."
+          },
+          "response": []
+        },
+        {
+          "name": "2. Framework Health Probe (/up)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{webUrl}}/up",
+              "host": [
+                "{{webUrl}}"
+              ],
+              "path": [
+                "up"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "فحص جاهزية تطبيق Laravel عبر المسار القياسي /up."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01. Authentication (المصادقة والمستخدمين)",
+      "item": [
+        {
+          "name": "1. Login — Admin (تسجيل دخول الأدمن وحفظ التوكن)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin@serv5.com\",\n  \"password\": \"Serv5Admin2026!\",\n  \"remember_me\": true,\n  \"device_id\": \"{{device_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "تسجيل الدخول بالبريد الإلكتروني أو الرقم الوظيفي (يدعم identifier أو email). يحفظ access_token و refresh_token تلقائياً. يرجّع أخطاء واضحة ومترجمة (account_not_found / invalid_password / account_inactive)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.data && res.data.access_token) {",
+                  "    pm.collectionVariables.set('token', res.data.access_token);",
+                  "}",
+                  "if (res.data && res.data.refresh_token) {",
+                  "    pm.collectionVariables.set('refresh_token', res.data.refresh_token);",
+                  "}",
+                  "pm.test('Status is 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Login — Employee (تسجيل دخول موظف وحفظ التوكن)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"ali5553754@gmail.com\",\n  \"password\": \"12345678\",\n  \"remember_me\": true,\n  \"device_id\": \"{{device_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "تسجيل دخول حساب موظف لاختبار الصلاحيات المقيدة."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.data && res.data.access_token) {",
+                  "    pm.collectionVariables.set('token', res.data.access_token);",
+                  "}",
+                  "if (res.data && res.data.refresh_token) {",
+                  "    pm.collectionVariables.set('refresh_token', res.data.refresh_token);",
+                  "}",
+                  "pm.test('Status is 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Register (تسجيل موظف جديد)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"أحمد محمود\",\n  \"email\": \"ahmed.new@serv5group.com\",\n  \"password\": \"Password@123\",\n  \"password_confirmation\": \"Password@123\",\n  \"phone\": \"+201099998888\",\n  \"company_id\": 1,\n  \"branch_id\": 1,\n  \"role\": \"employee\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "إنشاء حساب موظف جديد وإصدار التوكنات مباشرة."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.data && res.data.access_token) {",
+                  "    pm.collectionVariables.set('token', res.data.access_token);",
+                  "}",
+                  "if (res.data && res.data.refresh_token) {",
+                  "    pm.collectionVariables.set('refresh_token', res.data.refresh_token);",
+                  "}",
+                  "pm.test('Status is 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Get My Profile (بيانات المستخدم والصلاحيات)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "إرجاع بيانات المستخدم الحالي، الدور (admin / employee)، الـ 8 صلاحيات، بيانات الشركة والفرع والفريق وحالة ربط الجهاز."
+          },
+          "response": []
+        },
+        {
+          "name": "5. Refresh Token (تجديد التوكن)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "إصدار زوج توكنات جديد وإبطال رمز التجديد القديم (Token Rotation)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.data && res.data.access_token) {",
+                  "    pm.collectionVariables.set('token', res.data.access_token);",
+                  "}",
+                  "if (res.data && res.data.refresh_token) {",
+                  "    pm.collectionVariables.set('refresh_token', res.data.refresh_token);",
+                  "}",
+                  "pm.test('Status is 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Forgot Password (نسيان كلمة المرور)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "forgot-password"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ali5553754@gmail.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "إرسال رمز ورابط إعادة تعيين كلمة المرور إلى البريد المسجل (يقبل email أو identifier). يرجّع 202 Accepted."
+          },
+          "response": []
+        },
+        {
+          "name": "7. Reset Password (تعيين كلمة مرور جديدة)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "reset-password"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"TOKEN_FROM_EMAIL\",\n  \"password\": \"NewPassword@123\",\n  \"password_confirmation\": \"NewPassword@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "تحديث كلمة المرور باستخدام الرمز المرسل بالبريد (صالح لمدة 15 دقيقة ولمرة واحدة) وإلغاء جميع الجلسات القديمة."
+          },
+          "response": []
+        },
+        {
+          "name": "8. Logout (تسجيل الخروج)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "إلغاء توكن الدخول الحالي (ورمز التجديد إن تم إرساله). يرجّع 204 No Content."
+          },
+          "response": []
+        },
+        {
+          "name": "9. Delete Account (حذف الحساب نهائياً — Google Play)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "account"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"CURRENT_PASSWORD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "التحقق من كلمة المرور وإلغاء كل التوكنات وفك ربط الجهاز وحذف الحساب نهائياً (يدعم أيضاً POST /auth/delete-account وصفحة الويب /delete-account)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. Attendance & Geofencing (الحضور والانصراف)",
+      "item": [
+        {
+          "name": "1. Bind Device (ربط جهاز الموظف — خطوة أولى قبل الحضور)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/bind-device",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "bind-device"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{device_id}}\",\n  \"device_model\": \"Samsung Galaxy S24 Ultra\",\n  \"os_version\": \"Android 14\",\n  \"app_version\": \"1.0.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "ربط معرف الجهاز بحساب الموظف (مطلوب قبل Check-In و Check-Out). يرجّع 409 Conflict إذا كان الحساب مربوطاً بجهاز آخر."
+          },
+          "response": []
+        },
+        {
+          "name": "2. Today Attendance & Checkout Eligibility (حالة اليوم وأهلية الانصراف)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/today",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "today"
+              ],
+              "query": [
+                {
+                  "key": "employee_id",
+                  "value": "{{employee_id}}",
+                  "disabled": true,
+                  "description": "للأدمن فقط لعرض حضور موظف آخر"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "يعرض بيانات حضور اليوم وبطاقة العمل و checkout_eligibility (قاعدة 5 ساعات عمل أو إذن معتمد)."
+          },
+          "response": []
+        },
+        {
+          "name": "3. Check-In (تسجيل الحضور)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/check-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "check-in"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{device_id}}\",\n  \"latitude\": 31.0537236,\n  \"longitude\": 31.4091538,\n  \"wifi_ssid\": \"Serv5_HQ_Office\",\n  \"wifi_bssid\": \"00:14:22:01:23:45\",\n  \"note\": \"الحضور من المقر الرئيسي\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "تسجيل الحضور. يتطلب: device_id (مطابق للجهاز المربوط) + latitude + longitude داخل النطاق الجغرافي للفرع (350m لمقر المنصورة). يرفض الحضور المكرر (422) أو الجهاز غير المطابق (403) أو الإحداثيات البعيدة (422)."
+          },
+          "response": []
+        },
+        {
+          "name": "4. Check-Out (تسجيل الانصراف)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/check-out",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "check-out"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"{{device_id}}\",\n  \"latitude\": 31.0537236,\n  \"longitude\": 31.4091538,\n  \"wifi_ssid\": \"Serv5_HQ_Office\",\n  \"wifi_bssid\": \"00:14:22:01:23:45\",\n  \"note\": \"انصراف نهاية الدوام\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "تسجيل الانصراف. يتحقق من الجهاز المربوط + النطاق الجغرافي + أهلية الانصراف (مرور 5 ساعات عمل أو وجود إذن معتمد لنفس اليوم)."
+          },
+          "response": []
+        },
+        {
+          "name": "5. Attendance History (سجل الحضور مع الفلاتر والترقيم)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/history?month=11&year=2026&status=all&page=1&per_page=15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "11",
+                  "description": "الشهر (1-12 أو YYYY-MM)"
+                },
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "description": "السنة"
+                },
+                {
+                  "key": "status",
+                  "value": "all",
+                  "description": "all | present | late | absent | leave | permission | weekend"
+                },
+                {
+                  "key": "date",
+                  "value": "2026-11-19",
+                  "disabled": true,
+                  "description": "يوم محدد YYYY-MM-DD"
+                },
+                {
+                  "key": "from",
+                  "value": "2026-11-01",
+                  "disabled": true,
+                  "description": "تاريخ البداية YYYY-MM-DD"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-11-30",
+                  "disabled": true,
+                  "description": "تاريخ النهاية YYYY-MM-DD"
+                },
+                {
+                  "key": "employee_id",
+                  "value": "{{employee_id}}",
+                  "disabled": true,
+                  "description": "للأدمن فقط"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "رقم الصفحة"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15",
+                  "description": "عدد العناصر في الصفحة (1-100)"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "سجل الحضور والانصراف والأيام السابقة مع دعم الترقيم (page/per_page) وإحصائيات الفترة كاملة."
+          },
+          "response": []
+        },
+        {
+          "name": "6. Absences — Admin Only (سجل غيابات موظفي الشركة)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/absences?date=2026-11-19&branch_id={{branch_id}}&page=1&per_page=15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "absences"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-11-19",
+                  "description": "يوم محدد YYYY-MM-DD"
+                },
+                {
+                  "key": "from_date",
+                  "value": "2026-11-01",
+                  "disabled": true,
+                  "description": "بداية الفترة YYYY-MM-DD"
+                },
+                {
+                  "key": "to_date",
+                  "value": "2026-11-30",
+                  "disabled": true,
+                  "description": "نهاية الفترة YYYY-MM-DD"
+                },
+                {
+                  "key": "month",
+                  "value": "11",
+                  "disabled": true,
+                  "description": "الشهر"
+                },
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "disabled": true,
+                  "description": "السنة"
+                },
+                {
+                  "key": "branch_id",
+                  "value": "{{branch_id}}",
+                  "description": "معرف الفرع (اختياري)"
+                },
+                {
+                  "key": "employee_id",
+                  "value": "{{employee_id}}",
+                  "disabled": true,
+                  "description": "معرف موظف محدد (اختياري)"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "متاح للأدمن فقط (يرجّع 401 بدون توكن و 403 للموظف). يرجّع data كـ array ثابت دائماً مع meta.total_absences و meta.pagination و meta.filters."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. Tasks (إدارة المهام والعمليات)",
+      "item": [
+        {
+          "name": "1. List Tasks (عرض قائمة المهام مع الفلاتر)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tasks?status=all&priority=all&page=1&per_page=15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "all",
+                  "description": "all | pending | in_progress | completed | cancelled"
+                },
+                {
+                  "key": "priority",
+                  "value": "all",
+                  "description": "all | low | medium | high | urgent"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "بحث في العنوان والوصف"
+                },
+                {
+                  "key": "team_id",
+                  "value": "{{team_id}}",
+                  "disabled": true,
+                  "description": "فلترة بفريق محدد (للأدمن)"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "الأدمن يرى جميع مهام الشركة، والموظف يرى مهامه المسندة إليه فقط."
+          },
+          "response": []
+        },
+        {
+          "name": "2. Get Task Details (تفاصيل مهمة محددة)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{task_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "تفاصيل مهمة واحدة مع المعيّنين وسجل النشاط. يرجّع 404 نظيف (Task not found) عند عدم الوجود و 403 لغير المصرح له."
+          },
+          "response": []
+        },
+        {
+          "name": "3. Create Task — Admin Only (إنشاء مهمة جديدة)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"مراجعة كشف مسير الرواتب الشهري\",\n  \"description\": \"مراجعة الإضافي والخصومات وإعداد التقرير النهائي.\",\n  \"due_date\": \"2026-12-10 17:00:00\",\n  \"priority\": \"high\",\n  \"assignee_ids\": [\n    4\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "للأدمن فقط (الموظف يأخذ 403 قبل الـ validation). الحقول المطلوبة: title, due_date, priority (low|medium|high|urgent), assignee_ids[]. اختياري: team_id (لفريق موجود), team, description."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var res = pm.response.json();",
+                  "var val = res.data && res.data.id;",
+                  "if (val !== undefined && val !== null) { pm.collectionVariables.set('task_id', String(val)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Update Task Status (تغيير حالة المهمة)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{task_id}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in_progress\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "الحالات المقبولة: in_progress | completed | cancelled. يتحقق من الصلاحية (403) قبل الـ validation (422). يضبط أوقات البدء والإكمال تلقائياً."
+          },
+          "response": []
+        },
+        {
+          "name": "5. Smart Reassign Absent Employee Tasks — Admin Only (إعادة توزيع مهام الغائب)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/reassign-absent/{{employee_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                "reassign-absent",
+                "{{employee_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Unannounced absence detected\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "يعيد توزيع المهام النشطة للموظف الغائب تلقائياً عبر Smart Engine الذي يختار الزميل النشط الأقل عبئاً في نفس الفرع أولاً ثم على مستوى الشركة. حقل reason اختياري."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04. Teams (إدارة الفرق)",
+      "item": [
+        {
+          "name": "1. List Teams (عرض الفرق)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/teams",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "teams"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "الأدمن يرى كل فرق الشركة، والموظف يرى فريقه المسند إليه فقط."
+          },
+          "response": []
+        },
+        {
+          "name": "2. Create Team — Admin Only (إنشاء فريق جديد)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/teams",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "teams"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Backend Engineering Team\",\n  \"description\": \"فريق تطوير الـ API والخدمات الخلفية\",\n  \"admin_id\": 3,\n  \"member_ids\": [\n    4,\n    5,\n    7\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "إنشاء فريق جديد مع إمكانية تعيين مدير للفريق (admin_id) وأعضاء مبدئيين (member_ids). يحفظ team_id تلقائياً."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var res = pm.response.json();",
+                  "var val = res.data && res.data.id;",
+                  "if (val !== undefined && val !== null) { pm.collectionVariables.set('team_id', String(val)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Get Team Details (تفاصيل فريق محدد)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/teams/{{team_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "teams",
+                "{{team_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "عرض تفاصيل الفريق ومديره وأعضائه وعدد المهام."
+          },
+          "response": []
+        },
+        {
+          "name": "4. Assign Team Admin — Admin Only (تعيين مدير للفريق)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/teams/{{team_id}}/assign-admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "teams",
+                "{{team_id}}",
+                "assign-admin"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"admin_id\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "تعيين أو تغيير مدير الفريق."
+          },
+          "response": []
+        },
+        {
+          "name": "5. Add Team Members — Admin Only (إضافة أعضاء للفريق)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/teams/{{team_id}}/members",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "teams",
+                "{{team_id}}",
+                "members"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_ids\": [\n    4,\n    5,\n    7\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "إلحاق موظف واحد أو أكثر بالفريق."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05. Leaves & Permissions (الإجازات والاستئذانات)",
+      "item": [
+        {
+          "name": "1. Leave Balances (أرصدة الإجازات)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leaves/balances?year=2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leaves",
+                "balances"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "leave_type_id",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "عرض أرصدة إجازات الموظف الحالية وبطاقة الرصيد النشطة."
+          },
+          "response": []
+        },
+        {
+          "name": "2. My Leave & Permission Requests (طلباتي)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leaves?status=all&request_type=all&year=2026&page=1&per_page=15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leaves"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "all",
+                  "description": "all | pending | approved | rejected"
+                },
+                {
+                  "key": "request_type",
+                  "value": "all",
+                  "description": "all | leave | permission"
+                },
+                {
+                  "key": "leave_type_id",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "start_date",
+                  "value": "2026-11-01",
+                  "disabled": true
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-12-31",
+                  "disabled": true
+                },
+                {
+                  "key": "date",
+                  "value": "2026-12-10",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "عرض سجل طلبات الإجازات والاستئذانات الشخصية مع الأرصدة وخيارات الفلترة."
+          },
+          "response": []
+        },
+        {
+          "name": "3. Submit Daily Leave Request (تقديم طلب إجازة يومية)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leaves",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leaves"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leave_type_id\": 1,\n  \"start_date\": \"2026-12-15\",\n  \"end_date\": \"2026-12-16\",\n  \"reason\": \"إجازة سنوية لظروف عائلية\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "تقديم طلب إجازة يومية. يحفظ leave_request_id تلقائياً."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var res = pm.response.json();",
+                  "var val = res.data && res.data.id;",
+                  "if (val !== undefined && val !== null) { pm.collectionVariables.set('leave_request_id', String(val)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Submit Hourly Permission Request (تقديم طلب استئذان بالساعات)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leaves",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leaves"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_type\": \"permission\",\n  \"date\": \"2026-12-10\",\n  \"requested_time\": \"14:00\",\n  \"duration\": 2,\n  \"reason\": \"موعد طبي\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "تقديم طلب استئذان ساعي (يتم ربطه تلقائياً بنوع الاستئذان الساعي وحساب end_time من duration، ويمكن استخدامه للسماح بالانصراف المبكر)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var res = pm.response.json();",
+                  "var val = res.data && res.data.id;",
+                  "if (val !== undefined && val !== null) { pm.collectionVariables.set('leave_request_id', String(val)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Team Leave Requests — Admin/HR/Manager (طلبات الفريق)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leaves/team-requests?status=pending&page=1&per_page=15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leaves",
+                "team-requests"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending",
+                  "description": "all | pending | approved | rejected"
+                },
+                {
+                  "key": "leave_type_id",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "عرض طلبات الإجازات والاستئذانات لموظفي الشركة/الفريق للمراجعة والاعتماد."
+          },
+          "response": []
+        },
+        {
+          "name": "6. Approve Leave Request — Admin/HR/Manager (الموافقة على طلب)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leaves/{{leave_request_id}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leaves",
+                "{{leave_request_id}}",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"notes\": \"تمت الموافقة.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "اعتماد طلب الإجازة أو الاستئذان."
+          },
+          "response": []
+        },
+        {
+          "name": "7. Reject Leave Request — Admin/HR/Manager (رفض طلب)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leaves/{{leave_request_id}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leaves",
+                "{{leave_request_id}}",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"rejected\",\n  \"rejection_reason\": \"ضغط العمل خلال هذه الفترة\",\n  \"notes\": \"يرجى إعادة الجدولة للأسبوع القادم.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "رفض طلب الإجازة أو الاستئذان (حقل rejection_reason إجباري عند status=rejected)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06. Companies (إدارة الشركات)",
+      "item": [
+        {
+          "name": "1. List Companies (عرض الشركات)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies?page=1&per_page=15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active",
+                  "disabled": true,
+                  "description": "active | inactive | suspended"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Create Company (إنشاء شركة جديدة)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": {\n    \"en\": \"Serv5 Tech Solutions\",\n    \"ar\": \"حلول سيرف فايف التقنية\"\n  },\n  \"slug\": \"serv5-tech-new\",\n  \"email\": \"info@serv5group.com\",\n  \"phone\": \"+201000000000\",\n  \"status\": \"active\",\n  \"settings\": {\n    \"timezone\": \"Africa/Cairo\",\n    \"currency\": \"EGP\",\n    \"work_days\": [\n      \"Sunday\",\n      \"Monday\",\n      \"Tuesday\",\n      \"Wednesday\",\n      \"Thursday\"\n    ],\n    \"grace_period_minutes\": 15,\n    \"geofence_strict_mode\": true,\n    \"wifi_enforcement\": false\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var res = pm.response.json();",
+                  "var val = res.data && res.data.id;",
+                  "if (val !== undefined && val !== null) { pm.collectionVariables.set('company_id', String(val)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Get Company Details (تفاصيل شركة)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/{{company_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                "{{company_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Update Company (تحديث بيانات شركة)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/{{company_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                "{{company_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": {\n    \"en\": \"Serv5 Tech Solutions Updated\",\n    \"ar\": \"حلول سيرف فايف التقنية المحدثة\"\n  },\n  \"phone\": \"+201000000001\",\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Delete Company (حذف شركة)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/{{company_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                "{{company_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07. Branches & Geofences (إدارة الفروع والنطاق الجغرافي)",
+      "item": [
+        {
+          "name": "1. List Branches (عرض الفروع)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/branches?company_id={{company_id}}&page=1&per_page=15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "branches"
+              ],
+              "query": [
+                {
+                  "key": "company_id",
+                  "value": "{{company_id}}"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "disabled": true
+                },
+                {
+                  "key": "latitude",
+                  "value": "31.0537236",
+                  "disabled": true,
+                  "description": "فلترة الفروع التي يقع المستخدم داخل نطاقها"
+                },
+                {
+                  "key": "longitude",
+                  "value": "31.4091538",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Create Branch (إنشاء فرع جديد)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/branches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "branches"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": 1,\n  \"name\": {\n    \"en\": \"Cairo Smart Village Branch\",\n    \"ar\": \"فرع القرية الذكية بالقاهرة\"\n  },\n  \"code\": \"CAI-SV-01\",\n  \"status\": \"active\",\n  \"latitude\": 30.0715,\n  \"longitude\": 31.0211,\n  \"radius_meters\": 250,\n  \"address\": \"Smart Village, Giza, Egypt\",\n  \"wifi_ssid\": \"Serv5_Cairo_Office\",\n  \"wifi_bssid\": \"AA:BB:CC:DD:EE:FF\",\n  \"ip_address\": \"192.168.1.1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var res = pm.response.json();",
+                  "var val = res.data && res.data.id;",
+                  "if (val !== undefined && val !== null) { pm.collectionVariables.set('branch_id', String(val)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Get Branch Details (تفاصيل فرع)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/branches/{{branch_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "branches",
+                "{{branch_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Update Branch (تحديث فرع)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/branches/{{branch_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "branches",
+                "{{branch_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_id\": 1,\n  \"name\": {\n    \"en\": \"Mansoura HQ Branch\",\n    \"ar\": \"مقر سيرف فايف - المنصورة\"\n  },\n  \"latitude\": 31.0537236,\n  \"longitude\": 31.4091538,\n  \"radius_meters\": 300,\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Delete Branch (حذف فرع)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/branches/{{branch_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "branches",
+                "{{branch_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08. Dashboard & Reports (لوحة التحكم والتقارير)",
+      "item": [
+        {
+          "name": "1. Executive Dashboard Stats (إحصائيات لوحة التحكم)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "stats"
+              ],
+              "query": [
+                {
+                  "key": "company_id",
+                  "value": "{{company_id}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "إرجاع المؤشرات التنفيذية للحضور والمهام والإجازات."
+          },
+          "response": []
+        },
+        {
+          "name": "2. My Attendance Summary (ملخص حضوري الشخصي)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/my-attendance-summary?start_date=2026-11-01&end_date=2026-12-06",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "my-attendance-summary"
+              ],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-12-06"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "إحصائيات وسجل الحضور الشخصي للموظف خلال الفترة المحددة."
+          },
+          "response": []
+        },
+        {
+          "name": "3. Attendance Timesheet Report (تقرير كشف الحضور والانصراف)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/attendance-timesheet?start_date=2026-11-01&end_date=2026-12-06",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "attendance-timesheet"
+              ],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-12-06"
+                },
+                {
+                  "key": "branch_id",
+                  "value": "{{branch_id}}",
+                  "disabled": true
+                },
+                {
+                  "key": "employee_id",
+                  "value": "{{employee_id}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "تقرير تفصيلي بساعات العمل والتأخيرات على مستوى الشركة أو فرع/موظف محدد."
+          },
+          "response": []
+        },
+        {
+          "name": "4. Task Workload Report (تقرير توزيع عبء المهام)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/task-workload?start_date=2026-11-01&end_date=2026-12-06",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "task-workload"
+              ],
+              "query": [
+                {
+                  "key": "start_date",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-12-06"
+                },
+                {
+                  "key": "branch_id",
+                  "value": "{{branch_id}}",
+                  "disabled": true
+                },
+                {
+                  "key": "employee_id",
+                  "value": "{{employee_id}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "تقرير توزيع المهام والعبء التشغيلي بين الموظفين."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09. Public Web Pages (صفحات الويب العامة)",
+      "item": [
+        {
+          "name": "1. Reset Password Web Page (صفحة إعادة تعيين كلمة المرور)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{webUrl}}/reset-password?token=TOKEN_FROM_EMAIL&lang={{lang}}",
+              "host": [
+                "{{webUrl}}"
+              ],
+              "path": [
+                "reset-password"
+              ],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "TOKEN_FROM_EMAIL"
+                },
+                {
+                  "key": "lang",
+                  "value": "{{lang}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "الصفحة التي يُفتح عليها الرابط المرسل في بريد إعادة تعيين كلمة المرور."
+          },
+          "response": []
+        },
+        {
+          "name": "2. Account Deletion Web Page (صفحة حذف الحساب — Google Play)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{webUrl}}/delete-account?lang={{lang}}",
+              "host": [
+                "{{webUrl}}"
+              ],
+              "path": [
+                "delete-account"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "{{lang}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "صفحة الويب العامة المتوافقة مع سياسة Google Play لحذف الحساب."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

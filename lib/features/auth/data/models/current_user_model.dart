@@ -9,6 +9,11 @@ class CurrentUserModel extends CurrentUser {
     required super.role,
     required super.isActive,
     required super.profile,
+    super.numericId,
+    super.managedTeams,
+    super.permissions,
+    super.teamId,
+    super.team,
   });
 
   factory CurrentUserModel.fromEntity(CurrentUser user) => CurrentUserModel(
@@ -19,10 +24,18 @@ class CurrentUserModel extends CurrentUser {
     role: user.role,
     isActive: user.isActive,
     profile: user.profile,
+    numericId: user.numericId,
+    managedTeams: user.managedTeams,
+    permissions: user.permissions,
+    teamId: user.teamId,
+    team: user.team,
   );
 
   factory CurrentUserModel.fromJson(Map<String, dynamic> json) {
-    final Map<String, dynamic> data = _map(json['data']) ?? json;
+    final Map<String, dynamic> envelopeData = _map(json['data']) ?? json;
+    final Map<String, dynamic> data = _map(envelopeData['user']) != null
+        ? envelopeData
+        : json;
     final Map<String, dynamic>? nestedUser = _map(data['user']);
     final bool isFlatUser = nestedUser == null && _looksLikeUser(data);
     final Map<String, dynamic> user =
@@ -37,10 +50,12 @@ class CurrentUserModel extends CurrentUser {
       employeeId:
           user['employee_id']?.toString() ??
           user['employeeId']?.toString() ??
+          user['numeric_id']?.toString() ??
+          user['id']?.toString() ??
           '',
       email: user['email']?.toString() ?? '',
       name: user['name']?.toString() ?? '',
-      role: user['role']?.toString() ?? '',
+      role: user['role']?.toString() ?? user['type']?.toString() ?? '',
       isActive: _bool(user['is_active']),
       profile: CurrentUserProfile(
         phone: _nullableString(profile['phone']),
@@ -59,6 +74,13 @@ class CurrentUserModel extends CurrentUser {
               ),
         isDeviceBound: _bool(profile['is_device_bound']),
       ),
+      numericId: _intOrNull(user['numeric_id']),
+      managedTeams: user['managed_teams'] is List
+          ? List<dynamic>.unmodifiable(user['managed_teams'] as List)
+          : const <dynamic>[],
+      permissions: _map(user['permissions']) ?? const <String, dynamic>{},
+      teamId: _nullableString(user['team_id']),
+      team: _map(user['team']),
     );
   }
 
@@ -70,6 +92,11 @@ class CurrentUserModel extends CurrentUser {
       'name': name,
       'role': role,
       'is_active': isActive,
+      'numeric_id': numericId,
+      'managed_teams': managedTeams,
+      'permissions': permissions,
+      'team_id': teamId,
+      'team': team,
     },
     'profile': <String, dynamic>{
       'phone': profile.phone,
@@ -108,6 +135,11 @@ class CurrentUserModel extends CurrentUser {
   static int _int(dynamic value) {
     if (value is num) return value.toInt();
     return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  static int? _intOrNull(dynamic value) {
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '');
   }
 
   static bool _bool(dynamic value) {

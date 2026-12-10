@@ -8,6 +8,7 @@ class AuthResult {
     this.accessExpiresAt,
     this.refreshExpiresAt,
     this.employee,
+    this.user,
   });
 
   final bool isAuthenticated;
@@ -18,6 +19,7 @@ class AuthResult {
   final String? accessExpiresAt;
   final String? refreshExpiresAt;
   final Map<String, dynamic>? employee;
+  final Map<String, dynamic>? user;
 
   factory AuthResult.fromJson(Map<String, dynamic> json) {
     final dynamic rawData = json['data'];
@@ -25,6 +27,7 @@ class AuthResult {
         ? Map<String, dynamic>.from(rawData)
         : null;
     final dynamic rawEmployee = data?['employee'];
+    final dynamic rawUser = data?['user'];
 
     String? readString(String key) {
       final String? value = data?[key]?.toString().trim();
@@ -32,7 +35,8 @@ class AuthResult {
     }
 
     final String? token = readString('access_token') ?? readString('token');
-    final dynamic rawExpiresIn = data?['expires_in'];
+    final dynamic rawExpiresIn =
+        data?['expires_in_seconds'] ?? data?['expires_in'];
     final int? expiresInSeconds = rawExpiresIn is num
         ? rawExpiresIn.toInt()
         : int.tryParse(rawExpiresIn?.toString() ?? '');
@@ -47,6 +51,7 @@ class AuthResult {
       employee: rawEmployee is Map
           ? Map<String, dynamic>.from(rawEmployee)
           : null,
+      user: rawUser is Map ? Map<String, dynamic>.from(rawUser) : null,
     );
   }
 }

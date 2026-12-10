@@ -18,6 +18,7 @@ class FakeTasksRepository implements TasksRepository {
     String? search,
     required int page,
     required int perPage,
+    String? teamId,
   }) async {
     Iterable<TaskEntity> filtered = _tasks;
     if (status != null) {
@@ -25,6 +26,7 @@ class FakeTasksRepository implements TasksRepository {
         'pending' => TaskStatus.pending,
         'in_progress' => TaskStatus.inProgress,
         'completed' => TaskStatus.completed,
+        'cancelled' => TaskStatus.cancelled,
         _ => null,
       };
       filtered = filtered.where(
@@ -78,6 +80,8 @@ class FakeTasksRepository implements TasksRepository {
     required TaskPriority priority,
     String? description,
     String? team,
+    String? teamId,
+    required List<int> assigneeIds,
   }) async {
     _tasks.insert(
       0,
@@ -114,6 +118,7 @@ class FakeTasksRepository implements TasksRepository {
         TaskStatus.pending => 0,
         TaskStatus.inProgress => 0.5,
         TaskStatus.completed => 1,
+        TaskStatus.cancelled => current.progress,
       },
       startedAt: status == TaskStatus.pending
           ? null
@@ -124,4 +129,10 @@ class FakeTasksRepository implements TasksRepository {
     );
     return const Right<Failure, void>(null);
   }
+
+  @override
+  Future<Either<Failure, void>> reassignAbsentTasks(
+    String employeeId, {
+    String? reason,
+  }) async => const Right<Failure, void>(null);
 }

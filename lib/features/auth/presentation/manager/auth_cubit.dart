@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:serv5_hub/core/failure/failures.dart';
 import 'package:serv5_hub/core/network/auth_session_manager.dart';
@@ -141,16 +144,33 @@ class AuthCubit extends Cubit<AuthState> {
     _isLoggingOut = true;
     emit(const AuthLoggingOut());
     try {
-      await _logoutUseCase();
-      await _clearSession();
+      try {
+        // Give server-side revocation a short opportunity to complete while
+        // the current access token is still available to ApiService.
+        await _logoutUseCase().timeout(const Duration(seconds: 10));
+      } on TimeoutException {
+        debugPrint('Remote logout timed out; continuing with local logout.');
+      } catch (_) {
+        // Local logout must remain possible while offline or if the server fails.
+        debugPrint('Remote logout failed; continuing with local logout.');
+      }
+
+      try {
+        await _clearSession();
+      } catch (error, stackTrace) {
+        // AuthSessionManager invalidates memory and notifies listeners even
+        // when one of the persistent storage operations fails.
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stackTrace,
+            library: 'auth',
+            context: ErrorDescription('while clearing the local auth session'),
+          ),
+        );
+      }
       emit(const AuthLoggedOut());
       return true;
-    } on Failure catch (failure) {
-      emit(AuthLogoutFailure(failure.errorMessage));
-      return false;
-    } catch (error) {
-      emit(AuthLogoutFailure(error.toString()));
-      return false;
     } finally {
       _isLoggingOut = false;
     }

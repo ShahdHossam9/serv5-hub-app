@@ -79,6 +79,7 @@ void main() {
       team: 'People team',
       dueAt: DateTime.now().add(const Duration(days: 2)),
       priority: TaskPriority.medium,
+      assigneeIds: <int>[4],
     );
     expect(created, isTrue);
     await Future<void>.delayed(Duration.zero);

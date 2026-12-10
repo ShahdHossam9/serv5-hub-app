@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serv5_hub/core/failure/failures.dart';
 import 'package:serv5_hub/core/network/auth_session_manager.dart';
@@ -17,16 +20,25 @@ import 'package:serv5_hub/features/auth/presentation/manager/auth_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeTokenStorage extends TokenStorageService {
+  String? accessToken;
+  String? refreshToken;
+
   @override
   Future<void> saveTokens({
     required String accessToken,
     String? refreshToken,
     String? accessExpiresAt,
     String? refreshExpiresAt,
-  }) async {}
+  }) async {
+    this.accessToken = accessToken;
+    this.refreshToken = refreshToken;
+  }
 
   @override
-  Future<void> clearTokens() async {}
+  Future<void> clearTokens() async {
+    accessToken = null;
+    refreshToken = null;
+  }
 }
 
 class _FakeAuthRepo implements AuthRepo {
@@ -34,6 +46,8 @@ class _FakeAuthRepo implements AuthRepo {
 
   CurrentUser? currentUser;
   Object? error;
+  Object? logoutError;
+  Completer<void>? logoutCompleter;
   int getCurrentUserCalls = 0;
   int logoutCalls = 0;
 
@@ -57,6 +71,9 @@ class _FakeAuthRepo implements AuthRepo {
   @override
   Future<void> logout() async {
     logoutCalls++;
+    await logoutCompleter?.future;
+    final Object? failure = logoutError;
+    if (failure != null) throw failure;
   }
 
   @override
@@ -67,6 +84,29 @@ class _FakeAuthRepo implements AuthRepo {
     required String password,
     required String confirmation,
   }) async {}
+}
+
+class _FailingSharedPrefsHelper extends SharedPrefsHelper {
+  _FailingSharedPrefsHelper({required super.sharedPreferences});
+
+  int removeCalls = 0;
+  bool failWrites = false;
+  bool failRemoves = false;
+
+  @override
+  Future<void> setBool(String key, bool value) async {
+    if (failWrites) throw StateError('SharedPreferences write failed');
+    await super.setBool(key, value);
+  }
+
+  @override
+  Future<void> remove(String key) async {
+    removeCalls++;
+    if (failRemoves && removeCalls == 1) {
+      throw StateError('SharedPreferences remove failed');
+    }
+    await super.remove(key);
+  }
 }
 
 CurrentUserModel _user({
@@ -104,13 +144,15 @@ void main() {
 
   late SharedPrefsHelper prefsHelper;
   late AuthSessionManager sessionManager;
+  late _FakeTokenStorage tokenStorage;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final SharedPreferences preferences = await SharedPreferences.getInstance();
     prefsHelper = SharedPrefsHelper(sharedPreferences: preferences);
+    tokenStorage = _FakeTokenStorage();
     sessionManager = AuthSessionManager(
-      tokenStorage: _FakeTokenStorage(),
+      tokenStorage: tokenStorage,
       prefsHelper: prefsHelper,
     );
   });
@@ -263,9 +305,10 @@ void main() {
   );
 
   test('logout clears the cached profile', () async {
-    await sessionManager.updateCachedUser(
+    await sessionManager.persistAuthenticatedSession(
+      accessToken: 'access-token',
+      refreshToken: 'refresh-token',
       userJson: _flatUserJson(),
-      userRole: 'employee',
     );
     final _FakeAuthRepo repo = _FakeAuthRepo();
     final AuthCubit cubit = buildCubit(repo);
@@ -275,9 +318,116 @@ void main() {
 
     expect(loggedOut, isTrue);
     expect(repo.logoutCalls, 1);
+    expect(tokenStorage.accessToken, isNull);
+    expect(tokenStorage.refreshToken, isNull);
+    expect(sessionManager.cachedUserJson, isNull);
+    expect(sessionManager.isAuthenticated, isFalse);
+    expect(cubit.state, isA<AuthLoggedOut>());
+  });
+
+  test(
+    'logout clears local session when remote logout returns a failure',
+    () async {
+      await sessionManager.persistAuthenticatedSession(
+        accessToken: 'access-token',
+        refreshToken: 'refresh-token',
+        userJson: _flatUserJson(),
+      );
+      final _FakeAuthRepo repo = _FakeAuthRepo()
+        ..logoutError = const ServerFailure('Server unavailable');
+      final AuthCubit cubit = buildCubit(repo);
+      addTearDown(cubit.close);
+
+      final bool loggedOut = await cubit.logout();
+
+      expect(loggedOut, isTrue);
+      expect(repo.logoutCalls, 1);
+      expect(sessionManager.isAuthenticated, isFalse);
+      expect(sessionManager.cachedUserJson, isNull);
+      expect(cubit.state, isA<AuthLoggedOut>());
+    },
+  );
+
+  test('logout clears local session when remote logout throws', () async {
+    await sessionManager.persistAuthenticatedSession(
+      accessToken: 'access-token',
+      refreshToken: 'refresh-token',
+      userJson: _flatUserJson(),
+    );
+    final _FakeAuthRepo repo = _FakeAuthRepo()
+      ..logoutError = StateError('Network unavailable');
+    final AuthCubit cubit = buildCubit(repo);
+    addTearDown(cubit.close);
+
+    final bool loggedOut = await cubit.logout();
+
+    expect(loggedOut, isTrue);
+    expect(sessionManager.isAuthenticated, isFalse);
     expect(sessionManager.cachedUserJson, isNull);
     expect(cubit.state, isA<AuthLoggedOut>());
   });
+
+  test('duplicate logout calls only make one remote request', () async {
+    final Completer<void> remoteLogout = Completer<void>();
+    final _FakeAuthRepo repo = _FakeAuthRepo()..logoutCompleter = remoteLogout;
+    final AuthCubit cubit = buildCubit(repo);
+    addTearDown(cubit.close);
+
+    final Future<bool> firstLogout = cubit.logout();
+    await Future<void>.delayed(Duration.zero);
+    final bool secondLogout = await cubit.logout();
+    remoteLogout.complete();
+    final bool firstResult = await firstLogout;
+
+    expect(firstResult, isTrue);
+    expect(secondLogout, isFalse);
+    expect(repo.logoutCalls, 1);
+    expect(cubit.state, isA<AuthLoggedOut>());
+  });
+
+  test(
+    'logout notifies listeners and continues cleanup after preference errors',
+    () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final SharedPreferences preferences =
+          await SharedPreferences.getInstance();
+      final _FailingSharedPrefsHelper failingPrefs = _FailingSharedPrefsHelper(
+        sharedPreferences: preferences,
+      );
+      tokenStorage = _FakeTokenStorage();
+      sessionManager = AuthSessionManager(
+        tokenStorage: tokenStorage,
+        prefsHelper: failingPrefs,
+      );
+      await sessionManager.persistAuthenticatedSession(
+        accessToken: 'access-token',
+        refreshToken: 'refresh-token',
+        userJson: _flatUserJson(),
+      );
+      failingPrefs.failWrites = true;
+      failingPrefs.failRemoves = true;
+      failingPrefs.removeCalls = 0;
+      final _FakeAuthRepo repo = _FakeAuthRepo();
+      final AuthCubit cubit = buildCubit(repo);
+      addTearDown(cubit.close);
+      int notifications = 0;
+      sessionManager.addListener(() => notifications++);
+      final List<FlutterErrorDetails> reportedErrors = <FlutterErrorDetails>[];
+      final FlutterExceptionHandler? previousErrorHandler =
+          FlutterError.onError;
+      FlutterError.onError = reportedErrors.add;
+      addTearDown(() => FlutterError.onError = previousErrorHandler);
+
+      await cubit.logout();
+
+      expect(sessionManager.isAuthenticated, isFalse);
+      expect(sessionManager.cachedUserJson, isNull);
+      expect(notifications, 1);
+      expect(failingPrefs.removeCalls, 3);
+      expect(reportedErrors, hasLength(1));
+      expect(cubit.state, isA<AuthLoggedOut>());
+    },
+  );
 
   test(
     'new authenticated session overwrites the previous user cache',

@@ -1,8 +1,8 @@
 import '../../domain/entities/task_entity.dart';
 
-enum TaskFilter { all, pending, inProgress, completed }
+enum TaskFilter { all, pending, inProgress, completed, cancelled }
 
-enum TaskPriorityFilter { all, low, medium, high }
+enum TaskPriorityFilter { all, low, medium, high, urgent }
 
 class TasksState {
   const TasksState({

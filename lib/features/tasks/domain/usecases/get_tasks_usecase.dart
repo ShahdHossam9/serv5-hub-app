@@ -15,6 +15,7 @@ class GetTasksUseCase {
     String? search,
     required int page,
     required int perPage,
+    String? teamId,
   }) {
     return _repository.getTasks(
       status: status,
@@ -22,6 +23,7 @@ class GetTasksUseCase {
       search: search,
       page: page,
       perPage: perPage,
+      teamId: teamId,
     );
   }
 }
