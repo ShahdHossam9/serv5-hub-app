@@ -19,21 +19,26 @@ import '../../features/auth/presentation/manager/auth_cubit.dart';
 import '../../features/attendance/data/datasource/check_in_remote_data_source.dart';
 import '../../features/attendance/data/datasource/attendance_device_service.dart';
 import '../../features/attendance/data/datasource/attendance_history_remote_data_source.dart';
+import '../../features/attendance/data/datasource/attendance_overview_remote_data_source.dart';
 import '../../features/attendance/data/datasource/absences_remote_data_source.dart';
 import '../../features/attendance/data/repo/check_in_repository_impl.dart';
 import '../../features/attendance/data/repo/attendance_history_repository_impl.dart';
+import '../../features/attendance/data/repo/attendance_overview_repository_impl.dart';
 import '../../features/attendance/data/repo/absences_repository_impl.dart';
 import '../../features/attendance/domain/repo/check_in_repository.dart';
 import '../../features/attendance/domain/repo/attendance_history_repository.dart';
+import '../../features/attendance/domain/repo/attendance_overview_repository.dart';
 import '../../features/attendance/domain/repo/absences_repository.dart';
 import '../../features/attendance/domain/usecases/check_in_usecase.dart';
 import '../../features/attendance/domain/usecases/check_out_usecase.dart';
 import '../../features/attendance/domain/usecases/get_attendance_history_usecase.dart';
+import '../../features/attendance/domain/usecases/get_attendance_overview_usecase.dart';
 import '../../features/attendance/domain/usecases/get_absences_usecase.dart';
 import '../../features/attendance/domain/usecases/get_today_attendance_usecase.dart';
 import '../../features/attendance/presentation/manager/check_in_cubit.dart';
 import '../../features/attendance/presentation/manager/attendance_details_cubit.dart';
 import '../../features/attendance/presentation/manager/absences_cubit.dart';
+import '../../features/attendance/presentation/manager/attendance_overview_cubit.dart';
 import '../../features/attendance/presentation/manager/attendance_details_state.dart';
 import '../../features/home/presentation/manager/home_cubit.dart';
 import '../../features/legacy_website/presentation/manager/legacy_website_cubit.dart';
@@ -138,6 +143,28 @@ void registerAuthDependencies() {
 }
 
 void ensureAttendanceDependencies() {
+  if (!getIt.isRegistered<AttendanceOverviewRemoteDataSource>()) {
+    getIt.registerLazySingleton<AttendanceOverviewRemoteDataSource>(
+      () => AttendanceOverviewRemoteDataSourceImpl(getIt<ApiService>()),
+    );
+  }
+  if (!getIt.isRegistered<AttendanceOverviewRepository>()) {
+    getIt.registerLazySingleton<AttendanceOverviewRepository>(
+      () => AttendanceOverviewRepositoryImpl(
+        getIt<AttendanceOverviewRemoteDataSource>(),
+      ),
+    );
+  }
+  if (!getIt.isRegistered<GetAttendanceOverviewUseCase>()) {
+    getIt.registerLazySingleton<GetAttendanceOverviewUseCase>(
+      () => GetAttendanceOverviewUseCase(getIt<AttendanceOverviewRepository>()),
+    );
+  }
+  if (!getIt.isRegistered<AttendanceOverviewCubit>()) {
+    getIt.registerFactory<AttendanceOverviewCubit>(
+      () => AttendanceOverviewCubit(getIt<GetAttendanceOverviewUseCase>()),
+    );
+  }
   if (!getIt.isRegistered<AbsencesRemoteDataSource>()) {
     getIt.registerLazySingleton<AbsencesRemoteDataSource>(
       () => AbsencesRemoteDataSourceImpl(getIt<ApiService>()),

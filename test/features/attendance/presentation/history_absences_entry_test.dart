@@ -3,7 +3,8 @@ import 'package:serv5_hub/features/attendance/presentation/view/widgets/history_
 
 void main() {
   test('History absences entry is limited to the exact admin role', () {
-    expect(HistoryAbsencesEntry.isVisibleForRole('admin'), isTrue);
+    expect(HistoryAbsencesEntry.isVisibleForRole('super_admin'), isTrue);
+    expect(HistoryAbsencesEntry.isVisibleForRole('admin'), isFalse);
     expect(HistoryAbsencesEntry.isVisibleForRole('employee'), isFalse);
     expect(HistoryAbsencesEntry.isVisibleForRole('hr'), isFalse);
     expect(HistoryAbsencesEntry.isVisibleForRole('Admin'), isFalse);

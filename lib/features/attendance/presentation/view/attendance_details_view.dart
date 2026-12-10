@@ -10,6 +10,7 @@ import '../../../../core/network/auth_session_manager.dart';
 import '../manager/attendance_details_cubit.dart';
 import '../manager/attendance_details_state.dart';
 import 'widgets/history_absences_entry.dart';
+import 'widgets/attendance_overview_entry.dart';
 import 'widgets/attendance_details_components.dart';
 import 'widgets/attendance_history_content.dart';
 import 'widgets/attendance_today_widgets.dart';
@@ -101,6 +102,8 @@ class AttendanceDetailsView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         if (getIt.isRegistered<AuthSessionManager>()) ...<Widget>[
+          const AttendanceOverviewEntry(),
+          SizedBox(height: 10.h),
           const HistoryAbsencesEntry(),
           SizedBox(height: 14.h),
         ],

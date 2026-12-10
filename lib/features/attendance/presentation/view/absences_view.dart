@@ -32,7 +32,8 @@ class _AbsencesViewState extends State<AbsencesView> {
           getIt.isRegistered<AuthSessionManager>()
           ? getIt<AuthSessionManager>()
           : null;
-      if (session?.isAuthenticated != true || session?.userRole != 'admin') {
+      if (session?.isAuthenticated != true ||
+          session?.userRole != 'super_admin') {
         context.go(AppRoutes.home);
         return;
       }

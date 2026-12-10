@@ -42,6 +42,32 @@ void main() {
     expect(page.summary.totalDays, isNull);
     expect(page.summary.totalWorkHours, isNull);
   });
+
+  test('reads a top-level overview summary with count-style keys', () {
+    final page = AttendanceHistoryModel.fromJson(<String, dynamic>{
+      'success': true,
+      'data': <String, dynamic>{'records': <dynamic>[]},
+      'summary': <String, dynamic>{
+        'total_records': 77,
+        'present_count': 8,
+        'late_count': 10,
+        'absent_count': 67,
+        'leave_count': 2,
+        'permission_count': 1,
+        'weekend_count': 4,
+        'total_work_hours': 1059.53,
+      },
+    }).toEntity();
+
+    expect(page.summary.totalDays, 77);
+    expect(page.summary.presentDays, 8);
+    expect(page.summary.lateDays, 10);
+    expect(page.summary.absentDays, 67);
+    expect(page.summary.leaveDays, 2);
+    expect(page.summary.permissionDays, 1);
+    expect(page.summary.weekendDays, 4);
+    expect(page.summary.totalWorkHours, 1059.53);
+  });
 }
 
 const Map<String, dynamic> _response = <String, dynamic>{

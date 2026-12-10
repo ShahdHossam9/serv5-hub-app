@@ -27,7 +27,9 @@ import 'package:serv5_hub/features/attendance/presentation/manager/check_in_cubi
 import 'package:serv5_hub/features/home/presentation/manager/home_cubit.dart';
 import 'package:serv5_hub/features/attendance/presentation/view/attendance_details_view.dart';
 import 'package:serv5_hub/features/attendance/presentation/view/absences_view.dart';
+import 'package:serv5_hub/features/attendance/presentation/view/attendance_overview_view.dart';
 import 'package:serv5_hub/features/attendance/presentation/manager/absences_cubit.dart';
+import 'package:serv5_hub/features/attendance/presentation/manager/attendance_overview_cubit.dart';
 import 'package:serv5_hub/features/home/presentation/view/home_view.dart';
 import 'package:serv5_hub/features/legacy_website/presentation/manager/legacy_website_cubit.dart';
 import 'package:serv5_hub/features/legacy_website/presentation/view/legacy_website_view.dart';
@@ -140,6 +142,7 @@ abstract class AppRouter {
       AppRoutes.termsAndConditions,
       AppRoutes.notifications,
       AppRoutes.absences,
+      AppRoutes.attendanceOverview,
     };
     if (!manager.isAuthenticated &&
         (protectedRoutes.contains(matchedLocation) ||
@@ -148,7 +151,12 @@ abstract class AppRouter {
     }
     if (matchedLocation == AppRoutes.absences &&
         manager.isAuthenticated &&
-        manager.userRole != 'admin') {
+        manager.userRole != 'super_admin') {
+      return AppRoutes.home;
+    }
+    if (matchedLocation == AppRoutes.attendanceOverview &&
+        manager.isAuthenticated &&
+        manager.userRole != 'super_admin') {
       return AppRoutes.home;
     }
 
@@ -411,6 +419,15 @@ abstract class AppRouter {
               BlocProvider<AbsencesCubit>(
                 create: (_) => getIt<AbsencesCubit>(),
                 child: const AbsencesView(),
+              ),
+        ),
+        GoRoute(
+          path: AppRoutes.attendanceOverview,
+          name: AppRoutes.attendanceOverviewName,
+          builder: (BuildContext context, GoRouterState state) =>
+              BlocProvider<AttendanceOverviewCubit>(
+                create: (_) => getIt<AttendanceOverviewCubit>(),
+                child: const AttendanceOverviewView(),
               ),
         ),
         GoRoute(

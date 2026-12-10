@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  for (final String role in <String>['employee', 'hr']) {
+  for (final String role in <String>['employee', 'hr', 'admin']) {
     test('blocks direct absences navigation for $role', () async {
       final AuthSessionManager manager = await _session(role);
       expect(
@@ -22,12 +22,31 @@ void main() {
     });
   }
 
-  test('allows direct absences navigation for admin', () async {
-    final AuthSessionManager manager = await _session('admin');
+  test('allows direct absences navigation for super admin', () async {
+    final AuthSessionManager manager = await _session('super_admin');
     expect(
       AppRouter.evaluateRedirect(
         matchedLocation: AppRoutes.absences,
         sessionManager: manager,
+      ),
+      isNull,
+    );
+  });
+
+  test('restricts attendance overview to super admin', () async {
+    final AuthSessionManager admin = await _session('admin');
+    expect(
+      AppRouter.evaluateRedirect(
+        matchedLocation: AppRoutes.attendanceOverview,
+        sessionManager: admin,
+      ),
+      AppRoutes.home,
+    );
+    final AuthSessionManager superAdmin = await _session('super_admin');
+    expect(
+      AppRouter.evaluateRedirect(
+        matchedLocation: AppRoutes.attendanceOverview,
+        sessionManager: superAdmin,
       ),
       isNull,
     );

@@ -5,10 +5,12 @@ class AttendanceHistoryModel {
 
   factory AttendanceHistoryModel.fromJson(Map<String, dynamic> json) {
     final Map<String, dynamic> data = _map(json['data']);
-    final Map<String, dynamic> summary = _map(data['summary']);
+    final Map<String, dynamic> summary = _map(
+      data['summary'] ?? json['summary'],
+    );
 
-    final List<AttendanceHistoryDayEntity> records = _list(data['records'])
-        .map((dynamic item) {
+    final List<AttendanceHistoryDayEntity> records =
+        _list(data['records'] ?? json['records']).map((dynamic item) {
           final Map<String, dynamic> day = _map(item);
           return AttendanceHistoryDayEntity(
             date: _string(day['date']),
@@ -22,19 +24,24 @@ class AttendanceHistoryModel {
             statusBg: _string(day['status_bg']),
             isOff: _bool(day['is_off']),
           );
-        })
-        .toList();
+        }).toList();
 
     return AttendanceHistoryModel(
       AttendanceHistoryPageEntity(
         summary: AttendanceHistorySummaryEntity(
-          totalDays: _num(summary['total_days']),
-          presentDays: _num(summary['present_days']),
-          lateDays: _num(summary['late_days']),
-          absentDays: _num(summary['absent_days']),
-          permissionDays: _num(summary['permission_days']),
-          leaveDays: _num(summary['leave_days']),
-          weekendDays: _num(summary['weekend_days']),
+          totalDays: _num(summary['total_days'] ?? summary['total_records']),
+          presentDays: _num(
+            summary['present_days'] ?? summary['present_count'],
+          ),
+          lateDays: _num(summary['late_days'] ?? summary['late_count']),
+          absentDays: _num(summary['absent_days'] ?? summary['absent_count']),
+          permissionDays: _num(
+            summary['permission_days'] ?? summary['permission_count'],
+          ),
+          leaveDays: _num(summary['leave_days'] ?? summary['leave_count']),
+          weekendDays: _num(
+            summary['weekend_days'] ?? summary['weekend_count'],
+          ),
           totalWorkHours: _num(summary['total_work_hours']),
         ),
         records: records,
